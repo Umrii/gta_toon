@@ -1,0 +1,115 @@
+{
+  "description": "Tuning for scripts/map-pipeline/build_runtime_map.py. Values marked as estimates are planning assumptions, not survey facts.",
+  "output_dir": "public/maps/newcastle-core",
+  "terrain_grid_spacing_m": 8,
+  "ground_texture_m_per_px": 1.5,
+  "coordinate_decimals": 1,
+  "footprint_simplify_tolerance_m": 0.15,
+  "storey_height_m": {
+    "default": 3.3,
+    "house": 2.9,
+    "residential": 3.0,
+    "apartments": 3.0,
+    "terrace": 3.0,
+    "detached": 2.9,
+    "semidetached_house": 2.9,
+    "dormitory": 3.0,
+    "commercial": 3.8,
+    "office": 3.8,
+    "retail": 4.2,
+    "civic": 4.2,
+    "public": 4.2,
+    "university": 4.0,
+    "college": 4.0,
+    "hotel": 3.4,
+    "church": 5.0,
+    "cathedral": 6.0,
+    "train_station": 6.0,
+    "transportation": 5.0,
+    "industrial": 5.0,
+    "warehouse": 6.0,
+    "parking": 3.0,
+    "garage": 3.0
+  },
+  "fallback_height_m": {
+    "default": 10.0,
+    "house": 7.5,
+    "terrace": 8.0,
+    "residential": 9.0,
+    "apartments": 15.0,
+    "commercial": 12.0,
+    "office": 15.0,
+    "retail": 8.0,
+    "church": 14.0,
+    "industrial": 8.0,
+    "warehouse": 9.0,
+    "garage": 3.0,
+    "garages": 3.0,
+    "shed": 2.5,
+    "roof": 4.0,
+    "kiosk": 3.0,
+    "hut": 3.0,
+    "service": 4.0,
+    "construction": 6.0,
+    "ruins": 4.0
+  },
+  "lidar": {
+    "building_threshold_m": 2.5,
+    "footprint_erosion_m": 1.0
+  },
+  "lidar_min_pixels": 8,
+  "lidar_min_height_m": 2.5,
+  "lidar_max_height_m": 160,
+  "lidar_min_above_fraction": 0.5,
+  "lidar_high_above_fraction": 0.8,
+  "lidar_rough_std_m": 6.0,
+  "parts_cover_outline_fraction": 0.8,
+  "duplicate_iou_threshold": 0.9,
+  "roof": {
+    "default_pitch_deg": 35,
+    "max_roof_fraction_of_height": 0.6,
+    "rectangularity_for_ridge_roofs": 0.75,
+    "convexity_for_pyramidal_roofs": 0.9
+  },
+  "road_width_estimate_m": {
+    "motorway": 11, "motorway_link": 6.5, "trunk": 10, "trunk_link": 6.5,
+    "primary": 9.5, "primary_link": 6.5, "secondary": 8.5, "secondary_link": 6,
+    "tertiary": 7.5, "tertiary_link": 6, "unclassified": 6.5, "residential": 6.5,
+    "living_street": 5.5, "service": 4.5, "pedestrian": 7, "busway": 7, "bus_guideway": 6,
+    "track": 3, "road": 6,
+    "footway": 2.2, "path": 1.8, "cycleway": 2.5, "bridleway": 2, "steps": 2.2, "corridor": 0
+  },
+  "lane_width_m": 3.25,
+  "skip_highways": ["construction", "proposed", "corridor", "elevator", "platform", "raceway", "abandoned", "disused", "razed", "planned"],
+  "rail_width_m": 4.2,
+  "materials": {
+    "historic_core": {
+      "description": "Approximate Grainger Town/Grey Street extent (local metres). Heuristic zone for sandstone facades; not a surveyed boundary.",
+      "x_min": -420, "x_max": 260, "z_min": -230, "z_max": 520
+    },
+    "shopfront_zone": {
+      "description": "Approximate central retail area (local metres) where commercial-type ground floors get shopfronts. Heuristic.",
+      "x_min": -550, "x_max": 350, "z_min": -700, "z_max": 600
+    }
+  },
+  "heroes": {
+    "tyne_bridge": {
+      "name_pattern": "Tyne Bridge",
+      "arch_span_m": 161.8,
+      "arch_rise_m": 55,
+      "overall_height_above_river_m": 59,
+      "deck_clearance_m": 26,
+      "deck_width_m": 17.08,
+      "source": "Published dimensions (Wikipedia 'Tyne Bridge', retrieved 18 Nov 2026); approximate, verify against primary references before detailed modelling."
+    },
+    "greys_monument": {
+      "name_pattern": "Grey's Monument|Earl Grey",
+      "total_height_m": 41,
+      "column_diameter_m": 3.02,
+      "statue_height_m": 4,
+      "plinth_width_m_unverified": 6,
+      "plinth_height_m_unverified": 6,
+      "source": "Published dimensions (Wikipedia 'Grey's Monument', retrieved 18 Nov 2026). Plinth size is an unverified placeholder."
+    }
+  }
+}

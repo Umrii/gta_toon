@@ -24,14 +24,26 @@ export interface TestSceneConfig {
   readonly seed: number;
 }
 
+export interface MapConfig {
+  /** URL of the generated runtime map folder (see scripts/map-pipeline). */
+  readonly baseUrl: string;
+  readonly cameraNear: number;
+  readonly cameraFar: number;
+  readonly maxOrbitDistance: number;
+  /** Tone-mapping exposure for the outdoor city scene. */
+  readonly exposure: number;
+}
+
 export interface GameConfig {
   readonly loop: LoopConfig;
   readonly render: RenderConfig;
   readonly testScene: TestSceneConfig;
+  readonly map: MapConfig;
 }
 
 export const config: GameConfig = {
   loop: { fixedStep: 1 / 60, maxFrameDelta: 0.25, maxSubSteps: 5 },
   render: { fov: 60, near: 0.1, far: 2000, maxPixelRatio: 2, shadows: true, clearColour: 0xa9c4dc },
   testScene: { groundSize: 400, gridDivisions: 40, blockCount: 60, seed: 1928 },
+  map: { baseUrl: `${import.meta.env.BASE_URL}maps/newcastle-core/`, cameraNear: 1, cameraFar: 30000, maxOrbitDistance: 4000, exposure: 0.62 },
 };
