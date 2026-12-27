@@ -1,0 +1,102 @@
+{
+ "nodes": 10047,
+ "edges": 12733,
+ "km": {
+  "d": 7.8,
+  "f": 92.1,
+  "l": 1.2,
+  "m": 16.2,
+  "p": 202.9,
+  "s": 5.1,
+  "x": 5.1
+ },
+ "components": 16,
+ "main_component_share": 0.962,
+ "bridges_connected": {
+  "Gateshead Millennium Bridge": true,
+  "Swing Bridge": true,
+  "Tyne Bridge": true
+ },
+ "other_decks_connected": 57,
+ "other_decks": 59,
+ "usable_benches": 287,
+ "checks": {
+  "bad_reference": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "bad_coordinates": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "outside_map": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "edge_ends_off_node": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "duplicate_edge": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "small_component": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "no_clearance": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "inside_building": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "in_water": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "on_railway": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "on_carriageway": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "deck_joins_ground_midway": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "bridge_not_connected": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "anchor_reference": {
+   "level": "error",
+   "count": 0,
+   "examples": []
+  },
+  "dead_end": {
+   "level": "warning",
+   "count": 1850,
+   "examples": []
+  }
+ },
+ "errors": 0,
+ "warnings": 1850
+}

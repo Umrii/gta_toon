@@ -49,6 +49,7 @@ import approaches as approach_stage
 import buildings as building_stage
 import decks as deck_stage
 import portals as portal_stage
+import pedestrian as pedestrian_stage
 import streets as street_stage
 from heights import parse_length_m, parse_levels
 
@@ -794,6 +795,7 @@ def main() -> int:
         ],
     }
     sizes["manifest.json"] = write_json(out_dir / "manifest.json", manifest)
+    qa["pedestrian"] = pedestrian_stage.write(out_dir)  # adds pedestrian.json and its manifest entry
     qa["file_sizes_bytes"] = sizes
     qa_dir = ROOT / "data" / "processed"
     (qa_dir / "runtime_qa.json").write_text(json.dumps(qa, indent=2, default=str), encoding="utf-8")

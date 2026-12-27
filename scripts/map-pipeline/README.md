@@ -113,6 +113,9 @@ rebuild the rest.
 - **Bridges** (`approaches.py`, `decks.py`): deck ends meet measured ground, raised approaches are followed along the
   LiDAR surface, and joined decks share one surface (`decks.json`).
 - **Tunnels and archways** (`portals.py`): from OSM `tunnel` tags; sizes are inferred.
+- **Walking network** (`pedestrian.py`, `ambient_anchors.py`): lines people can walk, bench places, pigeon spots, gull routes and
+  perches, tuned in `data/configs/ambient-life.json`. The build runs it last; run `pedestrian.py` alone to redo only this part.
+  `validate_pedestrian.py --write docs/reviews/pedestrian-validation.json` checks it against the vector map.
 - **Checks:** `road_topology.py --label NAME` audits roads and paths; `sweep.py` checks buildings and street furniture
   against ground, water and roads. Both take `--maps DIR`.
 - **Provenance:** `data/processed/building_provenance.json` holds the evidence for every volume.
