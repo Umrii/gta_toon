@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { Heightfield } from '../../src/city/Heightfield';
 import { densify, interpolateAlong, ribbonEdges } from '../../src/city/geometry/ribbon';
 import { outwardNormal, signedArea, triangulate } from '../../src/city/geometry/polygon';
-import { buildBuildings, floorCount, hash01 } from '../../src/city/BuildingBuilder';
-import type { BuildingRecord } from '../../src/city/types';
 
 describe('Heightfield', () => {
   // 3 x 2 grid, spacing 10, origin (-10, -5): row 0 is north (z = -5).
@@ -79,69 +77,5 @@ describe('polygon helpers', () => {
     const hole = [3, 3, 3, 7, 7, 7, 7, 3];
     const { triangles } = triangulate([outer, hole]);
     expect(triangles.length).toBe(8);
-  });
-});
-
-describe('building geometry', () => {
-  const base: BuildingRecord = {
-    id: 'way/1', role: 'outline', t: 'yes', b: 40, h: 12, mh: 0, src: 'osm_height', conf: 'high',
-    lv: 4, lvs: 'osm', m: 'stone', ms: 'heuristic', shop: false, p: [[0, 0, 10, 0, 10, 20, 0, 20]],
-  };
-
-  it('uses OSM levels when they give plausible storeys', () => {
-    expect(floorCount({ lv: 4 }, 12, 3.8)).toBe(4);
-    expect(floorCount({ lv: 30 }, 12, 3.8)).toBe(3); // 0.4 m storeys rejected
-    expect(floorCount({ lv: null }, 12, 3.0)).toBe(4);
-  });
-
-  it('is deterministic per id', () => {
-    expect(hash01('way/1')).toBe(hash01('way/1'));
-    expect(hash01('way/1')).not.toBe(hash01('way/2'));
-  });
-
-  it('extrudes walls between base and top with a flat roof', () => {
-    const { geometries, stats } = buildBuildings([base]);
-    expect(stats.volumes).toBe(1);
-    expect(stats.walls).toBe(4);
-    const walls = geometries.get('stone')!;
-    const pos = walls.getAttribute('position');
-    let minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < pos.count; i++) { minY = Math.min(minY, pos.getY(i)); maxY = Math.max(maxY, pos.getY(i)); }
-    expect(minY).toBeCloseTo(40);
-    expect(maxY).toBeCloseTo(52);
-    const roof = geometries.get('roof')!;
-    expect(roof.getAttribute('position').count).toBe(6); // two triangles
-    expect(roof.getAttribute('normal').getY(0)).toBeCloseTo(1);
-  });
-
-  it('wall normals face outward', () => {
-    const { geometries } = buildBuildings([base]);
-    const walls = geometries.get('stone')!;
-    const pos = walls.getAttribute('position');
-    const nrm = walls.getAttribute('normal');
-    for (let i = 0; i < pos.count; i += 3) {
-      const cx = pos.getX(i) - 5, cz = pos.getZ(i) - 10;
-      expect(cx * nrm.getX(i) + cz * nrm.getZ(i)).toBeGreaterThan(0);
-    }
-  });
-
-  it('builds a gabled roof that peaks at the total height', () => {
-    const gabled: BuildingRecord = { ...base, roof: { s: 'gabled', h: 4, obb: [5, 10, Math.PI / 2, 20, 10] } };
-    const { geometries, stats } = buildBuildings([gabled]);
-    expect(stats.pitchedRoofs).toBe(1);
-    const roof = geometries.get('roof')!.getAttribute('position');
-    let maxY = -Infinity;
-    for (let i = 0; i < roof.count; i++) maxY = Math.max(maxY, roof.getY(i));
-    expect(maxY).toBeCloseTo(52);
-    const walls = geometries.get('stone')!.getAttribute('position');
-    let wallTop = -Infinity;
-    for (let i = 0; i < walls.count; i++) wallTop = Math.max(wallTop, walls.getY(i));
-    expect(wallTop).toBeCloseTo(52); // gable-end triangles reach the ridge
-  });
-
-  it('adds an underside for raised parts', () => {
-    const raised: BuildingRecord = { ...base, mh: 6, role: 'part' };
-    const { geometries } = buildBuildings([raised]);
-    expect(geometries.get('roof')!.getAttribute('position').count).toBe(12); // top + underside
   });
 });

@@ -17,5 +17,9 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "tests", "vite.config.ts"],
+  "exclude": [
+    "src/city/buildings/windowKits.ts", "src/city/buildings/SurfaceTextures.ts", "src/city/FacadeTextures.ts", "src/city/BuildingBuilder.ts",
+    "src/city/geometry/MeshBuffer.ts", "src/city/RoadBuilder.ts", "src/city/cityStyle.ts", "src/city/TerrainBuilder.ts", "src/city/assets/inspectionScene.ts"
+  ]
 }

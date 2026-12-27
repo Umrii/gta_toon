@@ -1,20 +1,18 @@
 /** Runtime map data produced by scripts/map-pipeline/build_runtime_map.py. */
 
-export type HeightSource = 'osm_height' | 'osm_levels_estimate' | 'lidar_estimate' | 'fallback_estimate';
+export type HeightSource = 'osm_height' | 'osm_levels_estimate' | 'lidar_estimate' | 'fallback_estimate' | 'manual_override';
+export type ProfileId = 'grainger_classical' | 'georgian' | 'victorian_brick' | 'victorian_commercial' | 'retail_shopfront' | 'tyneside_terrace'
+  | 'modern_commercial' | 'modern_glass' | 'industrial' | 'institutional' | 'religious';
 export type Confidence = 'high' | 'medium' | 'low';
 export type FacadeMaterial = 'stone' | 'brick' | 'render' | 'concrete' | 'glass' | 'metal' | 'wood';
-export type RoofShape = 'gabled' | 'hipped' | 'skillion' | 'pyramidal' | 'dome';
+export type RoofShape = 'gabled' | 'hipped' | 'skillion' | 'pyramidal';
 
+/** Pitched roof as a lower envelope of planes: height above base = min(a*x + b*z + c). */
 export interface RoofSpec {
-  /** Rendered roof shape. */
   readonly s: RoofShape;
-  /** Roof height in metres (eave to ridge). */
+  /** Rise from the lowest eave to the ridge, metres. */
   readonly h: number;
-  /** Oriented bounding box: centre x, centre z, long-axis angle (radians, x/z plane), length, width. */
-  readonly obb: readonly [number, number, number, number, number];
-  readonly across?: boolean;
-  /** Skillion downslope bearing, radians clockwise from north. */
-  readonly dir?: number;
+  readonly pl: readonly (readonly [number, number, number])[];
 }
 
 export interface BuildingRecord {
@@ -40,6 +38,15 @@ export interface BuildingRecord {
   readonly c?: string;
   readonly rc?: string;
   readonly roof?: RoofSpec;
+  /** Lowest eave height above base for pitched roofs. */
+  readonly ea?: number;
+  /** Architectural profile and its confidence (see classify.py). */
+  readonly pf?: ProfileId;
+  readonly pc?: Confidence;
+  /** Listed-building grade when a Historic England entry falls on the footprint. */
+  readonly li?: string;
+  /** Nearest named street. */
+  readonly st?: string;
 }
 
 export interface WayRecord {
@@ -129,19 +136,54 @@ export interface MapManifest {
   readonly name: string;
   readonly version: number;
   readonly terrain: TerrainMeta;
-  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks', string>;
+  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks' | 'streets' | 'props', string>;
   readonly counts: Record<string, number>;
   readonly height_sources: Record<string, number>;
   readonly attribution: readonly string[];
   readonly origin: { readonly name: string; readonly easting: number; readonly northing: number };
 }
 
+/** Rings of centimetre integers relative to the chunk corner; the first ring is the outline. */
+export type StreetPolygon = readonly (readonly number[])[];
+/** a carriageway, p pavement, s pedestrian street, k kerb, f path, i island, l railway, w white paint, y yellow paint, t tactile paving. */
+export type SurfaceCode = 'a' | 'p' | 's' | 'k' | 'f' | 'i' | 'l' | 'w' | 'y' | 't';
+export interface StreetFile {
+  readonly size: number;
+  readonly chunks: Readonly<Record<string, Partial<Record<SurfaceCode, readonly StreetPolygon[]>>>>;
+}
+
+export type PropKind = 'lamp' | 'signal' | 'beacon' | 'bench' | 'bin' | 'bollard' | 'busstop' | 'shelter' | 'tree' | 'shrub' | 'planter' | 'mooring' | 'car';
+export interface PropRecord {
+  readonly k: PropKind;
+  readonly x: number;
+  readonly z: number;
+  /** Heading, radians in the x/z plane (0 = east, clockwise seen from above). */
+  readonly r: number;
+  readonly s: 'osm' | 'inferred';
+  /** Variant: scale for trees, 0-99 for cars. */
+  readonly v?: number;
+}
+
+/** Placement of a bespoke Blender landmark (public/assets/blender/landmarks.json). */
+export interface LandmarkModel {
+  readonly name: string;
+  readonly file: string;
+  readonly version: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** Rotation of the model's +x axis in the x/z plane, radians. */
+  readonly heading: number;
+  /** OSM ids of generic buildings and bridge decks this model stands in for. */
+  readonly replaces: readonly string[];
+}
+
 export interface CityData {
   readonly manifest: MapManifest;
   readonly heights: Float32Array;
   readonly groundUrl: string;
-  readonly buildings: readonly BuildingRecord[];
   readonly ways: readonly WayRecord[];
   readonly water: readonly WaterRecord[];
   readonly landmarks: LandmarkFile;
+  readonly props: readonly PropRecord[];
 }

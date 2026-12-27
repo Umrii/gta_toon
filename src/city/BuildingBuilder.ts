@@ -41,7 +41,7 @@ export function floorCount(record: Pick<BuildingRecord, 'lv'>, wallHeight: numbe
 }
 
 /** Roof surface: returns the eave height used for walls and a function giving roof height at a point. */
-interface RoofSurface {
+export interface RoofSurface {
   /** Height above which walls stop (absolute y) at a given x/z. */
   wallTop(x: number, z: number): number;
 }
@@ -87,7 +87,7 @@ class BuildingBuilderImpl {
     this.roofColour.set(r.rc ?? (roof ? ROOF_COLOURS.pitched : (ROOF_COLOURS.flatByMaterial[r.m] ?? ROOF_COLOURS.flat)));
     if (!r.rc) this.roofColour.offsetHSL(0, 0, (hash01(`${r.id}:roof`) - 0.5) * 0.12);
 
-    const surface = roof ? this.roofSurface(roof, eave) : { wallTop: () => eave };
+    const surface = roof ? roofSurface(roof, eave) : { wallTop: () => eave };
     const wallH = eave - bottom;
     const floors = floorCount(r, wallH, style.floorHeight);
     const floorH = wallH / floors;
@@ -136,7 +136,7 @@ class BuildingBuilderImpl {
     });
 
     if (roof) {
-      this.addPitchedRoof(r, roof, eave);
+      emitPitchedRoof(this.buffer('roof'), this.buffer(r.m), r, roof, eave, this.roofColour, this.colour, this.alt);
       this.stats.pitchedRoofs++;
     } else {
       this.addFlatCap(r.p, top, UP);
@@ -159,97 +159,100 @@ class BuildingBuilderImpl {
       );
     }
   }
+}
 
-  /** Walls under ridge roofs stop at the eave; gable ends are filled by the roof itself. */
-  private roofSurface(roof: RoofSpec, eave: number): RoofSurface {
-    if (roof.s !== 'skillion') return { wallTop: () => eave };
-    const dir = roof.dir ?? roof.obb[2];
-    // Downslope direction in x/z (bearing clockwise from north; north = -z).
-    const dx = Math.sin(dir), dz = -Math.cos(dir);
-    const [cx, cz, , L, W] = roof.obb;
-    const half = Math.max(L, W) / 2;
-    return {
-      wallTop: (x: number, z: number) => {
-        const t = ((x - cx) * dx + (z - cz) * dz) / (2 * half) + 0.5; // 0 = high side, 1 = low side
-        return eave + roof.h * (1 - Math.min(Math.max(t, 0), 1));
-      },
-    };
+/** Walls under ridge roofs stop at the eave; gable ends are filled by the roof itself. */
+export function roofSurface(roof: RoofSpec, eave: number): RoofSurface {
+  if (roof.s !== 'skillion') return { wallTop: () => eave };
+  const dir = roof.dir ?? roof.obb[2];
+  // Downslope direction in x/z (bearing clockwise from north; north = -z).
+  const dx = Math.sin(dir), dz = -Math.cos(dir);
+  const [cx, cz, , L, W] = roof.obb;
+  const half = Math.max(L, W) / 2;
+  return {
+    wallTop: (x: number, z: number) => {
+      const t = ((x - cx) * dx + (z - cz) * dz) / (2 * half) + 0.5; // 0 = high side, 1 = low side
+      return eave + roof.h * (1 - Math.min(Math.max(t, 0), 1));
+    },
+  };
+}
+
+/** Pitched roof surfaces (gabled, hipped, skillion, pyramidal, dome); gable ends go to `wallBuf`. */
+export function emitPitchedRoof(
+  buf: MeshBuffer, wallBuf: MeshBuffer, r: BuildingRecord, roof: RoofSpec, eave: number,
+  roofColour: THREE.Color, wallColour: THREE.Color, alt: THREE.Color,
+): void {
+  const [cx, cz, angle, length, width] = roof.obb;
+  const across = roof.across === true;
+  const a = across ? angle + Math.PI / 2 : angle;
+  const L = (across ? width : length) / 2;
+  const W = (across ? length : width) / 2;
+  const ux = Math.cos(a), uz = Math.sin(a);
+  const vx = -uz, vz = ux;
+  const top = eave + roof.h;
+  const P = (u: number, v: number, y: number) => ({ x: cx + u * ux + v * vx, y, z: cz + u * uz + v * vz });
+  const uv = (p: { x: number; z: number }): [number, number] => [p.x / 3, p.z / 3];
+  const c = roofColour;
+  const outward = (p: { x: number; y: number; z: number }) => ({ x: p.x - cx, y: 0.5 * L, z: p.z - cz });
+
+  if (roof.s === 'gabled') {
+    const r0 = P(-L, 0, top), r1 = P(L, 0, top);
+    const e = [P(-L, -W, eave), P(L, -W, eave), P(L, W, eave), P(-L, W, eave)] as const;
+    buf.quad(e[0], e[1], r1, r0, uv(e[0]), uv(e[1]), uv(r1), uv(r0), c, alt, outward(P(0, -W, 0)));
+    buf.quad(e[2], e[3], r0, r1, uv(e[2]), uv(e[3]), uv(r0), uv(r1), c, alt, outward(P(0, W, 0)));
+    // Gable ends use the facade material so they read as wall.
+    const wall = wallBuf;
+    wall.triangle(e[3], e[0], r0, [0, 0], [2 * W / 3, 0], [W / 3, roof.h / 3], wallColour, alt, { x: -ux, y: 0, z: -uz });
+    wall.triangle(e[1], e[2], r1, [0, 0], [2 * W / 3, 0], [W / 3, roof.h / 3], wallColour, alt, { x: ux, y: 0, z: uz });
+    return;
   }
-
-  private addPitchedRoof(r: BuildingRecord, roof: RoofSpec, eave: number): void {
-    const buf = this.buffer('roof');
-    const [cx, cz, angle, length, width] = roof.obb;
-    const across = roof.across === true;
-    const a = across ? angle + Math.PI / 2 : angle;
-    const L = (across ? width : length) / 2;
-    const W = (across ? length : width) / 2;
-    const ux = Math.cos(a), uz = Math.sin(a);
-    const vx = -uz, vz = ux;
-    const top = eave + roof.h;
-    const P = (u: number, v: number, y: number) => ({ x: cx + u * ux + v * vx, y, z: cz + u * uz + v * vz });
-    const uv = (p: { x: number; z: number }): [number, number] => [p.x / 3, p.z / 3];
-    const c = this.roofColour, alt = this.alt;
-    const outward = (p: { x: number; y: number; z: number }) => ({ x: p.x - cx, y: 0.5 * L, z: p.z - cz });
-
-    if (roof.s === 'gabled') {
-      const r0 = P(-L, 0, top), r1 = P(L, 0, top);
-      const e = [P(-L, -W, eave), P(L, -W, eave), P(L, W, eave), P(-L, W, eave)] as const;
-      buf.quad(e[0], e[1], r1, r0, uv(e[0]), uv(e[1]), uv(r1), uv(r0), c, alt, outward(P(0, -W, 0)));
-      buf.quad(e[2], e[3], r0, r1, uv(e[2]), uv(e[3]), uv(r0), uv(r1), c, alt, outward(P(0, W, 0)));
-      // Gable ends use the facade material so they read as wall.
-      const wall = this.buffer(r.m);
-      wall.triangle(e[3], e[0], r0, [0, 0], [2 * W / 3, 0], [W / 3, roof.h / 3], this.colour, alt, { x: -ux, y: 0, z: -uz });
-      wall.triangle(e[1], e[2], r1, [0, 0], [2 * W / 3, 0], [W / 3, roof.h / 3], this.colour, alt, { x: ux, y: 0, z: uz });
-      return;
+  if (roof.s === 'hipped' && L > W) {
+    const r0 = P(-L + W, 0, top), r1 = P(L - W, 0, top);
+    const e = [P(-L, -W, eave), P(L, -W, eave), P(L, W, eave), P(-L, W, eave)] as const;
+    buf.quad(e[0], e[1], r1, r0, uv(e[0]), uv(e[1]), uv(r1), uv(r0), c, alt, outward(P(0, -W, 0)));
+    buf.quad(e[2], e[3], r0, r1, uv(e[2]), uv(e[3]), uv(r0), uv(r1), c, alt, outward(P(0, W, 0)));
+    buf.triangle(e[3], e[0], r0, uv(e[3]), uv(e[0]), uv(r0), c, alt, outward(P(-L, 0, 0)));
+    buf.triangle(e[1], e[2], r1, uv(e[1]), uv(e[2]), uv(r1), c, alt, outward(P(L, 0, 0)));
+    return;
+  }
+  if (roof.s === 'skillion') {
+    const surface = roofSurface(roof, eave);
+    const { vertices, triangles } = triangulate(r.p);
+    for (const [i, j, k] of triangles) {
+      const p = vertices[i!], q = vertices[j!], s = vertices[k!];
+      if (!p || !q || !s) continue;
+      buf.triangle(
+        { x: p.x, y: surface.wallTop(p.x, p.y), z: p.y }, { x: q.x, y: surface.wallTop(q.x, q.y), z: q.y },
+        { x: s.x, y: surface.wallTop(s.x, s.y), z: s.y }, uv({ x: p.x, z: p.y }), uv({ x: q.x, z: q.y }),
+        uv({ x: s.x, z: s.y }), c, alt, UP,
+      );
     }
-    if (roof.s === 'hipped' && L > W) {
-      const r0 = P(-L + W, 0, top), r1 = P(L - W, 0, top);
-      const e = [P(-L, -W, eave), P(L, -W, eave), P(L, W, eave), P(-L, W, eave)] as const;
-      buf.quad(e[0], e[1], r1, r0, uv(e[0]), uv(e[1]), uv(r1), uv(r0), c, alt, outward(P(0, -W, 0)));
-      buf.quad(e[2], e[3], r0, r1, uv(e[2]), uv(e[3]), uv(r0), uv(r1), c, alt, outward(P(0, W, 0)));
-      buf.triangle(e[3], e[0], r0, uv(e[3]), uv(e[0]), uv(r0), c, alt, outward(P(-L, 0, 0)));
-      buf.triangle(e[1], e[2], r1, uv(e[1]), uv(e[2]), uv(r1), c, alt, outward(P(L, 0, 0)));
-      return;
-    }
-    if (roof.s === 'skillion') {
-      const surface = this.roofSurface(roof, eave);
-      const { vertices, triangles } = triangulate(r.p);
-      for (const [i, j, k] of triangles) {
-        const p = vertices[i!], q = vertices[j!], s = vertices[k!];
-        if (!p || !q || !s) continue;
-        buf.triangle(
-          { x: p.x, y: surface.wallTop(p.x, p.y), z: p.y }, { x: q.x, y: surface.wallTop(q.x, q.y), z: q.y },
-          { x: s.x, y: surface.wallTop(s.x, s.y), z: s.y }, uv({ x: p.x, z: p.y }), uv({ x: q.x, z: q.y }),
-          uv({ x: s.x, z: s.y }), c, alt, UP,
-        );
-      }
-      return;
-    }
-    // Pyramidal / dome / hipped-square: rings shrinking toward the footprint centre.
-    const ring = r.p[0] ?? [];
-    const n = ring.length / 2;
-    let mx = 0, mz = 0;
-    for (let i = 0; i < n; i++) { mx += ring[2 * i] ?? 0; mz += ring[2 * i + 1] ?? 0; }
-    mx /= n; mz /= n;
-    const steps = roof.s === 'dome' ? 6 : 1;
-    const level = (k: number) => {
-      const t = k / steps;
-      return roof.s === 'dome'
-        ? { s: Math.cos((t * Math.PI) / 2), y: eave + roof.h * Math.sin((t * Math.PI) / 2) }
-        : { s: 1 - t, y: eave + roof.h * t };
-    };
-    for (let k = 0; k < steps; k++) {
-      const lo = level(k), hi = level(k + 1);
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n;
-        const pt = (idx: number, l: { s: number; y: number }) => ({
-          x: mx + ((ring[2 * idx] ?? 0) - mx) * l.s, y: l.y, z: mz + ((ring[2 * idx + 1] ?? 0) - mz) * l.s,
-        });
-        const a0 = pt(i, lo), b0 = pt(j, lo), a1 = pt(i, hi), b1 = pt(j, hi);
-        const face = { x: (a0.x + b0.x) / 2 - mx, y: 0.3, z: (a0.z + b0.z) / 2 - mz };
-        if (hi.s < 1e-3) buf.triangle(a0, b0, a1, uv(a0), uv(b0), uv(a1), c, alt, face);
-        else buf.quad(a0, b0, b1, a1, uv(a0), uv(b0), uv(b1), uv(a1), c, alt, face);
-      }
+    return;
+  }
+  // Pyramidal / dome / hipped-square: rings shrinking toward the footprint centre.
+  const ring = r.p[0] ?? [];
+  const n = ring.length / 2;
+  let mx = 0, mz = 0;
+  for (let i = 0; i < n; i++) { mx += ring[2 * i] ?? 0; mz += ring[2 * i + 1] ?? 0; }
+  mx /= n; mz /= n;
+  const steps = roof.s === 'dome' ? 6 : 1;
+  const level = (k: number) => {
+    const t = k / steps;
+    return roof.s === 'dome'
+      ? { s: Math.cos((t * Math.PI) / 2), y: eave + roof.h * Math.sin((t * Math.PI) / 2) }
+      : { s: 1 - t, y: eave + roof.h * t };
+  };
+  for (let k = 0; k < steps; k++) {
+    const lo = level(k), hi = level(k + 1);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const pt = (idx: number, l: { s: number; y: number }) => ({
+        x: mx + ((ring[2 * idx] ?? 0) - mx) * l.s, y: l.y, z: mz + ((ring[2 * idx + 1] ?? 0) - mz) * l.s,
+      });
+      const a0 = pt(i, lo), b0 = pt(j, lo), a1 = pt(i, hi), b1 = pt(j, hi);
+      const face = { x: (a0.x + b0.x) / 2 - mx, y: 0.3, z: (a0.z + b0.z) / 2 - mz };
+      if (hi.s < 1e-3) buf.triangle(a0, b0, a1, uv(a0), uv(b0), uv(a1), c, alt, face);
+      else buf.quad(a0, b0, b1, a1, uv(a0), uv(b0), uv(b1), uv(a1), c, alt, face);
     }
   }
 }

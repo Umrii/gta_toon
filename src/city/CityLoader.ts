@@ -1,4 +1,4 @@
-import type { BuildingRecord, CityData, LandmarkFile, MapManifest, WaterRecord, WayRecord } from './types';
+import type { CityData, LandmarkFile, MapManifest, PropRecord, WaterRecord, WayRecord } from './types';
 
 async function fetchOk(url: string): Promise<Response> {
   const response = await fetch(url);
@@ -24,18 +24,18 @@ export async function loadCity(baseUrl: string, onProgress?: (label: string) => 
     );
   }
   const f = manifest.files;
-  onProgress?.('terrain, buildings, roads, water, landmarks');
-  const [terrainBuf, buildings, ways, water, landmarks] = await Promise.all([
+  onProgress?.('terrain, roads, water, landmarks');
+  const [terrainBuf, ways, water, landmarks, props] = await Promise.all([
     fetchOk(root + f.terrain).then((r) => r.arrayBuffer()),
-    fetchJson<BuildingRecord[]>(root + f.buildings),
     fetchJson<WayRecord[]>(root + f.roads),
     fetchJson<WaterRecord[]>(root + f.water),
     fetchJson<LandmarkFile>(root + f.landmarks),
+    fetchJson<PropRecord[]>(root + f.props),
   ]);
   const heights = new Float32Array(terrainBuf);
   const expected = manifest.terrain.nx * manifest.terrain.nz;
   if (heights.length !== expected) {
     throw new Error(`terrain.bin has ${heights.length} samples, expected ${expected}`);
   }
-  return { manifest, heights, groundUrl: root + f.ground, buildings, ways, water, landmarks };
+  return { manifest, heights, groundUrl: root + f.ground, ways, water, landmarks, props };
 }

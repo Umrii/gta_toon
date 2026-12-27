@@ -9,3 +9,41 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1116; col
 #attribution:empty, #help:empty { display: none; }
 .labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .map-label { padding: 2px 6px; font: 600 11px/1.3 system-ui, sans-serif; color: #fff; background: rgba(20,28,38,.72); border-radius: 3px; white-space: nowrap; }
+#help[hidden] { display: none; }
+#attribution { font-size: 9px; line-height: 1.3; max-width: 330px; padding: 3px 6px; background: rgba(0,0,0,.32); }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 4; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+#hud [hidden] { display: none !important; }
+#hud .fps { position: absolute; top: 12px; right: 16px; font: 600 13px/1 ui-monospace, monospace; }
+#hud .debug { position: absolute; top: 34px; right: 16px; font: 11px/1.45 ui-monospace, monospace; text-align: right; white-space: pre; opacity: .85; }
+#hud .keys { position: absolute; top: 12px; left: 16px; font-size: 13px; line-height: 1.9; transition: opacity 1s; }
+#hud kbd { display: inline-block; min-width: 1.1em; padding: 1px 5px; margin: 0 1px; font: 600 11px/1.4 ui-monospace, monospace; text-align: center; background: rgba(12,20,28,.7); border: 1px solid rgba(255,255,255,.3); border-radius: 4px; text-shadow: none; }
+#hud .map { position: absolute; left: 18px; bottom: 18px; width: 168px; height: 168px; border-radius: 50%; border: 2px solid rgba(255,255,255,.75); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+#hud .where { position: absolute; left: 204px; bottom: 34px; display: grid; gap: 2px; }
+#hud .street { font: 600 25px/1.15 Georgia, "Times New Roman", serif; }
+#hud .status { font-size: 13px; opacity: .9; }
+#hud .pause { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(8,13,18,.55); font-size: 14px; line-height: 2; }
+#hud .pause b { font: 600 38px/1.2 Georgia, serif; }
+
+#citymap { position: fixed; inset: 0; z-index: 4; overflow: hidden; color: #fff; background: #12161b; }
+#citymap[hidden], .map-open #help, .map-open #hud, .map-open .labels { display: none; }
+#citymap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#citymap canvas:active { cursor: grabbing; }
+#citymap header { position: absolute; top: 16px; left: 16px; display: grid; gap: 2px; padding: 10px 14px; background: rgba(12,16,21,.82); border-radius: 8px; pointer-events: none; }
+#citymap header b { font: 600 22px/1.2 Georgia, "Times New Roman", serif; }
+#citymap header span { font-size: 13px; opacity: .9; }
+#citymap nav { position: absolute; top: 16px; right: 16px; display: flex; gap: 6px; }
+#citymap button { min-width: 36px; height: 36px; padding: 0 12px; font: 600 13px/1 system-ui, sans-serif; color: #fff; background: rgba(12,16,21,.82); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; cursor: pointer; }
+#citymap button:hover { background: #33404c; }
+#citymap button:focus-visible { outline: 2px solid #f3d58a; outline-offset: 2px; }
+#citymap footer { position: absolute; left: 16px; bottom: 16px; display: grid; gap: 8px; padding: 10px 14px; font-size: 12px; background: rgba(12,16,21,.82); border-radius: 8px; pointer-events: none; }
+#citymap .bar { display: flex; align-items: center; gap: 8px; }
+#citymap .bar i { height: 5px; border: 2px solid #fff; border-top: 0; box-sizing: border-box; }
+#citymap kbd { padding: 1px 5px; font: 600 11px/1.4 ui-monospace, monospace; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; }
+#citymap .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+#citymap .pin > * { position: absolute; }
+#citymap .pin svg { width: 30px; height: 30px; left: -15px; top: -15px; transform: rotate(var(--turn)); fill: #ff4f4f; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+#citymap .pin span { top: 17px; left: 0; transform: translateX(-50%); padding: 1px 7px; font: 700 12px/1.4 system-ui, sans-serif; background: #ff4f4f; color: #1a0505; border-radius: 9px; }
+#citymap .pulse { width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%; background: rgba(255,79,79,.45); animation: map-pulse 1.8s ease-out infinite; }
+#citymap .cone { width: 90px; height: 90px; left: -45px; top: -45px; transform: rotate(var(--turn)); background: conic-gradient(from -32deg, rgba(255,255,255,.4) 64deg, transparent 0); border-radius: 50%; mask: radial-gradient(#000, transparent 70%); }
+@keyframes map-pulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #citymap .pulse { animation: none; } }
