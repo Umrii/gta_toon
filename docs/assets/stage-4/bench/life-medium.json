@@ -1,0 +1,376 @@
+{
+  "label": "life-medium",
+  "date": "2026-12-27T08:35:48.936Z",
+  "url": "http://localhost:5173/",
+  "query": "life=medium&lifeseed=1",
+  "uncapped": false,
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+  "environment": {
+    "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "dpr": 1,
+    "canvas": [
+      1280,
+      960
+    ],
+    "visibility": "visible"
+  },
+  "loadMs": 6281,
+  "results": [
+    {
+      "view": "7",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 51,
+      "triangles": 888119,
+      "geometries": 85,
+      "textures": 16,
+      "heapMB": 191,
+      "visibility": "visible",
+      "world": {
+        "near": 4,
+        "mid": 23,
+        "far": 675,
+        "pending": 0,
+        "built": 27,
+        "lastBuildMs": 36,
+        "buildingsNear": 32,
+        "buildingsMid": 252,
+        "buildingsFar": 4443,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 34,
+          "gulls": 0,
+          "seats": 2,
+          "drawn": {
+            "near": 0,
+            "mid": 8,
+            "far": 27,
+            "dogs": 0,
+            "birds": 25
+          },
+          "doing": {
+            "bench": 2,
+            "walk": 52,
+            "phone": 3,
+            "chat": 24,
+            "photo": 1,
+            "look": 1,
+            "jog": 1
+          },
+          "stepMs": 0.97,
+          "frameMs": 0.35
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-7.jpg"
+    },
+    {
+      "view": "8",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 51,
+      "triangles": 875878,
+      "geometries": 104,
+      "textures": 16,
+      "heapMB": 194,
+      "visibility": "visible",
+      "world": {
+        "near": 4,
+        "mid": 23,
+        "far": 675,
+        "pending": 0,
+        "built": 35,
+        "lastBuildMs": 74,
+        "buildingsNear": 35,
+        "buildingsMid": 243,
+        "buildingsFar": 4449,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 34,
+          "gulls": 0,
+          "seats": 4,
+          "drawn": {
+            "near": 0,
+            "mid": 2,
+            "far": 28,
+            "dogs": 0,
+            "birds": 9
+          },
+          "doing": {
+            "bench": 4,
+            "walk": 59,
+            "chat": 15,
+            "phone": 2,
+            "photo": 1,
+            "look": 1,
+            "jog": 2
+          },
+          "stepMs": 1.13,
+          "frameMs": 0.27
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-8.jpg"
+    },
+    {
+      "view": "9",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 45,
+      "triangles": 850411,
+      "geometries": 107,
+      "textures": 16,
+      "heapMB": 193,
+      "visibility": "visible",
+      "world": {
+        "near": 3,
+        "mid": 26,
+        "far": 673,
+        "pending": 0,
+        "built": 38,
+        "lastBuildMs": 56,
+        "buildingsNear": 23,
+        "buildingsMid": 314,
+        "buildingsFar": 4390,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 34,
+          "gulls": 0,
+          "seats": 3,
+          "drawn": {
+            "near": 0,
+            "mid": 0,
+            "far": 73,
+            "dogs": 0,
+            "birds": 25
+          },
+          "doing": {
+            "bench": 3,
+            "walk": 65,
+            "chat": 9,
+            "phone": 2,
+            "photo": 1,
+            "look": 2,
+            "jog": 2
+          },
+          "stepMs": 0.9,
+          "frameMs": 0.29
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-9.jpg"
+    },
+    {
+      "view": "1",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 40,
+      "triangles": 658658,
+      "geometries": 110,
+      "textures": 16,
+      "heapMB": 208,
+      "visibility": "visible",
+      "world": {
+        "near": 1,
+        "mid": 25,
+        "far": 676,
+        "pending": 0,
+        "built": 39,
+        "lastBuildMs": 10,
+        "buildingsNear": 8,
+        "buildingsMid": 272,
+        "buildingsFar": 4447,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 34,
+          "gulls": 0,
+          "seats": 3,
+          "drawn": {
+            "near": 0,
+            "mid": 0,
+            "far": 62,
+            "dogs": 0,
+            "birds": 8
+          },
+          "doing": {
+            "bench": 3,
+            "walk": 68,
+            "chat": 7,
+            "phone": 1,
+            "look": 3,
+            "jog": 2
+          },
+          "stepMs": 0.9,
+          "frameMs": 0.23
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-1.jpg"
+    },
+    {
+      "view": "2",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "drawCalls": 37,
+      "triangles": 897161,
+      "geometries": 116,
+      "textures": 16,
+      "heapMB": 217,
+      "visibility": "visible",
+      "world": {
+        "near": 2,
+        "mid": 22,
+        "far": 678,
+        "pending": 0,
+        "built": 46,
+        "lastBuildMs": 27,
+        "buildingsNear": 37,
+        "buildingsMid": 234,
+        "buildingsFar": 4456,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 31,
+          "gulls": 0,
+          "seats": 1,
+          "drawn": {
+            "near": 0,
+            "mid": 0,
+            "far": 84,
+            "dogs": 0,
+            "birds": 5
+          },
+          "doing": {
+            "walk": 71,
+            "chat": 6,
+            "jog": 3,
+            "look": 3,
+            "bench": 1
+          },
+          "stepMs": 1.2,
+          "frameMs": 0.38
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-2.jpg"
+    },
+    {
+      "view": "6",
+      "frames": 240,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 18,
+      "triangles": 832007,
+      "geometries": 89,
+      "textures": 16,
+      "heapMB": 219,
+      "visibility": "visible",
+      "world": {
+        "near": 0,
+        "mid": 0,
+        "far": 702,
+        "pending": 0,
+        "built": 46,
+        "lastBuildMs": 27,
+        "buildingsNear": 0,
+        "buildingsMid": 0,
+        "buildingsFar": 4727,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 31,
+          "gulls": 0,
+          "seats": 1,
+          "drawn": {
+            "near": 0,
+            "mid": 0,
+            "far": 0,
+            "dogs": 0,
+            "birds": 0
+          },
+          "doing": {
+            "walk": 71,
+            "chat": 6,
+            "jog": 3,
+            "look": 3,
+            "bench": 1
+          },
+          "stepMs": 1.18,
+          "frameMs": 0.02
+        }
+      },
+      "screenshot": "docs/assets/stage-4/bench/life-medium-view-6.jpg"
+    }
+  ],
+  "extra": {
+    "grey": {
+      "m": 44,
+      "avg": 16.86,
+      "p95": 18.6,
+      "max": 25.1,
+      "over33": 0,
+      "calls": 43,
+      "ktris": 819
+    },
+    "quay": {
+      "m": 67,
+      "avg": 18.31,
+      "p95": 23.8,
+      "max": 30.8,
+      "over33": 0,
+      "calls": 81,
+      "ktris": 1399
+    },
+    "mill": {
+      "m": 63,
+      "avg": 16.69,
+      "p95": 20.5,
+      "max": 28.8,
+      "over33": 0,
+      "calls": 60,
+      "ktris": 1160
+    }
+  },
+  "errors": []
+}

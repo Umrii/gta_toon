@@ -108,7 +108,7 @@ Source scripts are kept apart from exported assets. The `.blend` file is a build
 npm run assets:blender -- --library
 ```
 
-Builds everything in `tools/blender/assets/` (`bridges`, `quayside`, `old_town`, `landmarks`, `props`, `character`). Bridges use the steelwork helpers in `tyne_bpy/steel.py`. Every asset is listed in `docs/ASSET_REGISTER.md`. Add names to build only some, for example
+Builds everything in `tools/blender/assets/` (`bridges`, `quayside`, `old_town`, `landmarks`, `props`, `character`, `people`, `animals`). Bridges use the steelwork helpers in `tyne_bpy/steel.py`. Every asset is listed in `docs/ASSET_REGISTER.md`. Add names to build only some, for example
 `--library baltic tyne_bridge`. It writes `public/assets/blender/*.glb` and `landmarks.json` (version, hash, triangles,
 placement and the map ids each landmark replaces).
 
@@ -118,6 +118,8 @@ placement and the map ids each landmark replaces).
   textures and merges each landmark into one draw call, so landmark files carry no textures.
 - **Props and character:** one vertex-coloured mesh each. Prop +X faces the road. The character has `idle`, `walk` and
   `run` clips.
+- **People and animals:** `people`, `dogs` and `birds` each hold several models on one skeleton, built with
+  `tyne_bpy/rigged.py`. `_mid` and `far_` models are the simpler detail levels.
 - **Architectural parts:** `tyne_bpy/kit.py` holds the shared columns, cornices, windows and arches used by landmarks.
   Ordinary buildings use the TypeScript generator's own parts, not Blender parts.
 

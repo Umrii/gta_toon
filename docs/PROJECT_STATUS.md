@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Current release | Release 0: technical prototype → Release 1 groundwork |
-| Current phase | World quality (stage 3.1), awaiting owner review |
+| Current phase | Ambient life (stage 4) and solid people and dogs (stage 4.1), awaiting owner review |
 | Current week | 27 Dec 2026 |
-| Completed milestones | Sprint 1 foundation (`55cb361`); Phase 1 OSM + LiDAR pipeline and real-geometry Newcastle preview (branch `feature/phase-1-newcastle-map-data`, not merged) |
-| In progress | Owner review of stage 3.1: `docs/reviews/stage-3-1-world-quality-audit.md` |
+| Completed milestones | Sprint 1 foundation (`55cb361`); Phase 1 OSM + LiDAR pipeline and real-geometry Newcastle preview; stages 1 to 3.1 (walkable city, reconstruction, world quality) |
+| In progress | Owner review of stage 4 (`docs/reviews/stage-4-ambient-life.md`) and stage 4.1 (`docs/reviews/stage-4-1-ambient-collision.md`). Both are committed on the feature branch, not pushed |
 | Blockers | None. Overpass was slow and intermittently unreachable (handled by endpoint rotation and caching). The EA WCS rate-limits bursts (handled by pacing). |
 | Known critical bugs | None critical. The Phase 1 label bug and Civic Centre massing are fixed. The Millennium Bridge pit is fixed. Open defects are in the stage 3.1 audit |
-| Latest stable commit | `feature/phase-1-newcastle-map-data` holds stages 1 to 3.1 (stage 3.1 committed locally 27 Dec 2026, not pushed); stages 1 to 3 were merged to `main` in PR 1 |
+| Latest stable commit | `feature/phase-1-newcastle-map-data` holds stages 1 to 3.1, merged to `main` in PRs 1 and 2 (27 Dec 2026) |
 | Latest playable demo URL | Local only: http://localhost:5173 |
 | Total hours invested | Not measured |
 | Next milestone | Owner review; then defect fixes and the next phase |
@@ -104,7 +104,18 @@ Re-run with `scripts/map-pipeline/audit_runtime_map.py`.
 - **Reports:** `docs/reviews/stage-2-walkable-city.md`, `docs/reports/map-coverage.md`,
   `docs/reports/building-geometry-audit.md`, decision 0006.
 
+## Stage 4: ambient life (27 Dec 2026, uncommitted)
+
+- **People and animals:** 10 adult models in 100 outfits, 3 dogs with owners, pigeons and gulls, all original.
+- **Walking network:** made from the existing map; 0 validation errors; all three river footways joined to both banks.
+- **Speed:** 60 fps kept in the six fixed views at medium quality.
+- **Control:** `N` changes how busy the city is.
+- **Reports:** `docs/reviews/stage-4-ambient-life.md`, `docs/reviews/pedestrian-validation.json`, decision 0009.
+
 ## Owner checks
+
+- [ ] Walk the Quayside, Northumberland Street and Monument and review the stage 4 report.
+- [ ] Decide whether to commit stage 4.
 
 - [ ] Walk the city and review the stage 2 report.
 - [ ] Decide whether to commit stage 2 and whether to delete the superseded files it lists.

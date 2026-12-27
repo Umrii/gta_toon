@@ -1,0 +1,113 @@
+{
+  "label": "run-on",
+  "date": "2026-12-27T09:41:55.143Z",
+  "url": "http://localhost:5173/",
+  "query": "life=medium&lifeseed=1",
+  "uncapped": false,
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+  "environment": {
+    "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "dpr": 1,
+    "canvas": [
+      1280,
+      960
+    ],
+    "visibility": "visible"
+  },
+  "loadMs": 5524,
+  "results": [
+    {
+      "view": "7",
+      "frames": 120,
+      "fps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "drawCalls": 51,
+      "triangles": 887658,
+      "geometries": 85,
+      "textures": 16,
+      "heapMB": 196,
+      "visibility": "visible",
+      "world": {
+        "near": 4,
+        "mid": 23,
+        "far": 675,
+        "pending": 0,
+        "built": 27,
+        "lastBuildMs": 35,
+        "buildingsNear": 32,
+        "buildingsMid": 252,
+        "buildingsFar": 4443,
+        "quality": "medium",
+        "glbAssets": 13,
+        "collisionChunks": 5,
+        "solidPeople": 0,
+        "life": {
+          "level": "medium",
+          "people": 84,
+          "dogs": 0,
+          "pigeons": 34,
+          "gulls": 0,
+          "seats": 2,
+          "drawn": {
+            "near": 0,
+            "mid": 8,
+            "far": 26,
+            "dogs": 0,
+            "birds": 25
+          },
+          "doing": {
+            "bench": 2,
+            "walk": 50,
+            "photo": 3,
+            "phone": 3,
+            "chat": 24,
+            "look": 1,
+            "jog": 1
+          },
+          "stepMs": 0.85,
+          "frameMs": 0.32,
+          "solidMs": 0.137
+        }
+      },
+      "screenshot": "C:/Users/HP/AppData/Local/Temp/bench41/run-on-view-7.jpg"
+    }
+  ],
+  "extra": {
+    "northumberland": {
+      "metres": 56,
+      "avg": 16.72,
+      "p95": 18.9,
+      "worst": 26.6,
+      "over33": 0,
+      "peopleWithin40m": 23
+    },
+    "grey": {
+      "metres": 57,
+      "avg": 16.92,
+      "p95": 18.8,
+      "worst": 25.8,
+      "over33": 0,
+      "peopleWithin40m": 27
+    },
+    "quayside": {
+      "metres": 57,
+      "avg": 17.31,
+      "p95": 21.9,
+      "worst": 28.5,
+      "over33": 0,
+      "peopleWithin40m": 11
+    },
+    "millennium": {
+      "metres": 52,
+      "avg": 16.69,
+      "p95": 20.3,
+      "worst": 25.9,
+      "over33": 0,
+      "peopleWithin40m": 19
+    }
+  },
+  "errors": []
+}

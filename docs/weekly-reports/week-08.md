@@ -29,3 +29,35 @@
 **Cost:** 60 fps kept; loading about 1.5 s slower.
 
 **Open:** listed in `docs/reviews/stage-3-1-world-quality-audit.md`. Time spent: not measured.
+
+## Stage 4, same day: ambient life
+
+**Objective:** make the city feel inhabited.
+
+**Completed**
+- Walking adults, pairs, groups, joggers, dog walkers and people on real benches.
+- Pigeons in the squares; gulls over the Tyne and on the railings.
+- A walking network built from the existing map, with its own validator.
+- 28 new game tests and 6 new Python tests.
+
+**Cost:** 60 fps kept in fixed views; 0.2 to 1.0 ms more drawing time a frame in busy places.
+
+**Open:** listed in `docs/reviews/stage-4-ambient-life.md`. Time spent: not measured.
+
+**Next:** owner review.
+
+## Stage 4.1, same day: solid people and dogs
+
+**Objective:** stop the player walking through people and dogs.
+
+**Completed**
+- Collision bodies for standing, walking and seated people and for dogs, near the player only.
+- People and dogs make way for the player, and turn back where there is no room.
+- The player no longer sinks when pushing against a post (an older fault).
+- 35 new game tests; all eight requested situations checked in the browser.
+
+**Cost:** no measurable change in frame time.
+
+**Open:** listed in `docs/reviews/stage-4-1-ambient-collision.md`. Time spent: not measured.
+
+**Next:** owner review.
