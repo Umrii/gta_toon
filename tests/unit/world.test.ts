@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { packLandmark, parseMaterialName } from '../../src/city/landmarkModel';
 import { Heightfield } from '../../src/city/Heightfield';
+import { TREES } from '../../src/city/Props';
 import { setOverlayVisible } from '../../src/city/overlay';
 import { CompactBuffer } from '../../src/city/render/CompactBuffer';
 import { Layer } from '../../src/city/render/layers';
 import { ChunkBuilder } from '../../src/city/stream/ChunkBuilder';
 import { chunkDistance, levelFor } from '../../src/city/stream/lod';
-import { buildQuays, deckNear } from '../../src/city/stream/quays';
+import { buildQuays, Gates } from '../../src/city/stream/quays';
 import { StreetNames } from '../../src/city/streetNames';
 import { terrainChunk } from '../../src/city/Terrain';
 import type { BuildingRecord, StreetFile, WaterRecord, WayRecord } from '../../src/city/types';
@@ -47,7 +48,7 @@ describe('ChunkBuilder', () => {
   const field = slope();
   const building = (id: string, x: number): BuildingRecord => ({ id, role: 'outline', t: 'yes', b: 5, h: 12, mh: 0, src: 'lidar_estimate', conf: 'medium', lv: 3, lvs: 'osm', m: 'brick', ms: 'heuristic', shop: false, p: [[x, 20, x + 20, 20, x + 20, 40, x, 40]] }) as BuildingRecord;
   const streets: StreetFile = { size: 128, chunks: { '0_0': { a: [[[1000, 6000, 9000, 6000, 9000, 7000, 1000, 7000]]] } } };
-  const make = (hidden: string[] = []): ChunkBuilder => new ChunkBuilder({ field, buildings: [building('way/1', 10), building('way/1@2', 60), building('way/9', 140)], streets, ways: [], water: [], hidden: new Set(hidden) });
+  const make = (hidden: string[] = []): ChunkBuilder => new ChunkBuilder({ field, buildings: [building('way/1', 10), building('way/1@2', 60), building('way/9', 140)], streets, ways: [], water: [], decks: { groups: [] }, hidden: new Set(hidden) });
 
   it('gives every building to exactly one chunk', () => {
     const b = make();
@@ -82,7 +83,7 @@ describe('quays', () => {
   const water: WaterRecord[] = [{ id: 'w', k: 'river', y: 1, p: [[60, 60, 180, 60, 180, 120, 60, 120]] } as unknown as WaterRecord];
   it('walls the bank from the river bed to street level, and rails it', () => {
     const buf = new CompactBuffer(), f = slope();
-    buildQuays(buf, water, f, []);
+    buildQuays(buf, water, f, new Gates([]));
     const g = buf.pack()!;
     let lo = Infinity, hi = -Infinity;
     for (let i = 1; i < g.position.length; i += 3) { lo = Math.min(lo, g.position[i]!); hi = Math.max(hi, g.position[i]!); }
@@ -91,9 +92,9 @@ describe('quays', () => {
   });
   it('leaves a gap only for decks at street level', () => {
     const deck = [way({ b: true, y: [5, 5], p: [0, 0, 100, 0] } as Partial<WayRecord>)];
-    expect(deckNear(deck, 50, 5.5, 3)).toBe(true);
-    expect(deckNear(deck, 50, 30, 3)).toBe(false);
-    expect(deckNear(deck, 50, 5, 40)).toBe(false);
+    expect(new Gates(deck).open(50, 5.5, 3)).toBe(true);
+    expect(new Gates(deck).open(50, 30, 3)).toBe(false);
+    expect(new Gates(deck).open(50, 5, 40)).toBe(false);
   });
 });
 
@@ -141,7 +142,7 @@ describe('landmark models', () => {
   });
   it('has a model for every kind of street furniture, and the three character clips', () => {
     const nodes = gltf('props.glb').nodes.map((n) => n.name);
-    for (const kind of ['lamp', 'signal', 'beacon', 'bench', 'bin', 'bollard', 'busstop', 'shelter', 'tree', 'tree_b', 'tree_c', 'leaf', 'leaf_b', 'leaf_c', 'tree_far', 'shrub', 'planter', 'mooring', 'car']) expect(nodes).toContain(kind);
+    for (const kind of ['lamp', 'signal', 'beacon', 'bench', 'bin', 'bollard', 'busstop', 'shelter', ...TREES.flatMap((t) => [t.model, t.model.replace('tree', 'treemid')]), 'tree_far', 'shrub', 'planter', 'mooring', 'car']) expect(nodes).toContain(kind);
     expect(gltf('character.glb').animations?.map((a) => a.name).sort()).toEqual(['idle', 'run', 'walk']);
   });
   it('places geometry by heading in the map frame', () => {

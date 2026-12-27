@@ -78,11 +78,11 @@ export class NewcastleScene {
     const t = data.manifest.terrain, extent = [(t.nx - 1) * t.spacing, (t.nz - 1) * t.spacing] as const;
     const streamer = await CityStreamer.create({
       baseUrl: o.baseUrl, origin: [t.x0, t.z0], columns: Math.ceil(extent[0] / o.chunkMetres), rows: Math.ceil(extent[1] / o.chunkMetres), size: o.chunkMetres,
-      hidden: models.flatMap((m) => m.replaces), material: city.material, streetMaterial: streets.material, lod: q.lod, workers: q.workers, cache: q.chunkCache,
+      hidden: models.flatMap((m) => m.replaces), gates: models.flatMap((m) => m.gates ?? []), material: city.material, streetMaterial: streets.material, lod: q.lod, workers: q.workers, cache: q.chunkCache,
       ...(o.profileOverride ? { profileOverride: o.profileOverride } : {}),
     }, onProgress);
     const scene = new THREE.Scene(), environment = new Environment(scene, renderer, q.shadow);
-    const s = new NewcastleScene(data, terrain, streamer, new Terrain(terrain, o.chunkMetres, groundMaterial), environment, (on) => { city.setInspection(on); }, labelContainer);
+    const s = new NewcastleScene(data, terrain, streamer, new Terrain(terrain, o.chunkMetres, groundMaterial, data.shore), environment, (on) => { city.setInspection(on); }, labelContainer);
     // Environment was attached to a temporary scene so construction order stays simple; move it over.
     s.scene.add(...scene.children);
     s.scene.environment = scene.environment;
@@ -239,8 +239,7 @@ function createGroundMaterial(map: THREE.Texture, layers: THREE.DataArrayTexture
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vG; uniform highp sampler2DArray uLayers;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        if (diffuseColor.a < 0.5) discard; // water: the map cuts the terrain along the mapped bank
-        diffuseColor.a = 1.0;
+        diffuseColor.a = 1.0; // the map's alpha marks water for River; the terrain mesh itself ends at the bank
         float green = smoothstep(0.01, 0.06, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
         vec3 detail = mix(texture(uLayers, vec3(vG / 5.0, ${Layer.Path}.0)).rgb, texture(uLayers, vec3(vG / 7.0, ${Layer.Grass}.0)).rgb, green);
         diffuseColor.rgb *= detail * 1.3 * (0.86 + 0.24 * texture(uLayers, vec3(vG / 61.0, ${Layer.Render}.0)).r);`);

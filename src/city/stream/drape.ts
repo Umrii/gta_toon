@@ -19,6 +19,7 @@ export const SURFACES: Record<SurfaceCode, SurfaceStyle> = {
   k: { layer: Layer.Kerb, rgb: rgb(0xc2c0ba), lift: 0.03 + KERB_M, skirt: true },
   i: { layer: Layer.Grass, rgb: rgb(0x7f9c52), lift: 0.03 + KERB_M, skirt: true },
   t: { layer: Layer.Paving, rgb: rgb(0xd9b47c), lift: 0.05 + KERB_M },
+  c: { layer: Layer.Kerb, rgb: rgb(0xc2bbab), lift: 0.07 + KERB_M, skirt: true },
 };
 export const SURFACE_CODES = Object.keys(SURFACES) as SurfaceCode[];
 
@@ -35,36 +36,36 @@ function cut(poly: readonly P2[], d: (p: P2) => number, sign: 1 | -1): P2[] {
   return out;
 }
 
+/** Where a line crosses the terrain's grid lines and diagonals, as fractions of its length including 0 and 1. */
+export function gridSplits(field: Heightfield, ax: number, az: number, bx: number, bz: number): number[] {
+  const { spacing: s, x0, z0 } = field.meta, u0 = (ax - x0) / s, u1 = (bx - x0) / s, v0 = (az - z0) / s, v1 = (bz - z0) / s, out = [0, 1];
+  for (const [p, q] of [[u0, u1], [v0, v1], [v0 - u0, v1 - u1]] as const) for (let k = Math.ceil(Math.min(p, q)); k <= Math.max(p, q); k++) { const t = (k - p) / (q - p); if (t > 1e-6 && t < 1 - 1e-6) out.push(t); }
+  return out.sort((a, b) => a - b);
+}
+
+export interface DrapedFace { readonly points: readonly P2[]; readonly y: (p: P2) => number; /** Upward surface normal. */ readonly normal: readonly [number, number, number]; /** True when the points run counter-clockwise from above. */ readonly up: boolean }
+
 /**
  * Lay flat polygons exactly on the terrain mesh: every triangle is cut along the terrain's grid lines and
  * cell diagonals, so each piece is coplanar with the terrain triangle below it.
  */
-export function drapePolygon(buf: CompactBuffer, field: Heightfield, rings: StreetPolygon, ox: number, oz: number, style: SurfaceStyle, collider?: { position: number[]; index: number[] }): void {
+export function drapeFaces(field: Heightfield, rings: StreetPolygon, ox: number, oz: number, sink: (f: DrapedFace) => void): void {
   const loops = rings.map((r) => { const v: THREE.Vector2[] = []; for (let i = 0; i + 1 < r.length; i += 2) v.push(new THREE.Vector2(ox + r[i]! / 100, oz + r[i + 1]! / 100)); return v; });
   const outer = loops[0];
   if (!outer || outer.length < 3) return;
   const faces = THREE.ShapeUtils.triangulateShape(outer, loops.slice(1));
   const verts = loops.flat();
-  const { spacing: s, x0, z0 } = field.meta, tile = 1 / (TILE_M[style.layer] ?? 1), [r, g, b] = style.rgb;
+  const { spacing: s, x0, z0 } = field.meta;
 
   const emit = (poly: readonly P2[], ci: number, cj: number, lower: boolean): void => {
     // Plane of this terrain triangle; see Heightfield for the diagonal convention.
     const h00 = field.at(ci, cj), h10 = field.at(ci + 1, cj), h01 = field.at(ci, cj + 1), h11 = field.at(ci + 1, cj + 1);
     const gx = (lower ? h11 - h01 : h10 - h00) / s, gz = (lower ? h01 - h00 : h11 - h10) / s;
     const cx = x0 + ci * s, cz = z0 + cj * s, len = Math.hypot(gx, 1, gz);
-    const base = buf.vertexCount, cbase = collider ? collider.position.length / 3 : 0;
-    for (const [x, z] of poly) {
-      const y = h00 + gx * (x - cx) + gz * (z - cz) + style.lift;
-      buf.vertex(x, y, z, -gx / len, 1 / len, -gz / len, x * tile, z * tile, r, g, b, style.layer);
-      collider?.position.push(x, y, z);
-    }
-    for (let k = 1; k + 1 < poly.length; k++) {
-      // Counter-clockwise from above.
-      const [p, q, t] = [poly[0]!, poly[k]!, poly[k + 1]!];
-      const up = (q[1] - p[1]) * (t[0] - p[0]) - (q[0] - p[0]) * (t[1] - p[1]) > 0;
-      buf.tri(base, base + (up ? k : k + 1), base + (up ? k + 1 : k));
-      collider?.index.push(cbase, cbase + (up ? k : k + 1), cbase + (up ? k + 1 : k));
-    }
+    let area = 0;
+    for (let k = 0; k < poly.length; k++) { const p = poly[k]!, q = poly[(k + 1) % poly.length]!; area += q[0] * p[1] - p[0] * q[1]; }
+    if (Math.abs(area) < 1e-7) return;
+    sink({ points: poly, y: ([x, z]) => h00 + gx * (x - cx) + gz * (z - cz), normal: [-gx / len, 1 / len, -gz / len], up: area > 0 });
   };
 
   for (const [i, j, k] of faces) {
@@ -90,6 +91,23 @@ export function drapePolygon(buf: CompactBuffer, field: Heightfield, rings: Stre
       }
     }
   }
+}
+
+/** Draw a draped polygon in a street style, and add it to the collision mesh when one is given. */
+export function drapePolygon(buf: CompactBuffer, field: Heightfield, rings: StreetPolygon, ox: number, oz: number, style: SurfaceStyle, collider?: { position: number[]; index: number[] }): void {
+  const tile = 1 / (TILE_M[style.layer] ?? 1), [r, g, b] = style.rgb;
+  drapeFaces(field, rings, ox, oz, ({ points, y, normal, up }) => {
+    const base = buf.vertexCount, cbase = collider ? collider.position.length / 3 : 0;
+    for (const p of points) {
+      const h = y(p) + style.lift;
+      buf.vertex(p[0], h, p[1], ...normal, p[0] * tile, p[1] * tile, r, g, b, style.layer);
+      collider?.position.push(p[0], h, p[1]);
+    }
+    for (let k = 1; k + 1 < points.length; k++) {
+      buf.tri(base, base + (up ? k : k + 1), base + (up ? k + 1 : k));
+      collider?.index.push(cbase, cbase + (up ? k : k + 1), cbase + (up ? k + 1 : k));
+    }
+  });
 }
 
 /** Short vertical faces around raised surfaces: kerb fronts and pavement edges. */

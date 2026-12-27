@@ -8,6 +8,7 @@ import { NewcastleScene } from './city/NewcastleScene';
 import { GameLoop } from './core/GameLoop';
 import { Logger, installGlobalErrorHandlers } from './core/Logger';
 import { Character } from './game/Character';
+import { CollisionView } from './game/CollisionView';
 import { CityMap } from './game/CityMap';
 import { Hud } from './game/Hud';
 import { Input } from './game/Input';
@@ -184,6 +185,19 @@ async function bootstrap(): Promise<() => void> {
     const worldStats = (): Record<string, unknown> => ({
       ...city.streamer.stats, quality: qualityName, glbAssets: city.landmarks.children.filter((c) => c.name.startsWith('landmark:')).length + (city.props ? 1 : 0), collisionChunks: physics.chunkCount,
     });
+    if (import.meta.env.DEV) {
+      // C shows the collision the player really meets. Built on first use, so it costs nothing until then.
+      keys.set('c', () => {
+        if (!player.view) {
+          const v = (player.view = new CollisionView([t.x0, t.z0], config.map.chunkMetres, data.water));
+          if (city.streamer.bridgeSoup) v.add('fixed', city.streamer.bridgeSoup, [[0, city.streamer.bridgeSoup.index.length, 'bridge']]);
+          for (const s of city.landmarkSoups) v.add('fixed', s, [[0, s.index.length, 'landmark']]);
+          city.scene.add(v.group);
+          physics.keepChunks(new Set(['fixed'])); // reload the rest, so they are drawn too
+        }
+        player.view.group.visible = !player.view.group.visible;
+      });
+    }
     dev = { city, player, physics, hud, cityMap };
     active = {
       scene: city.scene,

@@ -82,5 +82,10 @@ export class Physics {
     return hit ? Math.max(0, hit.time_of_impact) : max;
   }
 
+  /** Distance straight down to the first surface, or null when there is none within `max`. */
+  floorBelow(x: number, y: number, z: number, max: number): number | null {
+    return this.world.castRay(new RAPIER.Ray({ x, y, z }, { x: 0, y: -1, z: 0 }), max, true, undefined, undefined, this.capsule)?.timeOfImpact ?? null;
+  }
+
   dispose(): void { this.world.free(); }
 }

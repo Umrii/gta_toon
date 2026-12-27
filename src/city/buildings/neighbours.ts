@@ -55,6 +55,24 @@ export class NeighbourIndex {
     return undefined;
   }
 
+  /**
+   * For one wall: the top (m ODN) of a building standing directly in front of it at u, or -Infinity where it is open.
+   * Undefined when no other building comes near. Candidates are gathered once, as callers ask at many points.
+   */
+  cover(id: string, f: EdgeFrame, bottom: number): ((u: number) => number) | undefined {
+    const [ax, az] = f.xz(0, PROBE_M), [bx, bz] = f.xz(f.length, PROBE_M), x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
+    const near = new Set<Entry>();
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) {
+      for (const e of this.cells.get(i * 4096 + j) ?? []) if (e.id !== id && e.box[0] <= x1 && e.box[2] >= x0 && e.box[1] <= z1 && e.box[3] >= z0) near.add(e);
+    }
+    if (!near.size) return undefined;
+    return (u) => {
+      const [x, z] = f.xz(u, PROBE_M);
+      for (const e of near) if (x >= e.box[0] && x <= e.box[2] && z >= e.box[1] && z <= e.box[3] && insideFootprint(e.rings, x, z)) return e.bottom < bottom + 2.5 ? e.top : -Infinity;
+      return -Infinity;
+    };
+  }
+
   /** Height (m ODN) up to which a neighbour hides this wall, or -Infinity when it is open to the street. */
   blockedTop(id: string, f: EdgeFrame, bottom: number): number {
     let top = Infinity, hits = 0;

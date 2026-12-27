@@ -1,6 +1,6 @@
 import { Heightfield } from '../Heightfield';
 import { transferables } from '../render/CompactBuffer';
-import type { BuildingRecord, MapManifest, StreetFile, WaterRecord, WayRecord } from '../types';
+import type { BuildingRecord, DeckFile, MapManifest, StreetFile, WaterRecord, WayRecord } from '../types';
 import { ChunkBuilder } from './ChunkBuilder';
 import type { WorkerReply, WorkerRequest } from './protocol';
 
@@ -14,12 +14,12 @@ async function init(req: Extract<WorkerRequest, { type: 'init' }>): Promise<void
     return r;
   };
   const manifest = (await (await get('manifest.json')).json()) as MapManifest, f = manifest.files;
-  const [heights, buildings, streets, ways, water] = await Promise.all([
+  const [heights, buildings, streets, ways, water, decks] = await Promise.all([
     get(f.terrain).then((r) => r.arrayBuffer()), get(f.buildings).then((r) => r.json() as Promise<BuildingRecord[]>), get(f.streets).then((r) => r.json() as Promise<StreetFile>),
-    get(f.roads).then((r) => r.json() as Promise<WayRecord[]>), get(f.water).then((r) => r.json() as Promise<WaterRecord[]>),
+    get(f.roads).then((r) => r.json() as Promise<WayRecord[]>), get(f.water).then((r) => r.json() as Promise<WaterRecord[]>), get(f.decks).then((r) => r.json() as Promise<DeckFile>),
   ]);
   builder = new ChunkBuilder({
-    field: new Heightfield(manifest.terrain, new Float32Array(heights)), buildings, streets, ways, water, hidden: new Set(req.hidden),
+    field: new Heightfield(manifest.terrain, new Float32Array(heights)), buildings, streets, ways, water, decks, hidden: new Set(req.hidden), gates: req.gates,
     ...(req.profileOverride ? { profileOverride: req.profileOverride } : {}),
   });
 }
@@ -28,8 +28,8 @@ async function handle(req: WorkerRequest): Promise<void> {
   if (req.type === 'init') { await init(req); scope.postMessage({ type: 'ready' }); return; }
   if (!builder) throw new Error('Worker used before init');
   if (req.type === 'base') {
-    const far = [...builder.byChunk.keys()].sort().flatMap((key) => { const b = builder!.buildings(key, 'far'); return b.geometry ? [{ key, geometry: b.geometry, buildings: b.count }] : []; });
-    const bridges = builder.bridges();
+    const far = [...builder.byChunk.keys()].sort().filter((_, i) => i % req.of === req.part).flatMap((key) => { const b = builder!.buildings(key, 'far'); return b.geometry ? [{ key, geometry: b.geometry, buildings: b.count }] : []; });
+    const bridges = req.part === 0 ? builder.bridges() : null;
     scope.postMessage({ type: 'base', far, bridges }, [...far.flatMap((f) => transferables(f.geometry)), ...transferables(bridges)]);
   } else if (req.type === 'chunk') {
     const t = performance.now(), buildings = builder.buildings(req.key, req.level).geometry, streets = builder.streets(req.key, req.level);

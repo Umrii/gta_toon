@@ -66,6 +66,10 @@ export interface WayRecord {
   readonly p: readonly number[];
   /** Per-vertex elevation (bridges only). */
   readonly y?: readonly number[];
+  /** Raised approach to a bridge: 1 stands on an embankment, 2 is carried on a structure. */
+  readonly rp?: 1 | 2;
+  /** Pavement width on each side of a road deck, metres. */
+  readonly pw?: number;
 }
 
 export interface WaterRecord {
@@ -136,7 +140,7 @@ export interface MapManifest {
   readonly name: string;
   readonly version: number;
   readonly terrain: TerrainMeta;
-  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks' | 'streets' | 'props', string>;
+  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks' | 'streets' | 'props' | 'shore' | 'decks', string>;
   readonly counts: Record<string, number>;
   readonly height_sources: Record<string, number>;
   readonly attribution: readonly string[];
@@ -145,8 +149,32 @@ export interface MapManifest {
 
 /** Rings of centimetre integers relative to the chunk corner; the first ring is the outline. */
 export type StreetPolygon = readonly (readonly number[])[];
-/** a carriageway, p pavement, s pedestrian street, k kerb, f path, i island, l railway, w white paint, y yellow paint, t tactile paving. */
-export type SurfaceCode = 'a' | 'p' | 's' | 'k' | 'f' | 'i' | 'l' | 'w' | 'y' | 't';
+/** a carriageway, p pavement, s pedestrian street, k kerb, f path, i island, l railway, c coping stones, w white paint, y yellow paint, t tactile paving. */
+export type SurfaceCode = 'a' | 'p' | 's' | 'k' | 'f' | 'i' | 'l' | 'w' | 'y' | 't' | 'c';
+/** Terrain cells a chunk leaves out where water crosses them, and the exact land polygons that replace them. */
+export interface ShoreChunk { readonly skip: readonly number[]; readonly land: readonly StreetPolygon[] }
+/** Rings of [x, z, y, ...] in metres; the first ring is the outline. */
+export type DeckPiece = readonly (readonly number[])[];
+export interface DeckGroup {
+  readonly ways: readonly string[];
+  readonly rail?: 1;
+  readonly surfaces: Partial<Record<SurfaceCode, readonly DeckPiece[]>>;
+  /** Closed outlines [x, z, y, ...]; parapets and sides follow them. */
+  readonly edges: readonly (readonly number[])[];
+  /** Lines [x, z, y, ...] where a pavement meets the carriageway. */
+  readonly kerbs: readonly (readonly number[])[];
+  /** [x, z, radius] where another way carries on, so no parapet may close it. */
+  readonly gates: readonly (readonly number[])[];
+}
+/** Concrete mouth where a road or path goes underground: front centre, direction into the hill, sizes in metres. */
+export interface TunnelPortal { readonly x: number; readonly z: number; readonly dx: number; readonly dz: number; readonly y: number; readonly top: number; readonly len: number; readonly half: number; readonly mouth: number; readonly way: string }
+export interface DeckFile {
+  readonly groups: readonly DeckGroup[];
+  readonly portals?: readonly TunnelPortal[];
+  /** Archways per building id: x, z, width, direction x, direction z (into the building), repeated. */
+  readonly passages?: Readonly<Record<string, readonly number[]>>;
+}
+export interface ShoreFile { readonly cells: number; readonly chunks: Readonly<Record<string, ShoreChunk>> }
 export interface StreetFile {
   readonly size: number;
   readonly chunks: Readonly<Record<string, Partial<Record<SurfaceCode, readonly StreetPolygon[]>>>>;
@@ -162,6 +190,8 @@ export interface PropRecord {
   readonly s: 'osm' | 'inferred';
   /** Variant: scale for trees, 0-99 for cars. */
   readonly v?: number;
+  /** Trees: distance to the nearest wall, metres, when within 8 m. */
+  readonly c?: number;
 }
 
 /** Placement of a bespoke Blender landmark (public/assets/blender/landmarks.json). */
@@ -176,6 +206,8 @@ export interface LandmarkModel {
   readonly heading: number;
   /** OSM ids of generic buildings and bridge decks this model stands in for. */
   readonly replaces: readonly string[];
+  /** Flat [x, z, ...] rings where the deck passes through the quay railings. */
+  readonly gates?: readonly (readonly number[])[];
 }
 
 export interface CityData {
@@ -184,6 +216,7 @@ export interface CityData {
   readonly groundUrl: string;
   readonly ways: readonly WayRecord[];
   readonly water: readonly WaterRecord[];
+  readonly shore: ShoreFile;
   readonly landmarks: LandmarkFile;
   readonly props: readonly PropRecord[];
 }
