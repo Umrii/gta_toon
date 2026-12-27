@@ -65,7 +65,7 @@ Re-run with `scripts/map-pipeline/audit_runtime_map.py`.
   shading comes next.
 - **Blocked:** none.
 
-## Stage 1 procedural building prototype (18 Nov 2026, uncommitted)
+## Stage 1 procedural building prototype (18 Nov 2026)
 
 - **Generator:** a reusable procedural façade generator (`src/city/buildings/`) now builds the 13 OSM
   buildings around Grey's Monument and upper Grey Street. It uses:
@@ -79,7 +79,7 @@ Re-run with `scripts/map-pipeline/audit_runtime_map.py`.
   about 255k more triangles than Phase 1.
 - **Details:** see `docs/reviews/stage-1-procedural-buildings.md` and decision 0004.
 
-## Blender asset pipeline proof of concept (19 Nov 2026, uncommitted)
+## Blender asset pipeline proof of concept (19 Nov 2026)
 
 - **Install:** Blender 4.5.10 LTS was installed with winget (owner approved).
 - **Pipeline:** headless `bpy` pipeline in `tools/blender/` (`npm run assets:blender`) covering:
@@ -95,7 +95,7 @@ Re-run with `scripts/map-pipeline/audit_runtime_map.py`.
 - **Tests:** 40/40, including GLB budget, orientation and material checks. The build passes.
 - **Guide:** `docs/BLENDER_PIPELINE.md`, with decision 0005.
 
-## Stage 2: walkable city (27 Dec 2026, uncommitted)
+## Stage 2: walkable city (27 Dec 2026)
 
 - **City:** the full approved area streams continuously at 60 fps on Iris Xe (medium quality, visible Chrome, 60 Hz cap).
 - **Player:** third-person walking, running and jumping with collision, camera collision and HUD.
@@ -104,7 +104,7 @@ Re-run with `scripts/map-pipeline/audit_runtime_map.py`.
 - **Reports:** `docs/reviews/stage-2-walkable-city.md`, `docs/reports/map-coverage.md`,
   `docs/reports/building-geometry-audit.md`, decision 0006.
 
-## Stage 4: ambient life (27 Dec 2026, uncommitted)
+## Stage 4: ambient life (27 Dec 2026)
 
 - **People and animals:** 10 adult models in 100 outfits, 3 dogs with owners, pigeons and gulls, all original.
 - **Walking network:** made from the existing map; 0 validation errors; all three river footways joined to both banks.
