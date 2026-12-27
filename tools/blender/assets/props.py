@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import random
+from typing import NamedTuple
 
 from tyne_bpy.kit import VertexKit
 
@@ -79,96 +80,167 @@ def shelter(k: VertexKit) -> None:
     k.box('d9a514', 0.75, 0.78, -2.1, 2.1, 2.36, 2.46)
 
 
-BARK, LEAVES = '655a48', ('6f8f48', '5e8140', '7c9a50', '527439', '87a058')
+# --- trees -------------------------------------------------------------------------------------------------
+# Five plausible UK street-tree shapes, set by eye: an artistic mix, not a survey of species on each street.
+# Every tree is one mesh: branches, plus leaf cards grouped in clumps at the twig ends. The game replaces only the
+# leaf texture. Near, mid and far forms of a tree share one skeleton, so its outline stays put when the form changes.
+
+class Tree(NamedTuple):
+    seed: int
+    height: float
+    spread: float  # crown radius
+    base: float  # height of the first limb
+    widest: float  # where the crown is widest, as a share of its height
+    limbs: int
+    rise: float  # how steeply limbs climb: 0 level, 1 upright
+    clumps: float  # leaves per clump
+    size: float  # half-size of a leaf card
+    bark: tuple[str, str]
+    leaves: tuple[int, int, int]
 
 
-def _crown(seed: int, height: float, spread: float, base: float, cards: int, size: float) -> tuple[list, list]:
-    """Limb tips and leaf cards of one tree: cards sit in clumps around the limb tips."""
-    rng = random.Random(seed)
-    tips = []
-    n = 13
-    for i in range(n):
-        a, t = i * 2.4 + rng.uniform(-0.3, 0.3), i / (n - 1)
-        z = base + (height - base) * (0.22 + 0.66 * t)
-        r = spread * math.sin(math.pi * (0.2 + 0.68 * t)) * rng.uniform(0.62, 0.9)
-        tips.append((math.cos(a) * r, math.sin(a) * r, z))
-    leaves = []
-    centre = (base + height) / 2
-    for i in range(cards):
-        x, y, z = tips[i % n]
-        q = [rng.gauss(0, 1) for _ in range(3)]
-        l = math.sqrt(sum(v * v for v in q)) or 1
-        d = size * rng.uniform(0.35, 0.95)
-        c = (x + q[0] / l * d, y + q[1] / l * d, z + q[2] / l * d * 0.8)
-        # Each card roughly faces out from the crown, with a random tilt, so the outline breaks into leaves.
-        o = [c[0] + rng.uniform(-1, 1), c[1] + rng.uniform(-1, 1), (c[2] - centre) * 1.2 + rng.uniform(-1, 1)]
-        ln = math.sqrt(sum(v * v for v in o)) or 1
-        o = [v / ln for v in o]
-        u = [-o[1], o[0], 0.0]
-        lu = math.hypot(u[0], u[1]) or 1
-        u = [u[0] / lu, u[1] / lu, 0.0]
-        v = [o[1] * u[2] - o[2] * u[1], o[2] * u[0] - o[0] * u[2], o[0] * u[1] - o[1] * u[0]]
-        s, w = size * rng.uniform(0.75, 1.15), rng.uniform(0, math.tau)
-        U = [s * (math.cos(w) * u[k] + math.sin(w) * v[k]) for k in range(3)]
-        V = [s * (math.cos(w) * v[k] - math.sin(w) * u[k]) for k in range(3)]
-        shade = LEAVES[min(4, max(0, int(2 + (c[2] - centre) / (height - base) * 3 + rng.uniform(-1, 1))))]
-        leaves.append((shade, [tuple(c[k] + su * U[k] + sv * V[k] for k in range(3)) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
-    return tips, leaves
+TREES = {
+    '': Tree(7, 13.0, 5.0, 3.6, 0.52, 9, 0.42, 1.0, 0.80, ('6d6655', '8b8570'), (112, 140, 72)),  # London plane: tall, broad and open
+    '_b': Tree(21, 12.0, 3.7, 2.7, 0.40, 11, 0.55, 1.15, 0.70, ('5b5344', '6a6252'), (98, 132, 62)),  # lime: dense, egg-shaped
+    '_c': Tree(33, 6.6, 3.3, 1.9, 0.55, 7, 0.40, 0.95, 0.58, ('5a4640', '6b5650'), (124, 142, 84)),  # ornamental cherry: low and spreading
+    '_d': Tree(45, 10.5, 2.1, 2.1, 0.45, 12, 0.85, 1.2, 0.58, ('5e5a50', '726d61'), (92, 122, 58)),  # upright hornbeam: narrow
+    '_e': Tree(58, 10.0, 2.7, 2.6, 0.45, 10, 0.62, 0.6, 0.55, ('b9b4a8', '8f8a80'), (134, 156, 88)),  # birch: light and airy, pale bark
+}
+FORMS = {'near': (7, 1.0), 'mid': (2, 1.75)}  # leaf cards per clump, card scale
 
 
-# seed, height, spread, first branch, cards, card half-size: plane habit, upright (lime/hornbeam), small ornamental
-TREES = {'': (7, 9.6, 3.9, 2.9, 128, 1.06), '_b': (21, 10.6, 2.6, 2.4, 116, 0.92), '_c': (33, 6.4, 2.7, 1.9, 84, 0.84)}
+def _skeleton(t: Tree) -> tuple[list, list]:
+    """Branch pieces (from, to, radius, radius, order) and leaf clumps (centre, radius, fullness)."""
+    rng = random.Random(t.seed)
+    wood, clumps = [], []
+    crown = t.height - t.base
+    r0 = 0.017 * t.height + 0.05
+
+    def reach(z: float) -> float:  # crown outline
+        u = min(1.0, max(0.0, (z - t.base * 0.82) / (t.height - t.base * 0.82)))
+        w = t.widest
+        return t.spread * math.sqrt(max(0.0, 1 - ((u - w) / (w if u < w else 1 - w)) ** 2)) if 0 < u < 1 else 0.0
+    # Trunk: slightly bent, tapering, flared at the root.
+    lean = [(rng.uniform(-1, 1) * 0.018 * t.height, rng.uniform(-1, 1) * 0.018 * t.height) for _ in range(6)]
+    pts = [(0.0, 0.0, -0.25), (0.0, 0.0, 0.0), (0.0, 0.0, 0.35)] + [(lean[i][0] * i / 5, lean[i][1] * i / 5, t.base + (t.height * 0.86 - t.base) * f) for i, f in enumerate((0, 0.25, 0.5, 0.75, 1.0))]
+    rad = [r0 * 1.75, r0 * 1.45, r0 * 1.05, r0 * 0.88, r0 * 0.66, r0 * 0.44, r0 * 0.24, r0 * 0.08]
+    wood += [(a, b, p, q, 0) for a, b, p, q in zip(pts, pts[1:], rad, rad[1:])]
+
+    def trunk(z: float) -> tuple[float, float, float]:
+        for a, b in zip(pts, pts[1:]):
+            if a[2] <= z <= b[2]:
+                f = (z - a[2]) / (b[2] - a[2])
+                return (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, z)
+        return pts[-1]
+
+    def clump(p: tuple[float, float, float], scale: float) -> None:
+        clumps.append((p, t.size * scale * rng.uniform(1.15, 1.7), rng.choice((0.55, 0.85, 1.0, 1.0, 1.2))))  # some thin, for gaps
+
+    for i in range(t.limbs):
+        f = i / (t.limbs - 1)
+        z0 = t.base * rng.uniform(0.88, 1.0) + crown * 0.66 * f ** 1.15
+        a = i * 2.399 + rng.uniform(-0.35, 0.35)
+        z1 = min(t.height * 0.93, z0 + crown * (0.10 + 0.30 * t.rise) * rng.uniform(0.75, 1.25))
+        out = max(0.35 * t.spread, reach(z1) * rng.uniform(0.70, 0.92))
+        s = trunk(z0)
+        bend = rng.uniform(-0.3, 0.3)
+        # Limbs leave the trunk steeply, then level out towards the light.
+        q1 = (s[0] + math.cos(a) * out * 0.34, s[1] + math.sin(a) * out * 0.34, z0 + (z1 - z0) * (0.42 + 0.2 * t.rise))
+        q2 = (s[0] + math.cos(a + bend * 0.5) * out * 0.70, s[1] + math.sin(a + bend * 0.5) * out * 0.70, z0 + (z1 - z0) * 0.80)
+        q3 = (s[0] + math.cos(a + bend) * out, s[1] + math.sin(a + bend) * out, z1)
+        r = r0 * (0.46 - 0.2 * f)
+        wood += [(s, q1, r, r * 0.74, 1), (q1, q2, r * 0.74, r * 0.46, 1), (q2, q3, r * 0.46, r * 0.16, 1)]
+        clump(q3, 1.0)
+        for origin, share, count in ((q1, 0.50, 1), (q2, 0.42, 2)):
+            for j in range(count):
+                turn = a + bend + rng.choice((-1, 1) if count == 1 else ((-1,) if j else (1,))) * rng.uniform(0.6, 1.15)
+                l = out * share * rng.uniform(0.75, 1.2)
+                e = (origin[0] + math.cos(turn) * l, origin[1] + math.sin(turn) * l, origin[2] + l * rng.uniform(0.05, 0.75))
+                k = math.hypot(e[0], e[1])
+                lim = max(reach(e[2]), 0.3 * t.spread)
+                if k > lim:
+                    e = (e[0] * lim / k, e[1] * lim / k, e[2])
+                m = tuple((origin[n] + e[n]) / 2 + (0.05 * l if n == 2 else 0) for n in range(3))
+                wood += [(origin, m, r * 0.36, r * 0.22, 2), (m, e, r * 0.22, r * 0.07, 2)]
+                clump(e, 0.92)
+                if rng.random() < 0.55:
+                    clump(m, 0.8)
+    clump((pts[-1][0], pts[-1][1], t.height * 0.9), 1.0)
+    clump((pts[-2][0] + rng.uniform(-0.4, 0.4), pts[-2][1] + rng.uniform(-0.4, 0.4), t.height * 0.78), 1.0)
+    return wood, clumps
 
 
-def _wood(k: VertexKit, v: str) -> None:
-    seed, height, spread, base, cards, size = TREES[v]
-    tips, _ = _crown(seed, height, spread, base, cards, size)
-    r = 0.022 * height
-    k.lathe(BARK, 0, 0, -0.2, [(r * 1.5, 0), (r * 1.05, 0.45), (r * 0.9, base), (r * 0.55, base + (height - base) * 0.45), (r * 0.15, height * 0.86)], 8, caps=False)
-    for i, (x, y, z) in enumerate(tips):
-        z0 = base * 0.95 + (z - base) * 0.42
-        k.beam(BARK, (0, 0, z0), (x * 0.55, y * 0.55, z0 + (z - z0) * 0.62), r * 0.42, 5, r * 0.25)
-        k.beam(BARK, (x * 0.55, y * 0.55, z0 + (z - z0) * 0.62), (x, y, z), r * 0.25, 4, r * 0.08)
+def _tree(k: VertexKit, v: str, form: str) -> None:
+    t = TREES[v]
+    wood, clumps = _skeleton(t)
+    for a, b, r, q, order in wood:
+        if form == 'mid' and order == 2:
+            continue
+        sides = (8, 5, 3)[order] if form == 'near' else (5, 3)[order]
+        k.beam(t.bark[0 if order < 2 else 1], a, b, r, sides, q)
+    rng = random.Random(t.seed * 31 + (form == 'mid'))
+    per, scale = FORMS[form]
+    mid = (t.base + t.height) / 2
+    for c, radius, full in clumps:
+        for _ in range(max(1, round(per * full * t.clumps))):
+            d = [rng.gauss(0, 1) for _ in range(3)]
+            l = math.sqrt(sum(q * q for q in d)) or 1
+            d = [q / l for q in d]
+            far = radius * rng.uniform(0.35, 1.0)
+            p = (c[0] + d[0] * far, c[1] + d[1] * far, c[2] + d[2] * far * 0.72)
+            crown = (p[0] / t.spread, p[1] / t.spread, (p[2] - mid) / (t.height - t.base) * 2)
+            # Lit as clumps on a rounded crown: normals point out of the clump, the crown and a little upwards.
+            n = [d[0] * 0.6 + crown[0] * 0.8, d[1] * 0.6 + crown[1] * 0.8, d[2] * 0.6 + crown[2] * 0.55 + 0.35]
+            l = math.sqrt(sum(q * q for q in n)) or 1
+            n = [q / l for q in n]
+            # The card itself leans at random around that direction, drooping a little.
+            o = [n[0] + rng.uniform(-0.8, 0.8), n[1] + rng.uniform(-0.8, 0.8), n[2] * 0.6 + rng.uniform(-0.5, 0.7)]
+            l = math.sqrt(sum(q * q for q in o)) or 1
+            o = [q / l for q in o]
+            u = [-o[1], o[0], 0.0]
+            l = math.hypot(u[0], u[1]) or 1
+            u = [u[0] / l, u[1] / l, 0.0]
+            w = [o[1] * u[2] - o[2] * u[1], o[2] * u[0] - o[0] * u[2], o[0] * u[1] - o[1] * u[0]]
+            s, turn = t.size * scale * rng.uniform(0.8, 1.2), rng.uniform(0, math.tau)
+            U = [s * (math.cos(turn) * u[i] + math.sin(turn) * w[i]) for i in range(3)]
+            V = [s * (math.cos(turn) * w[i] - math.sin(turn) * u[i]) for i in range(3)]
+            # Depth: leaves inside the crown and under a clump are darker, the outer top ones lighter and yellower.
+            depth = min(1.0, math.sqrt(crown[0] ** 2 + crown[1] ** 2 + crown[2] ** 2))
+            light = 0.60 + 0.34 * depth + 0.14 * d[2] + 0.12 * crown[2] + rng.uniform(-0.06, 0.06)
+            warm = max(0.0, light - 0.75) * 0.5
+            rgb = [min(255, max(0, round(q * light * g))) for q, g in zip(t.leaves, (1 + warm, 1.0, 1 - warm))]
+            k.card('%02x%02x%02x' % tuple(rgb), [tuple(p[i] + a * U[i] + b * V[i] for i in range(3)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], tuple(n))
 
 
-def _leaf(k: VertexKit, v: str) -> None:
-    for colour, quad in _crown(*TREES[v])[1]:
-        k.card(colour, quad)
+def _far(k: VertexKit) -> None:
+    """Distant stand-in, one metre tall and wide: a trunk and a handful of large leaf cards. The game stretches it to each shape."""
+    rng = random.Random(11)
+    k.beam('5f584a', (0, 0, -0.02), (0, 0, 0.45), 0.022, 3, 0.012)
+    for i in range(17):
+        f = (i + 0.5) / 17
+        z, a = 0.30 + 0.62 * f, i * 2.399
+        r = 0.36 * math.sqrt(max(0.0, 1 - ((f - 0.45) / 0.58) ** 2)) * rng.uniform(0.55, 1.0)
+        c = (math.cos(a) * r, math.sin(a) * r, z)
+        n = (math.cos(a) * 0.75, math.sin(a) * 0.75, 0.35 + 0.5 * (f - 0.4))
+        s, turn = 0.20 * rng.uniform(0.85, 1.15), rng.uniform(-0.6, 0.6)
+        u, w = (-math.sin(a), math.cos(a), 0.0), (-math.cos(a) * 0.35, -math.sin(a) * 0.35, 0.94)
+        U, V = [s * (math.cos(turn) * p + math.sin(turn) * q) for p, q in zip(u, w)], [s * (math.cos(turn) * q - math.sin(turn) * p) for p, q in zip(u, w)]
+        g = 0.62 + 0.36 * f + rng.uniform(-0.05, 0.05)
+        k.card('%02x%02x%02x' % tuple(round(q * g) for q in (150, 176, 104)), [tuple(c[j] + p * U[j] + q * V[j] for j in range(3)) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], n)
 
 
-def tree(k: VertexKit) -> None:
-    _wood(k, '')
+def _kind(name: str, v: str, form: str):
+    def make(k: VertexKit) -> None:
+        _tree(k, v, form)
+    make.__name__ = name
+    return make
 
 
-def tree_b(k: VertexKit) -> None:
-    _wood(k, '_b')
-
-
-def tree_c(k: VertexKit) -> None:
-    _wood(k, '_c')
-
-
-def leaf(k: VertexKit) -> None:
-    _leaf(k, '')
-
-
-def leaf_b(k: VertexKit) -> None:
-    _leaf(k, '_b')
-
-
-def leaf_c(k: VertexKit) -> None:
-    _leaf(k, '_c')
+TREE_KINDS = [_kind(f'tree{v}', v, 'near') for v in TREES] + [_kind(f'treemid{v}', v, 'mid') for v in TREES]
 
 
 def tree_far(k: VertexKit) -> None:
-    """Distant stand-in: three overlapping, roughened crowns instead of one ball."""
-    k.beam(BARK, (0, 0, 0), (0, 0, 4), 0.2, 4)
-    for c, p, r in (('5f7a41', (0.2, 0, 6.9), (2.3, 2.4, 2.3)), ('536e39', (-1.5, 0.9, 5.3), (2.0, 1.9, 1.7)), ('577440', (1.4, -1.1, 5.2), (2.1, 2.0, 1.8))):
-        k.ellipsoid(c, p, r, 6, 4)
-    for bm in k.bms.values():
-        for v in bm.verts:
-            if v.co.z > 4:
-                v.co.xy *= 1 + 0.12 * math.sin(v.co.z * 5.1 + v.co.x * 3.7)
+    _far(k)
 
 
 def shrub(k: VertexKit) -> None:
@@ -229,4 +301,4 @@ def car(k: VertexKit) -> None:
     k.box('e9c12c', -2.1, -2.08, -0.26, 0.26, 0.5, 0.61)
 
 
-KINDS = {f.__name__: f for f in (lamp, signal, beacon, bench, bin, bollard, busstop, shelter, tree, tree_b, tree_c, leaf, leaf_b, leaf_c, tree_far, shrub, planter, mooring, nameplate, car)}
+KINDS = {f.__name__: f for f in (lamp, signal, beacon, bench, bin, bollard, busstop, shelter, *TREE_KINDS, tree_far, shrub, planter, mooring, nameplate, car)}
