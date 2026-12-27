@@ -6,6 +6,7 @@ area into runtime assets for the browser preview.
 ```text
 extract_osm.py ──► data/processed/osm/        (GeoJSON EPSG:4326, GeoPackage EPSG:27700, QA, manifest)
 fetch_lidar.py ──► data/processed/lidar/      (1 m DTM + DSM mosaics, LiDAR manifest)
+fetch_extras.py ──► data/processed/extras/    (OSM street furniture, Historic England listings)
 build_runtime_map.py ──► public/maps/newcastle-core/  (terrain, ground texture, buildings, roads, water, landmarks)
                      └─► data/processed/runtime_qa.{json,md}, building_heights.csv
 ```
@@ -41,8 +42,13 @@ From the repository root, with the venv active:
 python scripts/map-pipeline/extract_osm.py --check-config     # no network
 python scripts/map-pipeline/extract_osm.py --confirm-boundary  # Overpass, cached in data/raw/osm/cache
 python scripts/map-pipeline/fetch_lidar.py --confirm-boundary  # EA WCS, cached in data/raw/lidar
-python scripts/map-pipeline/build_runtime_map.py              # offline
-python -m unittest discover -s scripts/map-pipeline/tests      # height-logic tests
+python scripts/map-pipeline/fetch_extras.py --confirm-boundary # street furniture and listings, cached
+python scripts/map-pipeline/build_runtime_map.py              # offline, about 40-60 s
+python scripts/map-pipeline/validate_map.py                   # offline checks; non-zero exit on errors
+python scripts/map-pipeline/report.py                         # writes docs/reports/ and docs/data-provenance/
+python scripts/map-pipeline/landmark_refs.py                  # landmark footprints for Blender
+python scripts/map-pipeline/audit_runtime_map.py              # offline QA audit -> data/processed/audit/phase1_audit.json
+python -m unittest discover -s scripts/map-pipeline/tests      # unit tests
 ```
 
 Then `npm run dev` and open http://localhost:5173 (the Sprint 1 scene is at `?scene=test`).
@@ -88,49 +94,29 @@ Then `npm run dev` and open http://localhost:5173 (the Sprint 1 scene is at `?sc
 
 ## Runtime build (`build_runtime_map.py`)
 
-Tuning lives in `data/configs/city-build.json`.
+Tuning lives in `data/configs/city-build.json`. `--reuse-buildings` and `--reuse-streets` keep those outputs and
+rebuild the rest.
 
-- **Local frame:**
-  - origin at Grey's Monument (configured lat/lon projected to EPSG:27700);
-  - X = east, Z = south, Y = metres above ODN, scale 1.0.
-- **Terrain:** the DTM is cell-averaged onto a 6 m grid (`terrain.bin`, Float32, row 0 = north) and
-  lowered 3 m under water polygons.
-- **Ground texture (`ground.png`, 1.5 m/px):** rasterised from OSM parks, green space, pitches,
-  railway land, pedestrian areas, platforms and water.
-- **Buildings:**
-  - Parts follow the Simple 3D Buildings rules. An outline whose parts cover at least 80% of it is not
-    rendered; otherwise the outline minus its parts is rendered.
-  - Near-identical footprints with overlapping vertical ranges are de-duplicated.
-- **Height priority** (each building records `src` and `conf`):
-  1. OSM `height` → `osm_height`, high (mapped value; not independently verified).
-  2. `building:levels` × configurable storey height (+ roof height or levels) → `osm_levels_estimate`,
-     medium.
-  3. LiDAR: 90th percentile of DSM within the footprint (shrunk inward by 1 m) minus the footprint's
-     5th-percentile DTM. Recorded as `lidar_estimate`, medium or low. It is rejected when fewer than
-     half the pixels are more than 2.5 m above ground (vegetation, a building newer than the survey, or
-     misalignment), when there are too few pixels, or when the height is implausible.
-  4. Building-type fallback → `fallback_estimate`, low.
-- **Roofs:** taken from `roof:shape`/`roof:height`/`roof:levels`/`roof:angle`/`roof:orientation`/
-  `roof:direction`.
-  - Gabled, hipped and skillion roofs are rendered on near-rectangular footprints; pyramidal and dome
-    roofs on convex ones.
-  - Everything else is flat. The reason is recorded in `building_heights.csv`.
-- **Façade material:** comes from `building:material` when tagged. Otherwise a heuristic (`ms`
-  starts with `heuristic_`) based on building type, height and an approximate Grainger Town zone.
-  `building:colour` and `roof:colour` are used when tagged.
-- **Roads and rail:**
-  - Width comes from `width`, then `lanes` × 3.25 m, then a class estimate. The source is recorded in
-    `ws`.
-  - Tunnels and negative layers are skipped.
-  - Bridge ways are chained; deck elevations are taken from the DTM where each chain meets the ground
-    and interpolated along the chain.
-- **Hero placeholders:** the Tyne Bridge arch and Grey's Monument use published dimensions (see config
-  `heroes`), placed from OSM geometry. They are silhouette stand-ins, not measured models.
+- **Local frame:** origin at the configured point (see decision 0006), X east, Z south, Y metres above ODN, scale 1.0.
+- **Terrain:** DTM averaged onto an 8 m grid. Bank heights are carried across water, which the game cuts out;
+  narrow piers and ground beneath bridge decks are then lowered (`settle_banks`).
+- **Ground texture:** 1 m/px, with alpha 0 marking water.
+- **Buildings** (`buildings.py`, `massing.py`): overlapping outlines are resolved and logged in
+  `data/processed/overlap_audit.json`. Large footprints are split where LiDAR shows different heights.
+- **Height priority:** OSM `height`; LiDAR; OSM storeys; building-type default. Decision 0006 lists the exceptions.
+- **Roofs:** LiDAR plane fit, then OSM tags, then context for houses, otherwise flat.
+- **Style** (`classify.py`): one of 11 profiles with source, reason and confidence. These are inferences.
+- **Overrides:** `data/configs/building-overrides.json`; each needs a reason and a source.
+- **Streets** (`streets.py`): surfaces, kerbs, markings, crossings and props in 128 m chunks. Props record `osm` or
+  `inferred`.
+- **Provenance:** `data/processed/building_provenance.json` holds the evidence for every volume.
 
 ## Attribution and licensing
 
 - Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
 - Contains LiDAR data © Environment Agency copyright and/or database right 2022. Open Government Licence v3.0.
+- Listed building data © Historic England. Contains Ordnance Survey data © Crown copyright and database right.
+  Open Government Licence v3.0.
 
-The preview shows both attributions on screen. Review ODbL share-alike obligations before publishing
+The game shows all attributions on screen. Review ODbL share-alike obligations before publishing
 derived databases or generated map assets.

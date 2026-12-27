@@ -1,0 +1,35 @@
+smaller,larger,smaller_name,larger_name,overlap_m2,fraction_of_smaller,kind,action,reason
+way/498851849,way/497681057,,Galen House,23.3,1.0,rooftop_structure,merged into the building below,roof outline is level with the surrounding roof (LiDAR 16.5 m vs 16.5 m)
+way/499047471,way/497681057,,Galen House,23.3,1.0,rooftop_structure,merged into the building below,roof outline is level with the surrounding roof (LiDAR 17.4 m vs 16.5 m)
+way/499047472,way/497681057,,Galen House,23.2,0.999,rooftop_structure,raised onto the roof of the larger building,"LiDAR 18.1 m above ground, 16.5 m around it"
+way/504180219,way/135173904,,,40.5,1.0,rooftop_structure,raised onto the roof of the larger building,"LiDAR 31.7 m above ground, 24.3 m around it"
+way/498856580,way/497681057,,Galen House,51.7,1.0,rooftop_structure,raised onto the roof of the larger building,"LiDAR 18.1 m above ground, 16.3 m around it"
+way/496323580,way/496323581,,Mannaza,35.0,0.572,partial_overlap,"shared area kept by way/496323581, cut from way/496323580",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/828479489,way/446417143,,,7.3,0.039,partial_overlap,"shared area kept by way/446417143, cut from way/828479489",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/1336072064,way/1336072061,The Zone,Ellison Building E Block,1.7,0.006,partial_overlap,"shared area kept by way/1336072064, cut from way/1336072061",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/1336072063,relation/9742635,Ellison Building D Block,,227.5,0.682,partial_overlap,"shared area kept by relation/9742635, cut from way/1336072063",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/1171760228,way/174309459,NUSU,Hadrian Buildng,135.6,0.306,partial_overlap,"shared area kept by way/174309459, cut from way/1171760228",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/1158744467,way/447544612,,Holiday Inn,809.4,0.468,partial_overlap,"shared area kept by way/447544612, cut from way/1158744467",higher OSM layer or more specific (smaller) outline keeps the shared area
+way/498257562,way/1182779738,,,15.8,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1217083890,relation/2364042,,Civic Centre,42.4,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1217083886,relation/2364042,,Civic Centre,65.3,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1217083887,relation/2364042,,Civic Centre,398.0,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/497274552,way/496323581,,Mannaza,49.4,0.998,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/477505919,way/305881198,Mascalzone,,74.4,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163744863,way/28872801,Royal Station Leisure Club,,132.2,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163748383,way/28872801,,,467.4,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163748386,way/28872801,,,880.0,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163744859,way/28872801,,,964.1,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163748381,way/28872801,,,1705.9,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/163744861,way/28872801,,,5076.9,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1336072064,relation/9742635,The Zone,,281.0,0.932,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1336072061,relation/9742635,Ellison Building E Block,,724.5,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/1336072062,relation/9742635,Ellison Building C Block,,934.2,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/650010539,relation/9069200,Block B,The Shield,473.6,1.0,site_outline,both kept; smaller outline cut out of the larger one,"contained outlines cover 100% of the larger one, which is a site outline"
+way/145614658,relation/9069200,Block C,The Shield,588.7,1.0,site_outline,both kept; smaller outline cut out of the larger one,"contained outlines cover 100% of the larger one, which is a site outline"
+way/145626503,relation/9069200,Block A,The Shield,761.1,1.0,site_outline,both kept; smaller outline cut out of the larger one,"contained outlines cover 100% of the larger one, which is a site outline"
+way/145621248,relation/9304051,,Liberty Central,1477.8,1.0,site_outline,both kept; smaller outline cut out of the larger one,"contained outlines cover 100% of the larger one, which is a site outline"
+way/145621241,relation/9304051,,Liberty Central,1776.2,1.0,site_outline,both kept; smaller outline cut out of the larger one,"contained outlines cover 100% of the larger one, which is a site outline"
+way/997783382,way/237395874,,Newcastle Sixth Form College,3041.4,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/429376423,way/429376419,RVI Car Park,,3432.0,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline
+way/285011885,way/211661633,Eldon Square Car Park,Eldon Square Shopping Centre,10608.0,1.0,contained_building,both kept; smaller outline cut out of the larger one,separately mapped building inside a larger outline

@@ -1,0 +1,21 @@
+id,name,type,area_m2,osm_height_m,osm_levels,osm_levels_estimate_m,lidar_part_m,gap_m,height_m,height_source,height_confidence,height_reason,ground_range_m
+way/742959365,Hadrians Tower,apartments,1077.3,,26.0,78.0,11.82,-66.2,78.0,osm_levels_estimate,low,OSM storeys far exceed LiDAR: likely built or raised after the 2000-2022 surveys,3.2
+relation/1698564@5,,stadium,83.2,,8.0,26.4,49.19,22.8,49.19,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,9.44
+way/245349857,Tesco Express,retail,261.5,,1.0,4.2,23.38,19.2,23.38,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 19.2 m,1.75
+way/475332958,Subway,retail,161.8,,1.0,4.2,22.88,18.7,22.88,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 18.7 m,1.48
+way/184406311@0,Centralofts,apartments,782.4,,5.0,15.0,32.45,17.5,32.45,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,3.5
+way/236606132@0,55 Degrees North,yes,2211.5,,10.0,33.0,48.51,15.5,48.51,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,9.66
+way/366963166,The View,dormitory,1118.4,50.0,18.0,54.0,38.56,-15.4,50.0,osm_height,high,OSM height tag,5.35
+way/928436155,The Bridge Tavern,yes,92.9,,2.0,6.6,21.96,15.4,6.6,osm_levels_estimate,medium,"under a bridge: LiDAR measures the deck, not this roof",2.38
+relation/2322765@3,New Victoria Wing (RVI),hospital,780.2,,5.0,16.5,31.19,14.7,31.19,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,3.91
+way/455518236,Student Roost St James' House,dormitory,1013.1,,2.0,6.0,18.96,13.0,18.96,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 13.0 m,4.95
+way/447971934@1,Primark,yes,1509.8,,3.0,9.9,22.8,12.9,22.8,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,1.78
+way/445237152,,yes,619.0,,8.0,26.4,38.78,12.4,38.78,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 12.4 m,4.35
+way/742225933,,yes,342.7,,4.0,13.2,25.46,12.3,25.46,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 12.3 m,1.95
+way/447741971,Vale House,apartments,457.8,80.0,28.0,84.0,71.83,-12.2,80.0,osm_height,high,OSM height tag,0.69
+way/483169075,BALTIC Centre,yes,1469.4,,9.0,29.7,41.82,12.1,41.82,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 12.1 m,1.08
+way/172351460,Lombard House,yes,253.8,,4.0,13.2,25.05,11.9,13.2,osm_levels_estimate,medium,"under a bridge: LiDAR measures the deck, not this roof",0.81
+way/145561571@0,,commercial,1999.5,,13.0,49.4,37.83,-11.6,37.83,lidar_estimate,medium,LiDAR roof surface of this part; OSM storeys describe the whole outline,7.02
+way/146622359,East Tower,yes,1105.0,,7.0,23.1,34.47,11.4,34.47,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 11.4 m,3.25
+way/145626520,Shieldfield House,apartments,472.2,77.0,26.0,78.0,67.05,-11.0,77.0,osm_height,high,OSM height tag,0.86
+way/145418401,New Croft Centre,yes,808.9,,4.0,13.2,23.62,10.4,23.62,lidar_estimate,medium,LiDAR roof surface contradicts OSM storeys x assumed storey height by 10.4 m,3.07

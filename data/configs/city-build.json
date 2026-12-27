@@ -2,7 +2,7 @@
   "description": "Tuning for scripts/map-pipeline/build_runtime_map.py. Values marked as estimates are planning assumptions, not survey facts.",
   "output_dir": "public/maps/newcastle-core",
   "terrain_grid_spacing_m": 8,
-  "ground_texture_m_per_px": 1.5,
+  "ground_texture_m_per_px": 1.0,
   "coordinate_decimals": 1,
   "footprint_simplify_tolerance_m": 0.15,
   "storey_height_m": {
@@ -72,24 +72,60 @@
     "convexity_for_pyramidal_roofs": 0.9
   },
   "road_width_estimate_m": {
-    "motorway": 11, "motorway_link": 6.5, "trunk": 10, "trunk_link": 6.5,
-    "primary": 9.5, "primary_link": 6.5, "secondary": 8.5, "secondary_link": 6,
-    "tertiary": 7.5, "tertiary_link": 6, "unclassified": 6.5, "residential": 6.5,
-    "living_street": 5.5, "service": 4.5, "pedestrian": 7, "busway": 7, "bus_guideway": 6,
-    "track": 3, "road": 6,
-    "footway": 2.2, "path": 1.8, "cycleway": 2.5, "bridleway": 2, "steps": 2.2, "corridor": 0
+    "motorway": 11,
+    "motorway_link": 6.5,
+    "trunk": 10,
+    "trunk_link": 6.5,
+    "primary": 9.5,
+    "primary_link": 6.5,
+    "secondary": 8.5,
+    "secondary_link": 6,
+    "tertiary": 7.5,
+    "tertiary_link": 6,
+    "unclassified": 6.5,
+    "residential": 6.5,
+    "living_street": 5.5,
+    "service": 4.5,
+    "pedestrian": 7,
+    "busway": 7,
+    "bus_guideway": 6,
+    "track": 3,
+    "road": 6,
+    "footway": 2.2,
+    "path": 1.8,
+    "cycleway": 2.5,
+    "bridleway": 2,
+    "steps": 2.2,
+    "corridor": 0
   },
   "lane_width_m": 3.25,
-  "skip_highways": ["construction", "proposed", "corridor", "elevator", "platform", "raceway", "abandoned", "disused", "razed", "planned"],
+  "skip_highways": [
+    "construction",
+    "proposed",
+    "corridor",
+    "elevator",
+    "platform",
+    "raceway",
+    "abandoned",
+    "disused",
+    "razed",
+    "planned"
+  ],
   "rail_width_m": 4.2,
   "materials": {
     "historic_core": {
       "description": "Approximate Grainger Town/Grey Street extent (local metres). Heuristic zone for sandstone facades; not a surveyed boundary.",
-      "x_min": -420, "x_max": 260, "z_min": -230, "z_max": 520
+      "x_min": -420,
+      "x_max": 260,
+      "z_min": -230,
+      "z_max": 520
     },
     "shopfront_zone": {
       "description": "Approximate central retail area (local metres) where commercial-type ground floors get shopfronts. Heuristic.",
-      "x_min": -550, "x_max": 350, "z_min": -700, "z_max": 600
+      "x_min": -550,
+      "x_max": 350,
+      "z_min": -700,
+      "z_max": 600
     }
   },
   "heroes": {
@@ -111,5 +147,73 @@
       "plinth_height_m_unverified": 6,
       "source": "Published dimensions (Wikipedia 'Grey's Monument', retrieved 18 Nov 2026). Plinth size is an unverified placeholder."
     }
+  },
+  "massing": {
+    "description": "LiDAR massing rules (scripts/map-pipeline/massing.py). Split lines and roof planes are interpretations of 1 m LiDAR.",
+    "flat_percentile": 60,
+    "low_part_height_m": 3.6,
+    "heights": {
+      "prefer_lidar_when_levels_agree": true,
+      "levels_conflict_m": 4.0,
+      "levels_conflict_fraction": 0.25,
+      "post_survey_ratio": 1.6,
+      "min_area_to_override_levels_m2": 25
+    },
+    "tiers": {
+      "min_footprint_m2": 240,
+      "min_part_area_m2": 70,
+      "min_part_fraction": 0.05,
+      "min_step_m": 4.5,
+      "max_levels": 5,
+      "simplify_m": 1.6
+    },
+    "roof": {
+      "min_pixels": 18,
+      "min_relief_m": 0.45,
+      "min_slope": 0.22,
+      "max_slope": 1.6,
+      "max_span_m": 26,
+      "min_r2": 0.5,
+      "max_area_m2": 1500
+    }
+  },
+  "classification": {
+    "description": "Street lists used by classify.py. Heuristic: they say which streets are known for an architectural phase, not that every building on them belongs to it.",
+    "grainger_streets": "^(Grey Street|Grainger Street|Clayton Street|Clayton Street West|Market Street|Nun Street|Nelson Street|Hood Street|Shakespeare Street|High Bridge|Blackett Street)$",
+    "victorian_commercial_streets": "^(Mosley Street|Collingwood Street|Dean Street|Pilgrim Street|Neville Street|Westgate Road|St Nicholas Street|Side|Sandhill|Quayside|Cloth Market|Groat Market|Bigg Market|Queen Street|King Street|Lombard Street|Akenside Hill|Broad Chare|City Road)$",
+    "shopping_streets": "^(Northumberland Street|Grey Street|Grainger Street|Clayton Street|Blackett Street|Newgate Street|Percy Street|Market Street|Nun Street|Nelson Street|Bigg Market|Cloth Market|Groat Market|Ridley Place|Saville Row|High Bridge|Pilgrim Street|Mosley Street|Collingwood Street|Dean Street|Osborne Road|Acorn Road|Chillingham Road|Heaton Road|New Bridge Street West)$",
+    "tall_building_m": 32
+  },
+  "streets": {
+    "description": "Street reconstruction (scripts/map-pipeline/streets.py). Widths are class estimates used only where OSM has no width or lanes tag.",
+    "chunk_m": 128,
+    "junction_radius_m": 3.5,
+    "junction_clear_m": 9,
+    "kerb_width_m": 0.15,
+    "fill_gap_m": 4.0,
+    "pavement_width_m": {
+      "trunk": 2.5,
+      "primary": 3.0,
+      "primary_link": 2.0,
+      "secondary": 2.8,
+      "secondary_link": 2.0,
+      "tertiary": 2.5,
+      "tertiary_link": 2.0,
+      "unclassified": 2.4,
+      "residential": 2.0,
+      "living_street": 1.6
+    },
+    "dense_area": {
+      "x_min": -700,
+      "x_max": 700,
+      "z_min": -900,
+      "z_max": 760
+    },
+    "lamp_spacing_m": 30,
+    "parked_car_chance": 0.42,
+    "wood_tree_area_m2": 70,
+    "max_scattered_trees": 2600,
+    "max_shrubs": 1400,
+    "mooring_spacing_m": 26
   }
 }

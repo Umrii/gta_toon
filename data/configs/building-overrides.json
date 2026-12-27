@@ -1,0 +1,11 @@
+{
+  "description": "Manual corrections, keyed by OSM id. Each needs a reason and a source. Allowed keys: height_m, material, profile, confidence, reason, source. Automatic values stay in building_provenance.json next to the override.",
+  "overrides": {
+    "way/850429128@1": {
+      "height_m": 12.0,
+      "confidence": "low",
+      "reason": "This strip of the footprint lies under the High Level Bridge, so LiDAR measured the bridge (34.4 m) instead of the building. 12 m is an estimate that keeps it clear of the road deck at 28.6 m ODN.",
+      "source": "Overlap check of footprints against the bridge corridor, Stage 3"
+    }
+  }
+}

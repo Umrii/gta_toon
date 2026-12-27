@@ -23,6 +23,7 @@ import json
 import logging
 import math
 import re
+import sys
 import time
 import zlib
 from collections import Counter, defaultdict
@@ -35,7 +36,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 import shapely
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from rasterio import features as rfeatures
 from rasterio.enums import Resampling
 from rasterio.transform import from_origin
@@ -44,8 +45,9 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.geometry.polygon import orient
 from shapely.strtree import STRtree
 
-from heights import (LidarEvidence, parse_direction_deg, parse_angle_deg, parse_length_m, parse_levels,
-                     resolve_height, resolve_min_height, storey_height)
+import buildings as building_stage
+import streets as street_stage
+from heights import parse_length_m, parse_levels
 
 ROOT = Path(__file__).resolve().parents[2]
 OSM_DIR = ROOT / "data" / "processed" / "osm"
@@ -158,299 +160,6 @@ class Raster:
         return value if math.isfinite(value) else float("nan")
 
 
-# ----------------------------------------------------------------------------- LiDAR evidence
-
-def lidar_stats(polys: list[Polygon], dtm: Raster, dsm: Raster, cfg: dict[str, Any]) -> list[dict[str, float] | None]:
-    """Per-footprint DTM base and DSM-derived height evidence.
-
-    Footprints are eroded inward so wall edges/overhanging trees contribute less.
-    Larger footprints are burned first so stacked smaller parts keep their own pixels.
-    """
-    erosion = cfg["lidar"]["footprint_erosion_m"]
-    threshold = cfg["lidar"]["building_threshold_m"]
-    order = sorted(range(len(polys)), key=lambda i: -polys[i].area)
-
-    def burn(geoms: list[Any]) -> np.ndarray:
-        shapes = ((geoms[i], i + 1) for i in order if geoms[i] is not None and not geoms[i].is_empty)
-        return rfeatures.rasterize(shapes, out_shape=dtm.shape, transform=dtm.transform, fill=0, dtype="int32")
-
-    eroded = []
-    for p in polys:
-        e = p.buffer(-erosion)
-        eroded.append(e if (not e.is_empty and e.area >= 4) else p)
-    ids_core = burn(eroded).ravel()
-    ids_full = burn(polys).ravel()
-    dtm_flat = dtm.data.ravel()
-    dsm_flat = dsm.data.ravel()
-
-    def grouped(ids: np.ndarray) -> dict[int, np.ndarray]:
-        mask = ids > 0
-        idx = np.nonzero(mask)[0]
-        keys = ids[idx]
-        order_ = np.argsort(keys, kind="stable")
-        idx, keys = idx[order_], keys[order_]
-        uniq, starts = np.unique(keys, return_index=True)
-        ends = list(starts[1:]) + [len(keys)]
-        return {int(k): idx[s:e] for k, s, e in zip(uniq, starts, ends)}
-
-    core_groups = grouped(ids_core)
-    full_groups = grouped(ids_full)
-    results: list[dict[str, float] | None] = []
-    for i in range(len(polys)):
-        full_px = full_groups.get(i + 1)
-        if full_px is None or len(full_px) == 0:
-            # Footprint smaller than a pixel: sample the centroid.
-            c = polys[i].representative_point()
-            base = dtm.sample(c.x, c.y)
-            results.append({"base": base, "pixels": 0} if math.isfinite(base) else None)
-            continue
-        dtm_vals = dtm_flat[full_px]
-        dtm_vals = dtm_vals[np.isfinite(dtm_vals)]
-        if dtm_vals.size == 0:
-            results.append(None)
-            continue
-        base = float(np.percentile(dtm_vals, 5))
-        core_px = core_groups.get(i + 1, full_px)
-        dsm_vals = dsm_flat[core_px]
-        dtm_core = dtm_flat[core_px]
-        ok = np.isfinite(dsm_vals) & np.isfinite(dtm_core)
-        if not ok.any():
-            results.append({"base": base, "pixels": 0})
-            continue
-        dsm_vals, dtm_core = dsm_vals[ok], dtm_core[ok]
-        above = (dsm_vals - dtm_core) > threshold
-        results.append({
-            "base": base,
-            "pixels": int(dsm_vals.size),
-            "above_fraction": float(above.mean()),
-            "p90": float(np.percentile(dsm_vals, 90)) - base,
-            "p50": float(np.percentile(dsm_vals, 50)) - base,
-            "std": float(dsm_vals.std()),
-            "ground_range": float(dtm_vals.max() - dtm_vals.min()),
-        })
-    return results
-
-
-# ----------------------------------------------------------------------------- buildings
-
-def classify_material(tags: dict[str, Any], building_type: str, height: float, local_centroid: tuple[float, float],
-                      cfg: dict[str, Any], key: str) -> tuple[str, str]:
-    raw = (clean(tags.get("building:material")) or "").lower()
-    mapping = {"brick": "brick", "stone": "stone", "sandstone": "stone", "limestone": "stone", "granite": "stone",
-               "glass": "glass", "concrete": "concrete", "metal": "metal", "steel": "metal", "plaster": "render",
-               "render": "render", "wood": "wood", "timber_framing": "wood", "cement_block": "concrete"}
-    if raw in mapping:
-        return mapping[raw], "osm_building_material"
-    x, z = local_centroid
-    core = cfg["materials"]["historic_core"]
-    in_core = core["x_min"] <= x <= core["x_max"] and core["z_min"] <= z <= core["z_max"]
-    historic = bool(clean(tags.get("heritage")) or clean(tags.get("listed_status")) or clean(tags.get("historic")))
-    if building_type in {"church", "cathedral", "chapel", "castle", "civic", "public", "townhall", "museum"} or historic:
-        return "stone", "heuristic_building_type_or_heritage"
-    if building_type in {"industrial", "warehouse", "garage", "garages", "shed", "service", "hangar", "roof",
-                         "parking", "construction"}:
-        return ("metal" if building_type in {"industrial", "warehouse", "hangar", "roof"} else "concrete"), \
-            "heuristic_building_type"
-    if height >= 35:
-        return ("glass" if stable_hash(key) % 2 else "concrete"), "heuristic_tall_building"
-    if in_core and height <= 30:
-        return "stone", "heuristic_historic_core_zone"
-    if building_type in {"house", "terrace", "semidetached_house", "detached", "residential", "apartments"}:
-        return ("brick" if stable_hash(key) % 5 else "render"), "heuristic_residential"
-    roll = stable_hash(key) % 100
-    if roll < 45:
-        return "brick", "heuristic_weighted_default"
-    if roll < 65:
-        return "stone", "heuristic_weighted_default"
-    if roll < 80:
-        return "render", "heuristic_weighted_default"
-    return "concrete", "heuristic_weighted_default"
-
-
-def roof_spec(tags: dict[str, Any], poly: Polygon, wall_top: float, total: float, min_h: float,
-              cfg: dict[str, Any], local: Local) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """Return (roof geometry spec for the renderer, provenance record)."""
-    shape = (clean(tags.get("roof:shape")) or "flat").lower()
-    info: dict[str, Any] = {"shape_tag": clean(tags.get("roof:shape"))}
-    if shape == "flat":
-        return None, {**info, "rendered": "flat"}
-    rcfg = cfg["roof"]
-    rect = poly.minimum_rotated_rectangle
-    if not isinstance(rect, Polygon):
-        return None, {**info, "rendered": "flat", "reason": "degenerate_footprint"}
-    coords = list(rect.exterior.coords)[:4]
-    edges = [(coords[i], coords[(i + 1) % 4]) for i in range(4)]
-    lengths = [math.dist(a, b) for a, b in edges]
-    long_i = 0 if lengths[0] >= lengths[1] else 1
-    (ax, ay), (bx, by) = edges[long_i]
-    angle_en = math.atan2(by - ay, bx - ax)  # long-axis bearing in E/N space
-    length, width = lengths[long_i], lengths[1 - long_i]
-    rectangularity = poly.area / rect.area if rect.area else 0
-    convexity = poly.area / poly.convex_hull.area if poly.convex_hull.area else 0
-    across = (clean(tags.get("roof:orientation")) or "").lower() == "across"
-
-    pitch = parse_angle_deg(tags.get("roof:angle")) or rcfg["default_pitch_deg"]
-    explicit = parse_length_m(tags.get("roof:height"))
-    roof_levels = parse_levels(tags.get("roof:levels"))
-    available = max(total - min_h, 0.5)
-    if explicit is not None:
-        rh, rh_src = explicit, "osm_roof_height"
-    elif roof_levels:
-        rh, rh_src = roof_levels * storey_height(clean(tags.get("building")), cfg), "osm_roof_levels_estimate"
-    else:
-        span = (min(length, width) if shape in ("pyramidal", "dome", "onion", "round", "half-hipped", "hipped",
-                                                 "gabled", "gambrel", "mansard") else width)
-        rh = (span / 2) * math.tan(math.radians(pitch)) if shape not in ("dome", "onion") else span / 2
-        rh_src = "pitch_estimate"
-    rh = min(rh, available * rcfg["max_roof_fraction_of_height"])
-
-    ridge_shapes = {"gabled", "hipped", "half-hipped", "gambrel", "mansard", "saltbox", "skillion", "round"}
-    centre = rect.centroid
-    cx, cz = local.xz(centre.x, centre.y)
-    # Angle in the local x/z plane (z = south): flip the northing component.
-    angle_xz = math.atan2(-math.sin(angle_en), math.cos(angle_en))
-    obb = [cx, cz, round(angle_xz, 4), round(length, 2), round(width, 2)]
-    if shape in ridge_shapes and rectangularity >= rcfg["rectangularity_for_ridge_roofs"]:
-        rendered = {"gambrel": "gabled", "saltbox": "gabled", "round": "gabled", "mansard": "hipped",
-                    "half-hipped": "hipped"}.get(shape, shape)
-        spec = {"s": rendered, "h": round(rh, 2), "obb": obb, "across": across}
-        if rendered == "skillion":
-            direction = parse_direction_deg(tags.get("roof:direction"))
-            if direction is not None:
-                spec["dir"] = round(math.radians(direction), 4)
-        return spec, {**info, "rendered": rendered, "height_source": rh_src, "rectangularity": round(rectangularity, 2)}
-    if shape in ridge_shapes | {"pyramidal", "dome", "onion"} and convexity >= rcfg["convexity_for_pyramidal_roofs"]:
-        rendered = "dome" if shape in ("dome", "onion") else "pyramidal"
-        return ({"s": rendered, "h": round(rh, 2), "obb": obb},
-                {**info, "rendered": rendered, "height_source": rh_src, "fallback": shape != rendered})
-    return None, {**info, "rendered": "flat", "reason": "footprint_not_suitable_for_shape"}
-
-
-def build_buildings(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    outlines = read_layer("buildings")
-    parts = read_layer("building_parts")
-    qa: dict[str, Any] = {"source_outlines": len(outlines), "source_parts": len(parts)}
-
-    # --- associate parts with outlines (S3DB): outline hidden when parts cover it ---
-    outline_has_parts: dict[int, list[int]] = defaultdict(list)
-    if not outlines.empty and not parts.empty:
-        pts = gpd.GeoDataFrame(geometry=parts.representative_point(), crs=parts.crs)
-        joined = gpd.sjoin(pts, outlines[["geometry"]], predicate="within", how="inner")
-        for part_idx, outline_idx in zip(joined.index, joined["index_right"]):
-            outline_has_parts[int(outline_idx)].append(int(part_idx))
-
-    candidates: list[tuple[Polygon, dict[str, Any], str, str]] = []  # (poly, tags, key, role)
-    hidden = partial = 0
-    for idx, row in outlines.iterrows():
-        tags = row.drop(labels="geometry").to_dict()
-        geom = row.geometry
-        key = str(tags.get("osm_key"))
-        part_ids = outline_has_parts.get(int(idx), [])
-        role = "outline"
-        if part_ids:
-            union = shapely.union_all([parts.geometry.iloc[p] for p in part_ids])
-            covered = geom.intersection(union).area / geom.area if geom.area else 1
-            if covered >= cfg["parts_cover_outline_fraction"]:
-                hidden += 1
-                continue
-            geom = geom.difference(union)
-            role = "outline_minus_parts"
-            partial += 1
-        for k, poly in enumerate(iter_polygons(geom)):
-            if poly.area >= 2:
-                candidates.append((poly, tags, key if k == 0 else f"{key}#{k}", role))
-    for _, row in parts.iterrows():
-        tags = row.drop(labels="geometry").to_dict()
-        key = str(tags.get("osm_key"))
-        for k, poly in enumerate(iter_polygons(row.geometry)):
-            if poly.area >= 1:
-                candidates.append((poly, tags, key if k == 0 else f"{key}#{k}", "part"))
-    qa["outlines_hidden_by_parts"] = hidden
-    qa["outlines_rendered_minus_parts"] = partial
-
-    tol = cfg["footprint_simplify_tolerance_m"]
-    polys = [orient(p.simplify(tol, preserve_topology=True), sign=1.0) for p, *_ in candidates]
-    polys = [p if p.is_valid and not p.is_empty else orient(candidates[i][0], sign=1.0) for i, p in enumerate(polys)]
-    LOG.info("Computing LiDAR evidence for %d footprints...", len(polys))
-    evidence = lidar_stats(polys, dtm, dsm, cfg)
-
-    records: list[dict[str, Any]] = []
-    for i, ((_, tags, key, role), poly) in enumerate(zip(candidates, polys)):
-        ev = evidence[i]
-        lidar = None
-        if ev and ev.get("pixels", 0) > 0:
-            lidar = LidarEvidence(ev["pixels"], ev["above_fraction"], ev["p90"], ev["std"])
-        resolved = resolve_height(tags, lidar, cfg)
-        btype = clean(tags.get("building:part")) if role == "part" else clean(tags.get("building"))
-        if btype in (None, "yes", "part"):
-            btype = clean(tags.get("building")) or "yes"
-        min_h, min_src = resolve_min_height(tags, btype, cfg)
-        if btype == "roof" and min_src == "default_ground":
-            min_h, min_src = max(resolved.height_m - 1.0, 2.5), "building_roof_canopy_estimate"
-        total = max(resolved.height_m, min_h + 0.5)
-        base = ev["base"] if ev and math.isfinite(ev.get("base", float("nan"))) else dtm.sample(*poly.representative_point().coords[0])
-        roof, roof_info = roof_spec(tags, poly, total, total, min_h, cfg, local)
-        c = poly.centroid
-        cx, cz = local.xz(c.x, c.y)
-        material, material_src = classify_material(tags, btype, total, (cx, cz), cfg, key)
-        shop_zone = cfg["materials"]["shopfront_zone"]
-        shopfront = (min_h == 0 and btype in {"retail", "commercial", "yes", "office", "mixed_use", "hotel"}
-                     and shop_zone["x_min"] <= cx <= shop_zone["x_max"]
-                     and shop_zone["z_min"] <= cz <= shop_zone["z_max"] and poly.area > 40)
-        rings = [local.ring(poly.exterior.coords)] + [local.ring(r.coords) for r in poly.interiors]
-        lidar_h = round(ev["p90"], 2) if ev and ev.get("pixels", 0) > 0 else None
-        record: dict[str, Any] = {
-            "id": key, "role": role, "t": btype,
-            "b": round(base, 2), "h": round(total, 2), "mh": round(min_h, 2),
-            "src": resolved.source, "conf": resolved.confidence,
-            "lv": resolved.levels, "lvs": resolved.levels_source,
-            "m": material, "ms": material_src,
-            "shop": shopfront,
-            "p": rings,
-        }
-        name = clean(tags.get("name"))
-        if name:
-            record["n"] = name
-        colour = parse_colour(tags.get("building:colour"))
-        if colour:
-            record["c"] = colour
-        roof_colour = parse_colour(tags.get("roof:colour"))
-        if roof_colour:
-            record["rc"] = roof_colour
-        if roof:
-            record["roof"] = roof
-        record["_qa"] = {"lidar_p90": lidar_h, "lidar_above": round(ev["above_fraction"], 2) if ev and "above_fraction" in ev else None,
-                         "roof": roof_info, "min_src": min_src, "area": round(poly.area, 1),
-                         "ground_range": round(ev["ground_range"], 2) if ev and "ground_range" in ev else None,
-                         "osm_height": parse_length_m(tags.get("height"))}
-        records.append(record)
-
-    # --- duplicate volumes: near-identical footprints with overlapping vertical ranges ---
-    tree = STRtree(polys)
-    drop: set[int] = set()
-    rank = {"osm_height": 0, "osm_levels_estimate": 1, "lidar_estimate": 2, "fallback_estimate": 3}
-    for i, poly in enumerate(polys):
-        if i in drop:
-            continue
-        for j in tree.query(poly, predicate="intersects"):
-            j = int(j)
-            if j <= i or j in drop:
-                continue
-            inter = poly.intersection(polys[j]).area
-            union = poly.area + polys[j].area - inter
-            if union <= 0 or inter / union < cfg["duplicate_iou_threshold"]:
-                continue
-            a, b = records[i], records[j]
-            v_overlap = min(a["h"], b["h"]) - max(a["mh"], b["mh"])
-            if v_overlap <= 0.5 * min(a["h"] - a["mh"], b["h"] - b["mh"]):
-                continue  # stacked parts: same plan, different vertical ranges
-            loser = j if (rank[a["src"]], -a["h"]) <= (rank[b["src"]], -b["h"]) else i
-            drop.add(loser)
-    qa["duplicates_removed"] = len(drop)
-    records = [r for k, r in enumerate(records) if k not in drop]
-    return records, qa
-
-
 # ----------------------------------------------------------------------------- terrain + ground
 
 def build_terrain(cfg: dict[str, Any], dtm_path: Path, local: Local, envelope: dict[str, float],
@@ -468,25 +177,107 @@ def build_terrain(cfg: dict[str, Any], dtm_path: Path, local: Local, envelope: d
                   src_nodata=np.nan, dst_nodata=np.nan)
     if np.isnan(dst).any():
         dst = np.where(np.isnan(dst), np.nanmean(dst), dst)
-    # Depress terrain under water polygons so the water surface sits above the bed.
-    for poly, level in water:
-        mask = rfeatures.rasterize([(poly, 1)], out_shape=dst.shape, transform=transform, fill=0,
-                                   all_touched=False, dtype="uint8").astype(bool)
-        dst[mask] = np.minimum(dst[mask], level - 3.0)
+    # Under water the DTM is noise. Carry the bank heights across instead: the game cuts the terrain away
+    # along the mapped water edge (ground.png alpha), so quays keep their level right up to the edge.
+    wet = np.zeros(dst.shape, bool)
+    for poly, _ in water:
+        wet |= rfeatures.rasterize([(poly, 1)], out_shape=dst.shape, transform=transform, fill=0, all_touched=True, dtype="uint8").astype(bool)
+    known = ~wet
+    while not known.all():
+        total, count = np.zeros(dst.shape, "float64"), np.zeros(dst.shape)
+        v = np.pad(np.where(known, dst, 0), 1)
+        k = np.pad(known.astype(float), 1)
+        for di, dj in ((0, 1), (2, 1), (1, 0), (1, 2), (0, 0), (0, 2), (2, 0), (2, 2)):
+            total += v[di:di + dst.shape[0], dj:dj + dst.shape[1]]
+            count += k[di:di + dst.shape[0], dj:dj + dst.shape[1]]
+        ring = ~known & (count > 0)
+        dst[ring] = (total[ring] / count[ring]).astype("float32")
+        known |= ring
     x0, z0 = local.xz(west, north)
     meta = {"nx": nx_, "nz": nz_, "spacing": spacing, "x0": x0, "z0": z0,
             "min": round(float(dst.min()), 2), "max": round(float(dst.max()), 2),
-            "source": "EA LiDAR Composite DTM 1m, cell-averaged; depressed 3 m below water level under water polygons"}
+            "source": "EA LiDAR Composite DTM 1m, cell-averaged; bank heights carried across water polygons, which the game cuts out"}
     return dst, meta
 
 
+def settle_banks(terrain: np.ndarray, meta: dict[str, Any], local: Local, water: list[tuple[Polygon, float]],
+                 roads: list[dict[str, Any]]) -> int:
+    """Correct the carried-over bank heights: pier islands stand low, and no ground rises through a bridge deck."""
+    s, x0, z0 = meta["spacing"], meta["x0"], meta["z0"]
+    wet = shapely.union_all([p.buffer(s * 0.8) for p, _ in water])
+    jj, ii = np.mgrid[0:meta["nz"], 0:meta["nx"]]
+    X, Z = x0 + ii * s, z0 + jj * s
+    E, N = X + local.e0, local.n0 - Z
+    near = shapely.contains_xy(wet, E, N)
+    changed = 0
+    for poly, level in water:
+        for hole in poly.interiors:
+            m = near & shapely.contains_xy(Polygon(hole).buffer(s * 1.5), E, N) & (terrain > level + 2.0)
+            if Polygon(hole).area < 6000:
+                terrain[m] = level + 2.0
+                changed += int(m.sum())
+    for w in roads:
+        if not w["b"] or not w.get("y"):
+            continue
+        p, y = np.array(w["p"]).reshape(-1, 2), w["y"]
+        for a, b, ya, yb in zip(p[:-1], p[1:], y[:-1], y[1:]):
+            d = b - a
+            t = np.clip(((X - a[0]) * d[0] + (Z - a[1]) * d[1]) / max(float(d @ d), 1e-6), 0, 1)
+            deck = ya + (yb - ya) * t - 0.35
+            m = near & (np.hypot(X - a[0] - d[0] * t, Z - a[1] - d[1] * t) < w["w"] / 2 + s * 1.5) & (terrain > deck)
+            terrain[m] = deck[m]
+            changed += int(m.sum())
+    return changed
+
+
+def unmapped_ground(w: int, h: int, mpp: float, local: Local, terrain_meta: dict[str, Any], roads: list[dict[str, Any]],
+                    water: list[tuple[Polygon, float]], buildings: list[dict[str, Any]]) -> Image.Image:
+    """Colour where OSM maps no land cover (inferred): paved quays by the river, hard yards near streets and
+    buildings, and rough grass over gravel on open sites further away."""
+    x0, z0 = terrain_meta["x0"], terrain_meta["z0"]
+    q = 4  # work at a quarter of the resolution; the result is soft anyway
+    size = (w // q + 1, h // q + 1)
+    scale = mpp * q
+
+    def line(draw: ImageDraw.ImageDraw, p: list[float], reach: float, value: int = 255) -> None:
+        draw.line([((x - x0) / scale, (z - z0) / scale) for x, z in zip(p[0::2], p[1::2])], fill=value, width=max(1, round(reach / scale)), joint="curve")
+
+    built, quay = Image.new("L", size, 0), Image.new("L", size, 0)
+    db, dq = ImageDraw.Draw(built), ImageDraw.Draw(quay)
+    for r in roads:
+        if r["kind"] == "road" and not r["b"] and r["c"] in street_stage.DRIVE:
+            line(db, r["p"], r["w"] + 34)
+    for b in buildings:
+        ring = b["p"][0]
+        db.polygon([((x - x0) / scale, (z - z0) / scale) for x, z in zip(ring[0::2], ring[1::2])], fill=255)
+        line(db, [*ring, *ring[:2]], 36)
+    for poly, _ in water:
+        if poly.area > 20000:
+            pts = [local.xz(*c[:2]) for c in poly.exterior.coords]
+            line(dq, [v for p in pts for v in p], 26)
+    hard = np.asarray(built.filter(ImageFilter.GaussianBlur(2.5)), dtype=float) / 255
+    bank = np.asarray(quay.filter(ImageFilter.GaussianBlur(1.2)), dtype=float) / 255 * np.clip(hard * 1.6, 0, 1)
+    rng = np.random.default_rng(1850)
+    noise = np.zeros(hard.shape)
+    for cells, gain in ((90, 0.5), (34, 0.3), (12, 0.2)):
+        coarse = Image.fromarray((rng.random((size[1] // (cells // q) + 2, size[0] // (cells // q) + 2)) * 255).astype("uint8"))
+        noise += np.asarray(coarse.resize(size, Image.BICUBIC), dtype=float) / 255 * gain
+    grass = np.clip((noise - 0.36) * 4.5, 0, 1) * (1 - hard)
+    yard, rough, turf, flags = (np.array(c, dtype=float) for c in ((126, 122, 115), (134, 126, 108), (110, 120, 82), (158, 151, 139)))
+    rgb = yard * hard[..., None] + (rough * (1 - grass[..., None]) + turf * grass[..., None]) * (1 - hard[..., None])
+    rgb = rgb * (1 - bank[..., None]) + flags * bank[..., None]
+    rgb *= (0.94 + 0.12 * noise)[..., None]
+    return Image.fromarray(np.clip(rgb, 0, 255).astype("uint8")).resize((size[0] * q, size[1] * q), Image.BICUBIC).crop((0, 0, w, h)).convert("RGBA")
+
+
 def draw_ground(cfg: dict[str, Any], local: Local, terrain_meta: dict[str, Any], layers: dict[str, gpd.GeoDataFrame],
-                out: Path) -> dict[str, Any]:
+                out: Path, roads: list[dict[str, Any]], water: list[tuple[Polygon, float]], buildings: list[dict[str, Any]]) -> dict[str, Any]:
     mpp = float(cfg["ground_texture_m_per_px"])
     width_m = (terrain_meta["nx"] - 1) * terrain_meta["spacing"]
     depth_m = (terrain_meta["nz"] - 1) * terrain_meta["spacing"]
     w, h = int(math.ceil(width_m / mpp)), int(math.ceil(depth_m / mpp))
-    img = Image.new("RGB", (w, h), (104, 101, 96))
+    base = unmapped_ground(w, h, mpp, local, terrain_meta, roads, water, buildings)
+    img = base.copy()
     draw = ImageDraw.Draw(img)
     x0, z0 = terrain_meta["x0"], terrain_meta["z0"]
 
@@ -502,8 +293,12 @@ def draw_ground(cfg: dict[str, Any], local: Local, terrain_meta: dict[str, Any],
         for geom in sub.geometry:
             for poly in iter_polygons(geom):
                 draw.polygon([px(*c[:2]) for c in poly.exterior.coords], fill=colour)
-                for hole in poly.interiors:
-                    draw.polygon([px(*c[:2]) for c in hole.coords], fill=(104, 101, 96))
+                if poly.interiors:
+                    hole = Image.new("L", img.size, 0)
+                    pen = ImageDraw.Draw(hole)
+                    for ring in poly.interiors:
+                        pen.polygon([px(*c[:2]) for c in ring.coords], fill=255)
+                    img.paste(base, (0, 0), hole)
                 n += 1
         return n
 
@@ -514,18 +309,35 @@ def draw_ground(cfg: dict[str, Any], local: Local, terrain_meta: dict[str, Any],
     counts: dict[str, int] = {}
     counts["railway_landuse"] = fill(parks, (112, 104, 94), col(parks, "landuse").isin(["railway"]))
     counts["cemetery"] = fill(parks, (104, 122, 84), col(parks, "landuse").isin(["cemetery"]))
-    counts["green"] = fill(parks, (96, 128, 72), ~col(parks, "landuse").isin(["railway", "cemetery"])
+    counts["green"] = fill(parks, (104, 122, 80), ~col(parks, "landuse").isin(["railway", "cemetery"])
                            & ~col(parks, "natural").isin(["wood", "scrub"]) & ~col(parks, "leisure").isin(["pitch", "stadium"]))
     counts["wood"] = fill(parks, (70, 98, 58), col(parks, "natural").isin(["wood", "scrub"]))
-    counts["pitch"] = fill(parks, (88, 140, 70), col(parks, "leisure").isin(["pitch", "stadium"]))
+    counts["pitch"] = fill(parks, (98, 130, 78), col(parks, "leisure").isin(["pitch", "stadium"]))
     areas = layers["highway_areas"]
     counts["pedestrian_areas"] = fill(areas, (164, 156, 142))
     rails = layers["railways"]
     if not rails.empty:
         counts["platforms"] = fill(rails[rails.geometry.geom_type.isin(["Polygon", "MultiPolygon"])], (150, 146, 138))
-    counts["water"] = fill(layers["water"], (52, 72, 84))
+    # Streets, for distant chunks that carry no street geometry.
+    pave = cfg["streets"]["pavement_width_m"]
+    drive = street_stage.DRIVE | {"pedestrian"}
+    ways = [w for w in roads if w["kind"] == "road" and not w["b"] and w["c"] in drive]
+    for colour, extra in (((150, 145, 135), 2), ((92, 93, 97), 0)):
+        for w in ways:
+            width = w["w"] + extra * pave.get(w["c"], 0)
+            pts = [((x - x0) / mpp, (z - z0) / mpp) for x, z in zip(w["p"][0::2], w["p"][1::2])]
+            c = (163, 152, 134) if w["c"] == "pedestrian" else colour
+            draw.line(pts, fill=c, width=max(1, round(width / mpp)), joint="curve")
+    # Alpha 0 marks water, where the game removes the terrain. Colour stays, so edges filter cleanly.
+    alpha = Image.new("L", img.size, 255)
+    cut = ImageDraw.Draw(alpha)
+    for poly, _ in water:
+        cut.polygon([px(*c[:2]) for c in poly.exterior.coords], fill=0)
+        for hole in poly.interiors:
+            cut.polygon([px(*c[:2]) for c in hole.coords], fill=255)
+    img.putalpha(alpha)
     img.save(out, optimize=True)
-    return {"width_px": w, "height_px": h, "m_per_px": mpp, "drawn": counts}
+    return {"width_px": img.size[0], "height_px": img.size[1], "m_per_px": mpp, "drawn": counts}
 
 
 # ----------------------------------------------------------------------------- roads + rail
@@ -779,6 +591,24 @@ def build_landmarks(cfg: dict[str, Any], local: Local, dtm: Raster, roads: list[
     return {"landmarks": items[:200], "heroes": heroes}, qa
 
 
+def build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers):
+    """Adapt pipeline layers to the local frame streets.py works in."""
+    def loc(geom):
+        return shapely.transform(geom, lambda c: np.column_stack([c[:, 0] - local.e0, local.n0 - c[:, 1]]))
+
+    def union(frame, mask=None):
+        sub = frame if mask is None else frame[mask]
+        return shapely.union_all([shapely.make_valid(loc(g)) for g in sub.geometry]) if len(sub) else Polygon()
+
+    rings = lambda rec: Polygon(*(lambda r: (r[0], r[1:]))([list(zip(q[0::2], q[1::2])) for q in rec["p"]]))  # noqa: E731
+    parks = layers["parks"]
+    natural = parks["natural"] if "natural" in parks else pd.Series(None, index=parks.index, dtype=object)
+    landuse = parks["landuse"] if "landuse" in parks else pd.Series(None, index=parks.index, dtype=object)
+    wood = natural.isin(["wood", "scrub"]) | landuse.isin(["forest"])
+    return street_stage.build(cfg, (local.e0, local.n0), terrain_meta, roads, [rings(b).buffer(0) for b in buildings if b["mh"] < 2.2],
+                              [rings(w).buffer(0) for w in water_records], union(parks, ~landuse.isin(["railway"])), union(layers["highway_areas"]), union(parks, wood))
+
+
 # ----------------------------------------------------------------------------- main
 
 def write_json(path: Path, payload: Any) -> int:
@@ -789,6 +619,8 @@ def write_json(path: Path, payload: Any) -> int:
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    reuse_buildings = "--reuse-buildings" in sys.argv  # streets/ground tuning: keep the last building stage
+    reuse_streets = "--reuse-streets" in sys.argv  # terrain/ground tuning: keep the last street stage
     started = time.perf_counter()
     cfg = json.loads(BUILD_CFG.read_text(encoding="utf-8"))
     osm_manifest = json.loads((OSM_DIR / "manifest.json").read_text(encoding="utf-8"))
@@ -805,28 +637,43 @@ def main() -> int:
 
     water_records, water_polys, water_qa = build_water(local, dtm)
     terrain, terrain_meta = build_terrain(cfg, LIDAR_DIR / "dtm_1m.tif", local, envelope, water_polys)
-    (out_dir / "terrain.bin").write_bytes(terrain.astype("<f4").tobytes())
-    sizes["terrain.bin"] = (out_dir / "terrain.bin").stat().st_size
 
-    layers = {name: read_layer(name) for name in ("parks", "highway_areas", "railways", "water")}
-    ground_meta = draw_ground(cfg, local, terrain_meta, layers, out_dir / "ground.png")
-    sizes["ground.png"] = (out_dir / "ground.png").stat().st_size
-
-    buildings, building_qa = build_buildings(cfg, local, dtm, dsm)
-    building_qa_rows = [{**{k: b[k] for k in ("id", "role", "t", "h", "mh", "src", "conf", "m", "ms")}, **b["_qa"],
-                         "n": b.get("n")} for b in buildings]
-    for b in buildings:
-        b.pop("_qa", None)
-    sizes["buildings.json"] = write_json(out_dir / "buildings.json", buildings)
+    processed = ROOT / "data" / "processed"
+    if reuse_buildings:
+        buildings = json.loads((out_dir / "buildings.json").read_text(encoding="utf-8"))
+        provenance = json.loads((processed / "building_provenance.json").read_text(encoding="utf-8"))
+        building_qa = json.loads((processed / "runtime_qa.json").read_text(encoding="utf-8"))["buildings"]
+        sizes["buildings.json"] = (out_dir / "buildings.json").stat().st_size
+    else:
+        buildings, provenance, overlaps, building_qa = building_stage.build(
+            cfg, local, dtm, dsm, read_layer("buildings"), read_layer("building_parts"), read_layer("highways"), read_layer("railways"),
+            clean, stable_hash, parse_colour)
+        (processed / "building_provenance.json").write_text(json.dumps(provenance, indent=1, default=str), encoding="utf-8")
+        (processed / "overlap_audit.json").write_text(json.dumps(overlaps, indent=1, default=str), encoding="utf-8")
+        sizes["buildings.json"] = write_json(out_dir / "buildings.json", buildings)
 
     roads, road_qa = build_roads(cfg, local, dtm, dsm)
     sizes["roads.json"] = write_json(out_dir / "roads.json", roads)
+    terrain_meta["bank_nodes_settled"] = settle_banks(terrain, terrain_meta, local, water_polys, roads)
+    (out_dir / "terrain.bin").write_bytes(terrain.astype("<f4").tobytes())
+    sizes["terrain.bin"] = (out_dir / "terrain.bin").stat().st_size
+    layers = {name: read_layer(name) for name in ("parks", "highway_areas", "railways", "water")}
+    ground_meta = draw_ground(cfg, local, terrain_meta, layers, out_dir / "ground.png", roads, water_polys, buildings)
+    sizes["ground.png"] = (out_dir / "ground.png").stat().st_size
+
+    if reuse_streets:
+        street_data, props = (json.loads((out_dir / f).read_text(encoding="utf-8")) for f in ("streets.json", "props.json"))
+        street_qa = json.loads((processed / "runtime_qa.json").read_text(encoding="utf-8"))["streets"]
+    else:
+        street_data, props, street_qa = build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers)
+    sizes["streets.json"] = write_json(out_dir / "streets.json", street_data)
+    sizes["props.json"] = write_json(out_dir / "props.json", props)
     sizes["water.json"] = write_json(out_dir / "water.json", water_records)
     landmarks, landmark_qa = build_landmarks(cfg, local, dtm, roads, water_records)
     sizes["landmarks.json"] = write_json(out_dir / "landmarks.json", landmarks)
 
-    qa = summarise_buildings(building_qa_rows, building_qa)
-    qa.update({"roads": road_qa, "water": water_qa, "landmarks": landmark_qa, "terrain": terrain_meta,
+    qa = summarise_buildings(provenance, building_qa)
+    qa.update({"streets": street_qa, "roads": road_qa, "water": water_qa, "landmarks": landmark_qa, "terrain": terrain_meta,
                "ground": ground_meta, "file_sizes_bytes": sizes,
                "seconds": round(time.perf_counter() - started, 1)})
 
@@ -842,7 +689,8 @@ def main() -> int:
         "terrain": terrain_meta,
         "ground": {"file": "ground.png", **ground_meta},
         "files": {"terrain": "terrain.bin", "ground": "ground.png", "buildings": "buildings.json",
-                  "roads": "roads.json", "water": "water.json", "landmarks": "landmarks.json"},
+                  "roads": "roads.json", "water": "water.json", "landmarks": "landmarks.json",
+                  "streets": "streets.json", "props": "props.json"},
         "counts": {"buildings": len(buildings), "roads": road_qa.get("road_ways", 0),
                    "rail": road_qa.get("rail_ways", 0), "water": len(water_records),
                    "landmarks": len(landmarks["landmarks"])},
@@ -850,6 +698,8 @@ def main() -> int:
         "attribution": [
             "Map data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright)",
             "Contains LiDAR data © Environment Agency copyright and/or database right 2022. All rights reserved. "
+            "Open Government Licence v3.0",
+            "Listed building data © Historic England. Contains Ordnance Survey data © Crown copyright and database right. "
             "Open Government Licence v3.0",
         ],
         "osm_retrieved_at": osm_manifest["retrieved_at"],
@@ -864,7 +714,6 @@ def main() -> int:
     qa["file_sizes_bytes"] = sizes
     qa_dir = ROOT / "data" / "processed"
     (qa_dir / "runtime_qa.json").write_text(json.dumps(qa, indent=2, default=str), encoding="utf-8")
-    (qa_dir / "building_heights.csv").write_text(pd.DataFrame(building_qa_rows).to_csv(index=False), encoding="utf-8")
     write_markdown(qa, qa_dir / "runtime_qa.md")
     LOG.info("Runtime map built in %.1fs -> %s", time.perf_counter() - started, out_dir)
     LOG.info("Sizes: %s", {k: f"{v / 1e6:.2f} MB" for k, v in sizes.items()})
@@ -873,57 +722,33 @@ def main() -> int:
 
 def summarise_buildings(rows: list[dict[str, Any]], building_qa: dict[str, Any]) -> dict[str, Any]:
     frame = pd.DataFrame(rows)
-    qa: dict[str, Any] = {"buildings": building_qa}
-    qa["rendered_volumes"] = len(frame)
-    qa["height_source_counts"] = frame["src"].value_counts().to_dict()
-    qa["height_source_percent"] = (frame["src"].value_counts(normalize=True) * 100).round(1).to_dict()
-    qa["height_confidence_counts"] = frame["conf"].value_counts().to_dict()
-    qa["material_source_counts"] = frame["ms"].value_counts().to_dict()
-    qa["material_counts"] = frame["m"].value_counts().to_dict()
-    qa["roof_rendered_counts"] = frame["roof"].map(lambda r: r.get("rendered")).value_counts().to_dict()
-    qa["roof_shape_tag_counts"] = frame["roof"].map(lambda r: r.get("shape_tag")).value_counts().to_dict()
-    qa["height_stats_m"] = frame["h"].describe().round(2).to_dict()
-    # Validate the LiDAR method against buildings that carry an explicit OSM height.
-    both = frame[frame["osm_height"].notna() & frame["lidar_p90"].notna() & (frame["lidar_above"].fillna(0) >= 0.5)]
-    if not both.empty:
-        diff = both["lidar_p90"] - both["osm_height"]
-        qa["lidar_vs_osm_height"] = {
-            "n": int(len(both)), "median_diff_m": round(float(diff.median()), 2),
-            "median_abs_diff_m": round(float(diff.abs().median()), 2),
-            "p90_abs_diff_m": round(float(diff.abs().quantile(0.9)), 2),
-            "within_3m_percent": round(float((diff.abs() <= 3).mean() * 100), 1),
-        }
-    levels = frame[frame["src"] == "osm_levels_estimate"]
-    levels = levels[levels["lidar_p90"].notna() & (levels["lidar_above"].fillna(0) >= 0.5)]
-    if not levels.empty:
-        diff = levels["lidar_p90"] - levels["h"]
-        qa["lidar_vs_levels_estimate"] = {
-            "n": int(len(levels)), "median_diff_m": round(float(diff.median()), 2),
-            "median_abs_diff_m": round(float(diff.abs().median()), 2),
-            "within_3m_percent": round(float((diff.abs() <= 3).mean() * 100), 1),
-        }
-    rejected = frame[frame["src"] == "fallback_estimate"]
-    qa["fallback_with_lidar_rejected"] = int(rejected["lidar_p90"].notna().sum())
-    qa["steep_site_buildings_ground_range_gt_5m"] = int((frame["ground_range"].fillna(0) > 5).sum())
-    tallest = frame.sort_values("h", ascending=False).head(15)
-    qa["tallest"] = tallest[["id", "n", "h", "src", "conf", "lidar_p90", "osm_height"]].to_dict(orient="records")
+    style = pd.DataFrame(list(frame["style"]))
+    qa: dict[str, Any] = {"buildings": building_qa, "rendered_volumes": len(frame)}
+    for key, series in {"height_source": frame["height_source"], "height_confidence": frame["height_confidence"], "material": frame["material"],
+                        "material_source": frame["material_source"], "roof_shape": frame["roof_shape"], "roof_source": frame["roof_source"],
+                        "profile": style["profile"], "profile_source": style["source"], "profile_confidence": style["confidence"]}.items():
+        qa[f"{key}_counts"] = {str(k): int(v) for k, v in series.value_counts().items()}
+    qa["height_reasons"] = {re.sub(r"[\d.]+ m$", "N m", k): 0 for k in frame["height_reason"].unique()}
+    for reason in frame["height_reason"]:
+        qa["height_reasons"][re.sub(r"[\d.]+ m$", "N m", reason)] += 1
+    qa["height_stats_m"] = frame["height_m"].describe().round(2).to_dict()
+    both = frame[frame["osm_height_m"].notna() & frame["lidar_part_m"].notna()]
+    if len(both):
+        diff = (both["lidar_part_m"] - both["osm_height_m"]).abs()
+        qa["lidar_vs_osm_height"] = {"n": int(len(both)), "median_abs_diff_m": round(float(diff.median()), 2), "within_3m_percent": round(float((diff <= 3).mean() * 100), 1)}
+    qa["steep_site_buildings_ground_range_gt_5m"] = int((frame["ground_range_m"] > 5).sum())
+    qa["tallest"] = frame.sort_values("height_m", ascending=False).head(15)[["id", "name", "height_m", "height_source", "height_confidence", "height_reason"]].to_dict(orient="records")
     return qa
 
 
 def write_markdown(qa: dict[str, Any], path: Path) -> None:
     lines = ["# Runtime map QA report", ""]
-    for key in ("buildings", "rendered_volumes", "height_source_counts", "height_source_percent",
-                "height_confidence_counts", "lidar_vs_osm_height", "lidar_vs_levels_estimate",
-                "fallback_with_lidar_rejected", "steep_site_buildings_ground_range_gt_5m", "material_counts",
-                "material_source_counts", "roof_rendered_counts", "roof_shape_tag_counts", "height_stats_m",
-                "roads", "water", "landmarks", "terrain", "ground", "file_sizes_bytes", "seconds"):
-        if key in qa:
-            lines += [f"## {key}", "", "```", json.dumps(qa[key], indent=2, default=str), "```", ""]
-    lines += ["## Tallest rendered volumes", "", "| id | name | h | source | conf | LiDAR p90 | OSM height |",
-              "|---|---|---:|---|---|---:|---:|"]
-    for row in qa.get("tallest", []):
-        lines.append(f"| {row['id']} | {row.get('n') or ''} | {row['h']} | {row['src']} | {row['conf']} | "
-                     f"{row.get('lidar_p90')} | {row.get('osm_height')} |")
+    for key, value in qa.items():
+        if key != "tallest":
+            lines += [f"## {key}", "", "```", json.dumps(value, indent=2, default=str), "```", ""]
+    lines += ["## Tallest rendered volumes", "", "| id | name | height m | source | confidence | reason |", "|---|---|---:|---|---|---|"]
+    for r in qa.get("tallest", []):
+        lines.append(f"| {r['id']} | {r['name'] or ''} | {r['height_m']} | {r['height_source']} | {r['height_confidence']} | {r['height_reason']} |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
