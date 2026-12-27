@@ -1,0 +1,367 @@
+{
+ "label": "after",
+ "volumes": 4758,
+ "replacedByModels": 31,
+ "simpleStructures": 85,
+ "generatorFailures": 0,
+ "laidOut": 4642,
+ "walls": 37681,
+ "openings": 204783,
+ "wallsWithoutOpenings": {
+  "too_short": 2408,
+  "party_wall": 7860,
+  "between_bays": 20,
+  "neighbour_blocked": 653,
+  "below_street": 79,
+  "special_purpose": 2,
+  "generator_failure": 4
+ },
+ "eligibleBuildings": 4396,
+ "flaggedBuildings": 31,
+ "buildingsByIssue": {
+  "blank_run": 8,
+  "missing_row": 7,
+  "uneven_storeys": 11,
+  "wide_gap": 1,
+  "behind_neighbour": 3,
+  "no_openings": 2
+ },
+ "openingsByIssue": {
+  "missing_row": 9,
+  "wide_gap": 2,
+  "behind_neighbour": 4
+ },
+ "byProfile": {
+  "modern_commercial": {
+   "eligible": 730,
+   "flagged": 5
+  },
+  "institutional": {
+   "eligible": 142,
+   "flagged": 1
+  },
+  "victorian_brick": {
+   "eligible": 535,
+   "flagged": 9
+  },
+  "victorian_commercial": {
+   "eligible": 234,
+   "flagged": 4
+  },
+  "modern_glass": {
+   "eligible": 79,
+   "flagged": 1
+  },
+  "religious": {
+   "eligible": 48,
+   "flagged": 0
+  },
+  "tyneside_terrace": {
+   "eligible": 2255,
+   "flagged": 7
+  },
+  "grainger_classical": {
+   "eligible": 82,
+   "flagged": 0
+  },
+  "georgian": {
+   "eligible": 47,
+   "flagged": 1
+  },
+  "retail_shopfront": {
+   "eligible": 202,
+   "flagged": 2
+  },
+  "industrial": {
+   "eligible": 42,
+   "flagged": 1
+  }
+ },
+ "examples": [
+  {
+   "id": "relation/2253777@1",
+   "issue": "blank_run",
+   "length": 11.7,
+   "at": [
+    -641,
+    -831
+   ]
+  },
+  {
+   "id": "relation/3412683@0",
+   "edge": "0:7",
+   "issue": "missing_row",
+   "at": [
+    -462.2,
+    -303
+   ],
+   "kind": "unit",
+   "w": 3.1,
+   "h": 1
+  },
+  {
+   "id": "relation/3412683@0",
+   "edge": "0:9",
+   "issue": "missing_row",
+   "at": [
+    -519.5,
+    -383.3
+   ],
+   "kind": "unit",
+   "w": 4.89,
+   "h": 1
+  },
+  {
+   "id": "way/135413556",
+   "issue": "blank_run",
+   "length": 14.7,
+   "at": [
+    145,
+    643
+   ]
+  },
+  {
+   "id": "way/135413558",
+   "issue": "blank_run",
+   "length": 9.1,
+   "at": [
+    -94,
+    823
+   ]
+  },
+  {
+   "id": "way/142323114@1",
+   "edge": "0:9",
+   "issue": "missing_row",
+   "at": [
+    521.7,
+    283
+   ],
+   "kind": "unit",
+   "w": 2.2,
+   "h": 1
+  },
+  {
+   "id": "way/171959936",
+   "edge": "0:3",
+   "issue": "missing_row",
+   "at": [
+    450.9,
+    467.9
+   ],
+   "kind": "unit",
+   "w": 4.68,
+   "h": 1
+  },
+  {
+   "id": "way/171959936",
+   "edge": "0:3",
+   "issue": "wide_gap",
+   "at": [
+    448.9,
+    465
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.49
+  },
+  {
+   "id": "way/171959936",
+   "edge": "0:9",
+   "issue": "missing_row",
+   "at": [
+    458.8,
+    463.5
+   ],
+   "kind": "unit",
+   "w": 4.56,
+   "h": 1
+  },
+  {
+   "id": "way/171959936",
+   "edge": "0:9",
+   "issue": "wide_gap",
+   "at": [
+    460.7,
+    466.3
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.49
+  },
+  {
+   "id": "way/171959967",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    218.1,
+    599.2
+   ],
+   "kind": "unit",
+   "w": 3.5,
+   "h": 1
+  },
+  {
+   "id": "way/174318262@2",
+   "issue": "blank_run",
+   "length": 5.3,
+   "at": [
+    -260,
+    -448
+   ]
+  },
+  {
+   "id": "way/243838198",
+   "issue": "blank_run",
+   "length": 12.9,
+   "at": [
+    1726,
+    280
+   ]
+  },
+  {
+   "id": "way/447193099",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    970.5,
+    -2312.8
+   ],
+   "kind": "unit",
+   "w": 5.1,
+   "h": 1
+  },
+  {
+   "id": "way/447544612@0",
+   "edge": "0:16",
+   "issue": "behind_neighbour",
+   "at": [
+    638,
+    -1130
+   ],
+   "kind": "ribbon",
+   "w": 27.1,
+   "h": 2.44
+  },
+  {
+   "id": "way/447732549",
+   "edge": "0:5",
+   "issue": "missing_row",
+   "at": [
+    1387.6,
+    -1315.5
+   ],
+   "kind": "unit",
+   "w": 43.52,
+   "h": 1
+  },
+  {
+   "id": "way/468742492@0",
+   "issue": "blank_run",
+   "length": 7.5,
+   "at": [
+    1408,
+    -369
+   ]
+  },
+  {
+   "id": "way/468742496",
+   "edge": "0:1",
+   "issue": "missing_row",
+   "at": [
+    1531.9,
+    -398.1
+   ],
+   "kind": "unit",
+   "w": 13.34,
+   "h": 1
+  },
+  {
+   "id": "way/470936209",
+   "edge": "0:2",
+   "issue": "behind_neighbour",
+   "at": [
+    1442.6,
+    -926
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.4
+  },
+  {
+   "id": "way/470936209",
+   "edge": "0:2",
+   "issue": "behind_neighbour",
+   "at": [
+    1442.6,
+    -926
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.4
+  },
+  {
+   "id": "way/481184111",
+   "edge": "0:0",
+   "issue": "behind_neighbour",
+   "at": [
+    -1287.9,
+    -317
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 2.15
+  },
+  {
+   "id": "way/1170962890@1",
+   "issue": "blank_run",
+   "length": 12.7,
+   "at": [
+    -488,
+    370
+   ]
+  },
+  {
+   "id": "way/1414099360",
+   "issue": "blank_run",
+   "length": 13.7,
+   "at": [
+    -897,
+    419
+   ]
+  }
+ ],
+ "flagged": [
+  "relation/2253777@1",
+  "relation/3412683@0",
+  "way/135413556",
+  "way/135413558",
+  "way/142323114@1",
+  "way/145690926",
+  "way/171959936",
+  "way/171959967",
+  "way/174318262@2",
+  "way/184492365",
+  "way/243838198",
+  "way/257120111@1",
+  "way/445237153",
+  "way/447193099",
+  "way/447544610",
+  "way/447544612@0",
+  "way/447556023@0",
+  "way/447732549",
+  "way/455063593",
+  "way/468742492@0",
+  "way/468742496",
+  "way/470936209",
+  "way/481184111",
+  "way/819539430@0",
+  "way/1077382426",
+  "way/1170962890@1",
+  "way/1182779739",
+  "way/1414099360",
+  "way/1548420203",
+  "way/850057141",
+  "way/1414099370"
+ ]
+}

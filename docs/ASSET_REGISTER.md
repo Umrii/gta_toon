@@ -19,8 +19,8 @@ Every Blender asset the game loads. Generated from `public/assets/blender/landma
 | `glasshouse` | 2.0.0 | `tools/blender/assets/quayside.py` | 18,352 | 19 | 114.1 × 105.0 × 51.9 | 701.3, 661.5; -0.426 | Halls not modelled, so glass is opaque; panel pattern by eye |
 | `greys_monument` | 2.0.0 | `tools/blender/assets/old_town.py` | 9,068 | 8 | 11.2 × 11.2 × 42.0 | -16.0, -15.8; 0.000 | Statue is a simplified figure; flute count assumed |
 | `high_level_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 44,208 | 12 | 409.2 × 16.4 × 40.6 | 273.6, 739.5; 0.925 | Road level from photo proportions; land spans simplified |
-| `millennium_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 7,962 | 7 | 134.1 × 76.4 × 53.5 | 842.5, 442.8; 1.196 | Fixed in the lowered position |
-| `props` | 2.0.0 | `tools/blender/assets/props.py` | 4,066 | 1 | 7.9 × 8.3 × 10.5 | placed per instance | Generic designs, not surveyed items |
-| `swing_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 24,546 | 18 | 201.1 × 176.4 × 25.5 | 337.2, 688.6; -2.214 | Does not move; machinery simplified |
+| `millennium_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 8,180 | 7 | 134.1 × 76.4 × 53.5 | 842.5, 442.8; 1.196 | Fixed in the lowered position |
+| `props` | 2.0.0 | `tools/blender/assets/props.py` | 12,028 | 1 | 11.6 × 11.0 × 13.9 | placed per instance | Generic designs, not surveyed items; tree species are an artistic mix |
+| `swing_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 24,554 | 19 | 206.0 × 176.4 × 25.5 | 337.2, 688.6; -2.214 | Does not move; machinery simplified |
 | `theatre_royal` | 1.0.0 | `tools/blender/assets/landmarks.py` | 5,754 | 10 | 37.9 × 76.5 × 22.1 | 39.5, 103.5; 1.268 | Rear and side walls plain |
 | `tyne_bridge` | 2.0.0 | `tools/blender/assets/bridges.py` | 30,932 | 18 | 402.9 × 34.0 × 63.5 | 441.8, 636.1; 1.035 | Panel count and approach columns estimated |
