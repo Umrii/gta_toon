@@ -9,3 +9,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .vite/
+
+# Generated runtime map assets (rebuild with scripts/map-pipeline; ODbL/OGL derived data)
+public/maps/
+
+# Blender pipeline intermediates (regenerate with npm run assets:blender)
+tools/blender/build/

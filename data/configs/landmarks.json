@@ -1,0 +1,137 @@
+{
+  "description": "Bespoke landmark models. Footprints and heights come from OSM and LiDAR through landmark_refs.py. `replaces` lists generic volumes the model stands in for.",
+  "landmarks": {
+    "greys_monument": {
+      "hero": "greys_monument",
+      "radius_m": 10,
+      "grid_m": 1,
+      "replaces": []
+    },
+    "theatre_royal": {
+      "osm": [
+        "way/142322456"
+      ],
+      "facing_street": "Grey Street",
+      "anchor": [
+        46.6,
+        105.5
+      ]
+    },
+    "central_station": {
+      "osm": [
+        "way/28872801",
+        "way/163744861"
+      ],
+      "facing_street": "Neville Street",
+      "min_facade_m": 25,
+      "grid_m": 3,
+      "replaces": [
+        "way/28872801",
+        "way/163744861"
+      ]
+    },
+    "civic_centre": {
+      "osm": [
+        "relation/2364042"
+      ],
+      "grid_m": 2,
+      "replaces": [
+        "relation/2364042",
+        "way/1217083886",
+        "way/1217083887",
+        "way/1217083890"
+      ]
+    },
+    "baltic": {
+      "osm": [
+        "way/483169075",
+        "way/483169074"
+      ],
+      "grid_m": 1,
+      "replaces": [
+        "way/483169075",
+        "way/483169074"
+      ]
+    },
+    "millennium_bridge": {
+      "way_name": [
+        "Millenium Bridge",
+        "Gateshead Millennium Bridge"
+      ],
+      "replaces": [
+        "way/831360975",
+        "way/831360976",
+        "way/831360977",
+        "way/560206592",
+        "way/560206593"
+      ]
+    },
+    "glasshouse": {
+      "osm": [
+        "way/36971484"
+      ],
+      "grid_m": 2,
+      "replaces": [
+        "way/36971484"
+      ]
+    },
+    "tyne_bridge": {
+      "hero": "tyne_bridge",
+      "radius_m": 95,
+      "grid_m": 5,
+      "base_y": 0,
+      "replaces": [
+        "way/28871632",
+        "way/754899659",
+        "way/187831767"
+      ]
+    },
+    "swing_bridge": {
+      "way_name": [
+        "Swing Bridge"
+      ],
+      "base_y": 0,
+      "grid_m": 2,
+      "replaces": [
+        "way/171598620",
+        "way/418556933",
+        "way/418556934"
+      ]
+    },
+    "high_level_bridge": {
+      "way_name": [
+        "High Level Bridge"
+      ],
+      "base_y": 0,
+      "grid_m": 3,
+      "replaces": [
+        "way/11624379",
+        "way/480262497",
+        "way/451867288",
+        "way/163751278",
+        "way/163835919",
+        "way/810025204",
+        "way/820965028",
+        "way/30118214"
+      ]
+    },
+    "cathedral": {
+      "osm": [
+        "way/145633296"
+      ],
+      "grid_m": 1,
+      "replaces": [
+        "way/145633296"
+      ]
+    },
+    "castle_keep": {
+      "osm": [
+        "way/91964590"
+      ],
+      "grid_m": 1,
+      "replaces": [
+        "way/91964590"
+      ]
+    }
+  }
+}

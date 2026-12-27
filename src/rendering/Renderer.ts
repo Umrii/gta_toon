@@ -15,6 +15,7 @@ export class Renderer {
     this.webgl.toneMapping = THREE.ACESFilmicToneMapping;
     this.webgl.shadowMap.enabled = cfg.shadows;
     this.webgl.shadowMap.type = THREE.PCFShadowMap;
+    this.webgl.info.autoReset = false;
     container.appendChild(this.webgl.domElement);
 
     this.camera = new THREE.PerspectiveCamera(cfg.fov, 1, cfg.near, cfg.far);
