@@ -19,6 +19,7 @@ preview.
 - [x] Resolve building heights with source and confidence.
 - [x] Build the runtime map assets and the browser preview.
 - [x] Capture screenshots.
+- [x] Quality audit of the preview (`docs/reviews/phase-1-quality-audit.md`).
 - [ ] Owner inspection of the preview for coverage gaps and misalignment.
 
 ## Completed tasks
@@ -176,11 +177,60 @@ Screenshots:
 
 Commit: see `feature/phase-1-newcastle-map-data`.
 
+## Phase 1 quality audit (18 Nov 2026)
+See `docs/reviews/phase-1-quality-audit.md`.
+
+- **Coverage:** no source outlines lost (8 replaced by parts or duplicates).
+- **Massing:** 26 nested outline pairs give wrong massing.
+- **Heights:** 25 buildings have a floor-count estimate more than 10 m from LiDAR. The floor-count value
+  is used.
+- **Origin:** the OSM Grey's Monument is 22.4 m from it.
+- **Rebuild:** byte-identical.
+- **Performance:** a new controlled measurement gave 12–17 ms per frame of render cost, with shadows the
+  largest single cost. This does not match the 24–31 ms baseline below; the owner should confirm in a
+  visible window.
+- **New bug:** the `L` label toggle freezes labels on screen.
+
+## Stage 1 procedural building prototype (18 Nov 2026)
+See `docs/reviews/stage-1-procedural-buildings.md` and `docs/decisions/0004-procedural-building-generator.md`.
+
+- **Scope:** 13 real OSM buildings (Grey's Monument, upper Grey Street, Blackett Street).
+  - Profiles: 8 Grainger Classical, 4 Retail Shopfront and 1 Modern Infill.
+  - Detail: 1,514 instanced windows, 33 doors, 89 shopfronts and 87 chimney stacks.
+- **Inputs:** original footprints, heights, provenance and terrain are used unchanged.
+- **Frame time (shadows on, 1280×960):**
+  - walking view 15.8 ms (p95 19.8);
+  - driving view 14.5 ms (p95 17.3);
+  - oblique view 17.3 ms (p95 19.5).
+- **Tests:** 36/36 TypeScript tests (15 new) and the build pass.
+- **Limitations:** profile assignment rests on the heuristic stone zone and building type; flat roofs
+  are used where OSM has no roof tag; curved corners have no windows.
+
+## Blender pipeline proof of concept (19 Nov 2026)
+See `docs/reviews/blender-poc-grainger-town.md` and `docs/BLENDER_PIPELINE.md`.
+
+- **Install:** Blender 4.5.10 LTS (winget, owner approved).
+- **Pipeline:** `tools/blender/`, run with `npm run assets:blender`, headless and deterministic.
+- **Grainger Town building GLB:**
+  - 16 × 14 m footprint, 13.6k triangles, 9 draw calls, 1.23 MB;
+  - giant Corinthian pilasters, aedicules, dentil and modillion cornice, balustrades, two c.1900
+    shopfronts, slate roof and ridge stacks.
+- **Validation:**
+  - Blender round-trip re-import;
+  - Workbench render with backface culling;
+  - Vitest GLB checks;
+  - in-game rendering through `GLTFLoader`.
+- **Cost:** about 2.6–3.8 ms per frame at walking distance on Iris Xe, versus about 2.2 ms for the
+  generator's version.
+- **Recommended use:** Blender for landmarks and generator kit parts. The generator stays the default.
+
 ## Bugs and blockers
 - Overpass connection timeouts on one backend are mitigated by endpoint rotation.
 - The EA WCS returns HTTP 429 to bursts; mitigated by pacing.
 - Water piers render as pale mounds.
 - Flat roofs dominate the look.
+- The `L` label toggle leaves frozen labels on screen (found in the audit; not fixed).
+- Large multi-height complexes (Civic Centre, Eldon Square) render as single blocks at the 90th-percentile height.
 
 ## Technical decisions
 - See `docs/decisions/0003-runtime-map-format-and-heights.md`.

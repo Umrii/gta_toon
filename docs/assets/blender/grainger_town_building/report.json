@@ -1,0 +1,330 @@
+{
+  "asset": "grainger_town_building",
+  "blender_version": "4.5.10 LTS",
+  "generated_by": "tools/blender/assets/grainger_town_building.py",
+  "glb": {
+    "path": "public/assets/blender/grainger_town_building.glb",
+    "bytes": 1226012,
+    "sha256": "4cbd8708feeedaab113476e86f779d84f522b540f651bc7811e0e958458876d1"
+  },
+  "geometry": {
+    "triangles": 13634,
+    "vertices": 9285,
+    "objects": 9,
+    "degenerate_faces": 0,
+    "bbox_min_m": [
+      -8.66,
+      -0.66,
+      -1.0
+    ],
+    "bbox_max_m": [
+      8.66,
+      14.22,
+      24.335
+    ],
+    "size_m": [
+      17.32,
+      14.88,
+      25.335
+    ]
+  },
+  "draw_calls_expected": 9,
+  "per_material": [
+    {
+      "object": "grainger_town_building_ashlar",
+      "material": "grainger_town_building_ashlar",
+      "triangles": 194,
+      "vertices": 202,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_brick",
+      "material": "grainger_town_building_brick",
+      "triangles": 1106,
+      "vertices": 718,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_door",
+      "material": "grainger_town_building_door",
+      "triangles": 74,
+      "vertices": 64,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_dressed",
+      "material": "grainger_town_building_dressed",
+      "triangles": 8696,
+      "vertices": 5501,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_glass",
+      "material": "grainger_town_building_glass",
+      "triangles": 108,
+      "vertices": 208,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_joinery",
+      "material": "grainger_town_building_joinery",
+      "triangles": 2440,
+      "vertices": 1884,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_metal",
+      "material": "grainger_town_building_metal",
+      "triangles": 458,
+      "vertices": 266,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_shopfront",
+      "material": "grainger_town_building_shopfront",
+      "triangles": 554,
+      "vertices": 436,
+      "has_uv": true
+    },
+    {
+      "object": "grainger_town_building_slate",
+      "material": "grainger_town_building_slate",
+      "triangles": 4,
+      "vertices": 6,
+      "has_uv": true
+    }
+  ],
+  "materials": [
+    {
+      "name": "grainger_town_building_ashlar",
+      "textures": [
+        {
+          "name": "sandstone_ashlar_albedo",
+          "size": [
+            1024,
+            1024
+          ],
+          "colorspace": "sRGB"
+        },
+        {
+          "name": "sandstone_ashlar_normal",
+          "size": [
+            1024,
+            1024
+          ],
+          "colorspace": "Non-Color"
+        },
+        {
+          "name": "sandstone_ashlar_orm",
+          "size": [
+            1024,
+            1024
+          ],
+          "colorspace": "Non-Color"
+        }
+      ]
+    },
+    {
+      "name": "grainger_town_building_brick",
+      "textures": [
+        {
+          "name": "common_brick_albedo",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "sRGB"
+        },
+        {
+          "name": "common_brick_normal",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        },
+        {
+          "name": "common_brick_orm",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        }
+      ]
+    },
+    {
+      "name": "grainger_town_building_door",
+      "textures": [],
+      "base_colour_linear": [
+        0.02,
+        0.03,
+        0.07
+      ],
+      "roughness": 0.35,
+      "metallic": 0.0
+    },
+    {
+      "name": "grainger_town_building_dressed",
+      "textures": [
+        {
+          "name": "sandstone_dressed_albedo",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "sRGB"
+        },
+        {
+          "name": "sandstone_dressed_normal",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        },
+        {
+          "name": "sandstone_dressed_orm",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        }
+      ]
+    },
+    {
+      "name": "grainger_town_building_glass",
+      "textures": [],
+      "base_colour_linear": [
+        0.025,
+        0.032,
+        0.04
+      ],
+      "roughness": 0.04,
+      "metallic": 0.0
+    },
+    {
+      "name": "grainger_town_building_joinery",
+      "textures": [],
+      "base_colour_linear": [
+        0.8,
+        0.79,
+        0.75
+      ],
+      "roughness": 0.45,
+      "metallic": 0.0
+    },
+    {
+      "name": "grainger_town_building_metal",
+      "textures": [],
+      "base_colour_linear": [
+        0.05,
+        0.05,
+        0.055
+      ],
+      "roughness": 0.5,
+      "metallic": 0.6
+    },
+    {
+      "name": "grainger_town_building_shopfront",
+      "textures": [],
+      "base_colour_linear": [
+        0.022,
+        0.07,
+        0.045
+      ],
+      "roughness": 0.4,
+      "metallic": 0.0
+    },
+    {
+      "name": "grainger_town_building_slate",
+      "textures": [
+        {
+          "name": "welsh_slate_albedo",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "sRGB"
+        },
+        {
+          "name": "welsh_slate_normal",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        },
+        {
+          "name": "welsh_slate_orm",
+          "size": [
+            512,
+            512
+          ],
+          "colorspace": "Non-Color"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "windows": 26,
+    "doors": 4,
+    "shopfronts": 2,
+    "balusters": 16,
+    "chimney_pots": 8
+  },
+  "transform_problems": [],
+  "roundtrip": {
+    "meshes": 9,
+    "triangles": 13634,
+    "size_m": [
+      17.32,
+      14.88,
+      25.335
+    ],
+    "materials": [
+      "grainger_town_building_ashlar.001",
+      "grainger_town_building_brick.001",
+      "grainger_town_building_door.001",
+      "grainger_town_building_dressed.001",
+      "grainger_town_building_glass.001",
+      "grainger_town_building_joinery.001",
+      "grainger_town_building_metal.001",
+      "grainger_town_building_shopfront.001",
+      "grainger_town_building_slate.001"
+    ],
+    "images": [
+      "common_brick_albedo.001",
+      "common_brick_normal.001",
+      "common_brick_orm.001",
+      "sandstone_ashlar_albedo.001",
+      "sandstone_ashlar_normal.001",
+      "sandstone_ashlar_orm.001",
+      "sandstone_dressed_albedo.001",
+      "sandstone_dressed_normal.001",
+      "sandstone_dressed_orm.001",
+      "welsh_slate_albedo.001",
+      "welsh_slate_normal.001",
+      "welsh_slate_orm.001"
+    ]
+  },
+  "renders": {
+    "full": {
+      "path": "docs/assets/blender/grainger_town_building/render-full.jpg",
+      "seconds": 8.8
+    },
+    "closeup_pavilion": {
+      "path": "docs/assets/blender/grainger_town_building/render-closeup_pavilion.jpg",
+      "seconds": 6.3
+    },
+    "closeup_shopfront": {
+      "path": "docs/assets/blender/grainger_town_building/render-closeup_shopfront.jpg",
+      "seconds": 6.3
+    },
+    "workbench": {
+      "path": "docs/assets/blender/grainger_town_building/render-workbench-backface-culling.jpg"
+    }
+  },
+  "seconds": 23.0
+}
