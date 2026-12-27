@@ -1,6 +1,6 @@
 """Build the game library: street furniture, character and landmarks (run through build.mjs).
 
-    npm run assets:blender -- --library [props|character|<landmark> ...]
+    npm run assets:blender -- --library [props|character|people|dogs|birds|<landmark> ...]
 
 Landmarks need data/processed/landmark_refs.json from scripts/map-pipeline/landmark_refs.py.
 """
@@ -19,11 +19,12 @@ sys.path.insert(0, str(HERE))
 
 import bpy  # noqa: E402
 
-from assets import character, landmarks, props  # noqa: E402
+from assets import animals, character, landmarks, people, props  # noqa: E402
 from tyne_bpy import export, scene  # noqa: E402
 from tyne_bpy.kit import VertexKit, vertex_material  # noqa: E402
 from tyne_bpy.steel import SteelKit  # noqa: E402
 
+LIFE = {'people': (people.build, people.animate), 'dogs': (animals.build_dogs, animals.animate_dogs), 'birds': (animals.build_birds, animals.animate_birds)}
 OUT = ROOT / 'public' / 'assets' / 'blender'
 BUILD = HERE / 'build'
 
@@ -51,7 +52,7 @@ def record(name: str, path: Path, meshes, version: str, t0: float) -> dict:
 
 def main() -> None:
     want = [a for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) if not a.startswith('-')]
-    want = want or ['props', 'character', *landmarks.LANDMARKS]
+    want = want or ['props', 'character', *LIFE, *landmarks.LANDMARKS]
     BUILD.mkdir(parents=True, exist_ok=True)
     index_path = OUT / 'landmarks.json'
     index = json.loads(index_path.read_text(encoding='utf-8')) if index_path.exists() else {'models': [], 'library': []}
@@ -76,6 +77,14 @@ def main() -> None:
             character.animate(rig)
             write_glb(path, [rig, mesh], animations=True)
             library[name] = record(name, path, [mesh], '2.0.0', t0)
+        elif name in LIFE:  # one rig shared by many models
+            build, animate = LIFE[name]
+            rig, objs = build(coll)
+            animate(rig)
+            write_glb(path, [rig, *objs], animations=True)
+            library[name] = record(name, path, objs, '1.0.0', t0) | {
+                'models': {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}, 'bones': len(rig.data.bones),
+                'clips': {t.name: round((t.strips[0].frame_end - t.strips[0].frame_start) / 30, 3) for t in rig.animation_data.nla_tracks}}
         else:
             ref = refs[name]
             k = SteelKit()

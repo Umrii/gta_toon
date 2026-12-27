@@ -43,10 +43,10 @@ function run(label, blenderArgs) {
 
 if (args.includes('--library')) {
   const names = args.filter((a) => !a.startsWith('--'));
-  run(`Build library ${names.join(' ')}`, ['--background', '--factory-startup', '--python', join(here, 'build_library.py'), '--', ...names]);
+  run(`Build library ${names.join(' ')}`, ['--background', '--factory-startup', '--python-exit-code', '1', '--python', join(here, 'build_library.py'), '--', ...names]);
   process.exit(0);
 }
-run(`Build ${asset}`, ['--background', '--factory-startup', '--python', join(here, 'build_asset.py'), '--', '--asset', asset, ...passThrough]);
+run(`Build ${asset}`, ['--background', '--factory-startup', '--python-exit-code', '1', '--python', join(here, 'build_asset.py'), '--', '--asset', asset, ...passThrough]);
 if (viewport) {
   run('Viewport screenshot', [
     join(here, 'build', `${asset}.blend`), '--window-geometry', '0', '0', '1600', '1000',

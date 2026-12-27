@@ -212,6 +212,44 @@
    "seconds": 0.5
   },
   {
+   "asset": "birds",
+   "version": "1.0.0",
+   "blender": "4.5.10 LTS",
+   "file": "birds.glb",
+   "bytes": 268192,
+   "sha256": "11142ff0ace07a3830ffdd173e3c62b9565f7541e305466a89e768e71c74a945",
+   "triangles": 1880,
+   "vertices": 1114,
+   "materials": 1,
+   "degenerate_faces": 0,
+   "bbox_min_m": [
+    -0.62,
+    -0.33,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.62,
+    0.294,
+    0.39
+   ],
+   "transform_problems": [],
+   "seconds": 0.4,
+   "models": {
+    "pigeon": 736,
+    "pigeon_mid": 256,
+    "gull": 632,
+    "gull_mid": 256
+   },
+   "bones": 11,
+   "clips": {
+    "idle": 4.0,
+    "walk": 0.533,
+    "peck": 3.0,
+    "flap": 0.4,
+    "glide": 3.0
+   }
+  },
+  {
    "asset": "castle_keep",
    "version": "2.0.0",
    "blender": "4.5.10 LTS",
@@ -332,6 +370,46 @@
    "seconds": 0.2
   },
   {
+   "asset": "dogs",
+   "version": "1.0.0",
+   "blender": "4.5.10 LTS",
+   "file": "dogs.glb",
+   "bytes": 514940,
+   "sha256": "a887285c5234f27edd69f327a3bdc1569665a3e6770caa2bf9fbbc7a93b72e9a",
+   "triangles": 5386,
+   "vertices": 2933,
+   "materials": 1,
+   "degenerate_faces": 0,
+   "bbox_min_m": [
+    -0.147,
+    -0.69,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.147,
+    0.607,
+    0.835
+   ],
+   "transform_problems": [],
+   "seconds": 0.6,
+   "models": {
+    "labrador": 1344,
+    "labrador_mid": 390,
+    "terrier": 1384,
+    "terrier_mid": 430,
+    "spaniel": 1420,
+    "spaniel_mid": 418
+   },
+   "bones": 16,
+   "clips": {
+    "idle": 4.0,
+    "walk": 0.867,
+    "trot": 0.533,
+    "sniff": 4.0,
+    "sit": 5.0
+   }
+  },
+  {
    "asset": "glasshouse",
    "version": "2.0.0",
    "blender": "4.5.10 LTS",
@@ -426,6 +504,74 @@
    ],
    "transform_problems": [],
    "seconds": 0.8
+  },
+  {
+   "asset": "people",
+   "version": "1.0.0",
+   "blender": "4.5.10 LTS",
+   "file": "people.glb",
+   "bytes": 2720240,
+   "sha256": "7af058b4c057d71c46109ddd2fd657b0e0fbb83c33da78b991125f1c383565fe",
+   "triangles": 39805,
+   "vertices": 21508,
+   "materials": 1,
+   "degenerate_faces": 0,
+   "bbox_min_m": [
+    -0.317,
+    -0.258,
+    0.0
+   ],
+   "bbox_max_m": [
+    0.317,
+    0.204,
+    1.845
+   ],
+   "transform_problems": [],
+   "seconds": 2.8,
+   "models": {
+    "man_jacket": 2386,
+    "man_jacket_mid": 1133,
+    "man_coat": 2656,
+    "man_coat_mid": 1208,
+    "man_hoodie": 2786,
+    "man_hoodie_mid": 1377,
+    "man_stout": 2330,
+    "man_stout_mid": 1185,
+    "man_tee": 2342,
+    "man_tee_mid": 1191,
+    "woman_coat": 2836,
+    "woman_coat_mid": 1414,
+    "woman_jacket": 2758,
+    "woman_jacket_mid": 1271,
+    "woman_skirt": 2666,
+    "woman_skirt_mid": 1399,
+    "woman_puffer": 2942,
+    "woman_puffer_mid": 1271,
+    "woman_wide": 2354,
+    "woman_wide_mid": 1223,
+    "far_man": 461,
+    "far_woman": 616
+   },
+   "bones": 15,
+   "clips": {
+    "idle": 4.0,
+    "walk": 1.067,
+    "jog": 0.733,
+    "walk_phone": 1.067,
+    "walk_lead": 1.067,
+    "lead": 4.0,
+    "talk": 3.6,
+    "listen": 4.4,
+    "look": 6.0,
+    "phone": 4.0,
+    "photo": 3.0,
+    "rail": 6.0,
+    "sit": 4.0,
+    "sit_phone": 4.0,
+    "sit_talk": 3.6,
+    "sit_down": 1.333,
+    "stand_up": 1.333
+   }
   },
   {
    "asset": "props",
