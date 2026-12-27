@@ -148,7 +148,11 @@ PAINTERS[Layer.Grass] = (c, S, r) => {
   mottle(c, S, r, 0.06, 0.16, 50);
   for (let i = 0; i < 2600; i++) { c.fillStyle = r() < 0.5 ? 'rgba(20,40,10,.25)' : 'rgba(240,255,200,.2)'; c.fillRect(r() * S, r() * S, 1.5, 3 + r() * 4); }
 };
-PAINTERS[Layer.Ballast] = (c, S, r) => { mottle(c, S, r, 0.1, 0.42); c.fillStyle = '#6d5c4a'; for (let i = 0; i < 6; i++) c.fillRect(0, (S * (i + 0.3)) / 6, S, S / 15); };
+// Loose stone only. The texture is laid out by map position, so painted sleepers would ignore the direction of the track.
+PAINTERS[Layer.Ballast] = (c, S, r) => {
+  mottle(c, S, r, 0.1, 0.42);
+  for (let i = 0; i < 1400; i++) { const v = Math.round(105 + r() * 95), d = S * (0.004 + r() * 0.007); c.fillStyle = `rgba(${v},${Math.round(v * 0.95)},${Math.round(v * 0.87)},.6)`; c.fillRect(r() * S, r() * S, d, d * (0.6 + r() * 0.6)); }
+};
 PAINTERS[Layer.Sash66] = sash(3, 2);
 PAINTERS[Layer.Sash22] = sash(2, 1);
 PAINTERS[Layer.Sash11] = sash(1, 1);

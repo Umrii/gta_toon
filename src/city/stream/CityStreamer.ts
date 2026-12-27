@@ -4,6 +4,8 @@ import type { ProfileId } from '../types';
 import { chunkDistance, levelFor, type LodDistances } from './lod';
 import type { StreamLevel, TriangleSoup, WorkerReply, WorkerRequest } from './protocol';
 
+type Base = Extract<WorkerReply, { type: 'base' }>;
+
 interface Built { readonly meshes: THREE.Mesh[]; readonly triangles: number; used: number }
 interface Chunk {
   readonly key: string;
@@ -24,6 +26,7 @@ export interface StreamerOptions {
   readonly rows: number;
   readonly size: number;
   readonly hidden: readonly string[];
+  readonly gates: readonly (readonly number[])[];
   readonly material: THREE.Material;
   readonly streetMaterial: THREE.Material;
   readonly lod: LodDistances;
@@ -73,26 +76,25 @@ export class CityStreamer {
         if (e.data.type === 'ready') { worker.onmessage = (m: MessageEvent<WorkerReply>) => s.receive(slot, m.data); resolve(); } else reject(new Error(e.data.type === 'error' ? e.data.message : 'Unexpected worker reply'));
       };
       worker.onerror = (e) => reject(new Error(e.message));
-      s.post(slot, { type: 'init', baseUrl: new URL(o.baseUrl, location.href).href, hidden: o.hidden, ...(o.profileOverride ? { profileOverride: o.profileOverride } : {}) });
+      s.post(slot, { type: 'init', baseUrl: new URL(o.baseUrl, location.href).href, hidden: o.hidden, gates: o.gates, ...(o.profileOverride ? { profileOverride: o.profileOverride } : {}) });
     })));
     onProgress('city volumes');
-    await new Promise<void>((resolve, reject) => {
-      const slot = s.slots[0]!;
+    const parts = await Promise.all(s.slots.map((slot, part) => new Promise<Base>((resolve, reject) => {
       const next = slot.worker.onmessage;
       slot.worker.onmessage = (e: MessageEvent<WorkerReply>) => {
         slot.worker.onmessage = next;
         if (e.data.type !== 'base') { reject(new Error(e.data.type === 'error' ? e.data.message : 'Unexpected worker reply')); return; }
-        s.addBase(e.data);
-        resolve();
+        resolve(e.data);
       };
-      s.post(slot, { type: 'base' });
-    });
+      s.post(slot, { type: 'base', part, of: s.slots.length });
+    })));
+    s.addBase({ type: 'base', far: parts.flatMap((p) => p.far), bridges: parts[0]!.bridges });
     return s;
   }
 
   private post(slot: Slot, m: WorkerRequest): void { slot.worker.postMessage(m); }
 
-  private addBase(base: Extract<WorkerReply, { type: 'base' }>): void {
+  private addBase(base: Base): void {
     const { origin: [x0, z0], size, columns, rows } = this.o;
     let verts = 0, idx = 0;
     for (const f of base.far) { verts += f.geometry.position.length / 3; idx += f.geometry.index.length; }

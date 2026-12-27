@@ -10,7 +10,7 @@
 //
 // Needs the dev server (npm run dev): it uses the development-only window.__tyne handle.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -28,7 +28,8 @@ const seconds = Number(opt('seconds', '4'));
 const settle = Number(opt('settle', '1.5'));
 const out = opt('out', 'docs/assets/bench');
 const label = opt('label', 'bench');
-const script = opt('eval', ''); // extra page script; its result is stored in the report
+const evalArg = opt('eval', ''); // extra page script, or @file; its result is stored in the report
+const script = evalArg.startsWith('@') ? readFileSync(evalArg.slice(1), 'utf8') : evalArg;
 const width = 1280, height = 960;
 
 const chrome = process.env.CHROME_EXE || [

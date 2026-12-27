@@ -14,3 +14,18 @@
 **Open:** classification evidence, Quayside and Northumberland Street buildings, slower loading. See `docs/reviews/stage-3-visual-reconstruction.md`. Time spent: not measured.
 
 **Next:** owner review.
+
+## Stage 3.1, same day: world quality
+
+**Objective:** correct geometry, façade, road and tree defects in the existing city.
+
+**Completed**
+- Millennium Bridge pit fixed at its cause; three bridges walked in both directions.
+- Buildings with façade defects down from 1,331 to 31.
+- No drawn road or path is without a surface; tunnel mouths and archways added.
+- Five new tree shapes.
+- 16 new game tests, and new Python tests for streets, decks and shoreline.
+
+**Cost:** 60 fps kept; loading about 1.5 s slower.
+
+**Open:** listed in `docs/reviews/stage-3-1-world-quality-audit.md`. Time spent: not measured.

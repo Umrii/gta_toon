@@ -1,0 +1,4980 @@
+{
+ "label": "before",
+ "volumes": 4758,
+ "replacedByModels": 31,
+ "simpleStructures": 85,
+ "generatorFailures": 0,
+ "laidOut": 4642,
+ "walls": 37681,
+ "openings": 184896,
+ "wallsWithoutOpenings": {
+  "too_short": 2457,
+  "generator_failure": 741,
+  "rear_or_courtyard": 25,
+  "party_wall": 9238,
+  "neighbour_blocked": 537,
+  "special_purpose": 93,
+  "no_suitable_opening": 25,
+  "industrial_blank": 39
+ },
+ "eligibleBuildings": 4259,
+ "flaggedBuildings": 1331,
+ "buildingsByIssue": {
+  "blank_run": 84,
+  "uneven_storeys": 935,
+  "missing_row": 320,
+  "behind_neighbour": 148,
+  "outside_wall": 33,
+  "stretched": 36,
+  "squashed": 10,
+  "wide_gap": 17,
+  "no_openings": 3
+ },
+ "openingsByIssue": {
+  "missing_row": 1297,
+  "behind_neighbour": 630,
+  "outside_wall": 87,
+  "stretched": 611,
+  "squashed": 34,
+  "wide_gap": 17
+ },
+ "byProfile": {
+  "modern_commercial": {
+   "eligible": 724,
+   "flagged": 334
+  },
+  "institutional": {
+   "eligible": 142,
+   "flagged": 91
+  },
+  "victorian_brick": {
+   "eligible": 529,
+   "flagged": 305
+  },
+  "victorian_commercial": {
+   "eligible": 233,
+   "flagged": 147
+  },
+  "modern_glass": {
+   "eligible": 79,
+   "flagged": 25
+  },
+  "religious": {
+   "eligible": 47,
+   "flagged": 4
+  },
+  "tyneside_terrace": {
+   "eligible": 2139,
+   "flagged": 210
+  },
+  "grainger_classical": {
+   "eligible": 81,
+   "flagged": 51
+  },
+  "georgian": {
+   "eligible": 46,
+   "flagged": 29
+  },
+  "retail_shopfront": {
+   "eligible": 197,
+   "flagged": 97
+  },
+  "industrial": {
+   "eligible": 42,
+   "flagged": 38
+  }
+ },
+ "examples": [
+  {
+   "id": "relation/1532195",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    -221,
+    -702
+   ]
+  },
+  {
+   "id": "relation/1969415",
+   "edge": "0:1",
+   "issue": "missing_row",
+   "at": [
+    166.9,
+    398.5
+   ],
+   "kind": "unit",
+   "w": 9.4,
+   "h": 1
+  },
+  {
+   "id": "relation/1969415",
+   "edge": "0:23",
+   "issue": "missing_row",
+   "at": [
+    193.5,
+    410.5
+   ],
+   "kind": "unit",
+   "w": 11.72,
+   "h": 1
+  },
+  {
+   "id": "relation/1969415",
+   "edge": "0:23",
+   "issue": "missing_row",
+   "at": [
+    189.5,
+    397.5
+   ],
+   "kind": "unit",
+   "w": 15.35,
+   "h": 1
+  },
+  {
+   "id": "relation/2253777@0",
+   "edge": "0:10",
+   "issue": "behind_neighbour",
+   "at": [
+    -632.4,
+    -854
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.64
+  },
+  {
+   "id": "relation/2253777@0",
+   "edge": "0:14",
+   "issue": "behind_neighbour",
+   "at": [
+    -615.9,
+    -847.9
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.64
+  },
+  {
+   "id": "relation/2253777@0",
+   "edge": "0:26",
+   "issue": "behind_neighbour",
+   "at": [
+    -621.3,
+    -901.6
+   ],
+   "kind": "ribbon",
+   "w": 71.77,
+   "h": 1.68
+  },
+  {
+   "id": "relation/2253777@0",
+   "edge": "0:26",
+   "issue": "behind_neighbour",
+   "at": [
+    -621.3,
+    -901.6
+   ],
+   "kind": "ribbon",
+   "w": 71.77,
+   "h": 1.68
+  },
+  {
+   "id": "relation/2253777@0",
+   "edge": "0:26",
+   "issue": "behind_neighbour",
+   "at": [
+    -621.3,
+    -901.6
+   ],
+   "kind": "ribbon",
+   "w": 71.77,
+   "h": 1.68
+  },
+  {
+   "id": "relation/2253777@2",
+   "issue": "blank_run",
+   "length": 24.4,
+   "at": [
+    -615,
+    -848
+   ]
+  },
+  {
+   "id": "relation/2253777@2",
+   "issue": "blank_run",
+   "length": 25.2,
+   "at": [
+    -612,
+    -821
+   ]
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:36",
+   "issue": "behind_neighbour",
+   "at": [
+    -363,
+    -684.4
+   ],
+   "kind": "ribbon",
+   "w": 14.84,
+   "h": 1.55
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:36",
+   "issue": "behind_neighbour",
+   "at": [
+    -363,
+    -684.4
+   ],
+   "kind": "ribbon",
+   "w": 14.84,
+   "h": 1.55
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:36",
+   "issue": "behind_neighbour",
+   "at": [
+    -363,
+    -684.4
+   ],
+   "kind": "ribbon",
+   "w": 14.84,
+   "h": 1.55
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:36",
+   "issue": "behind_neighbour",
+   "at": [
+    -363,
+    -684.4
+   ],
+   "kind": "ribbon",
+   "w": 14.84,
+   "h": 1.55
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:36",
+   "issue": "behind_neighbour",
+   "at": [
+    -363,
+    -684.4
+   ],
+   "kind": "ribbon",
+   "w": 14.84,
+   "h": 1.55
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:57",
+   "issue": "behind_neighbour",
+   "at": [
+    -362.9,
+    -741.1
+   ],
+   "kind": "ribbon",
+   "w": 69.99,
+   "h": 1.48
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:57",
+   "issue": "behind_neighbour",
+   "at": [
+    -362.9,
+    -741.1
+   ],
+   "kind": "ribbon",
+   "w": 69.99,
+   "h": 1.48
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:57",
+   "issue": "behind_neighbour",
+   "at": [
+    -362.9,
+    -741.1
+   ],
+   "kind": "ribbon",
+   "w": 69.99,
+   "h": 1.48
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:59",
+   "issue": "behind_neighbour",
+   "at": [
+    -400.3,
+    -761
+   ],
+   "kind": "ribbon",
+   "w": 11.57,
+   "h": 1.94
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:59",
+   "issue": "behind_neighbour",
+   "at": [
+    -400.3,
+    -761
+   ],
+   "kind": "ribbon",
+   "w": 11.57,
+   "h": 1.94
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:59",
+   "issue": "behind_neighbour",
+   "at": [
+    -400.3,
+    -761
+   ],
+   "kind": "ribbon",
+   "w": 11.57,
+   "h": 1.94
+  },
+  {
+   "id": "relation/2322765@0",
+   "edge": "0:59",
+   "issue": "behind_neighbour",
+   "at": [
+    -400.3,
+    -761
+   ],
+   "kind": "ribbon",
+   "w": 11.57,
+   "h": 1.94
+  },
+  {
+   "id": "relation/2322767",
+   "edge": "0:18",
+   "issue": "behind_neighbour",
+   "at": [
+    -480.4,
+    -721.9
+   ],
+   "kind": "ribbon",
+   "w": 17.34,
+   "h": 2.57
+  },
+  {
+   "id": "relation/2322767",
+   "edge": "0:18",
+   "issue": "behind_neighbour",
+   "at": [
+    -480.4,
+    -721.9
+   ],
+   "kind": "ribbon",
+   "w": 17.34,
+   "h": 2.57
+  },
+  {
+   "id": "relation/2322767",
+   "edge": "0:18",
+   "issue": "behind_neighbour",
+   "at": [
+    -480.4,
+    -721.9
+   ],
+   "kind": "ribbon",
+   "w": 17.34,
+   "h": 2.57
+  },
+  {
+   "id": "relation/2322768@0",
+   "edge": "0:6",
+   "issue": "behind_neighbour",
+   "at": [
+    -380.6,
+    -772.9
+   ],
+   "kind": "ribbon",
+   "w": 13.28,
+   "h": 1.5
+  },
+  {
+   "id": "relation/2322768@0",
+   "edge": "0:6",
+   "issue": "behind_neighbour",
+   "at": [
+    -380.6,
+    -772.9
+   ],
+   "kind": "ribbon",
+   "w": 13.28,
+   "h": 1.5
+  },
+  {
+   "id": "relation/2322768@0",
+   "edge": "0:6",
+   "issue": "behind_neighbour",
+   "at": [
+    -380.6,
+    -772.9
+   ],
+   "kind": "ribbon",
+   "w": 13.28,
+   "h": 1.5
+  },
+  {
+   "id": "relation/2322768@0",
+   "edge": "0:6",
+   "issue": "behind_neighbour",
+   "at": [
+    -380.6,
+    -772.9
+   ],
+   "kind": "ribbon",
+   "w": 13.28,
+   "h": 1.5
+  },
+  {
+   "id": "relation/2348359@0",
+   "edge": "0:51",
+   "issue": "behind_neighbour",
+   "at": [
+    -524.3,
+    -816.8
+   ],
+   "kind": "ribbon",
+   "w": 1.03,
+   "h": 1.49
+  },
+  {
+   "id": "relation/2348359@0",
+   "edge": "0:51",
+   "issue": "behind_neighbour",
+   "at": [
+    -524.3,
+    -816.8
+   ],
+   "kind": "ribbon",
+   "w": 1.03,
+   "h": 1.49
+  },
+  {
+   "id": "relation/2348359@0",
+   "edge": "0:51",
+   "issue": "behind_neighbour",
+   "at": [
+    -524.3,
+    -816.8
+   ],
+   "kind": "ribbon",
+   "w": 1.03,
+   "h": 1.49
+  },
+  {
+   "id": "relation/2348359@7",
+   "edge": "0:11",
+   "issue": "behind_neighbour",
+   "at": [
+    -537.1,
+    -859.1
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.53
+  },
+  {
+   "id": "relation/2348359@7",
+   "edge": "0:11",
+   "issue": "behind_neighbour",
+   "at": [
+    -537.1,
+    -859.1
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.53
+  },
+  {
+   "id": "relation/2348359@7",
+   "edge": "0:11",
+   "issue": "behind_neighbour",
+   "at": [
+    -537.1,
+    -859.1
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.53
+  },
+  {
+   "id": "relation/3412683@0",
+   "edge": "0:6",
+   "issue": "missing_row",
+   "at": [
+    -484.2,
+    -245.1
+   ],
+   "kind": "unit",
+   "w": 5.25,
+   "h": 1
+  },
+  {
+   "id": "relation/4217923@3",
+   "edge": "0:6",
+   "issue": "outside_wall",
+   "at": [
+    13.3,
+    272
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 2.29
+  },
+  {
+   "id": "relation/7349848",
+   "edge": "1:17",
+   "issue": "stretched",
+   "at": [
+    -425.5,
+    511.4
+   ],
+   "kind": "window",
+   "w": 1.08,
+   "h": 4.8
+  },
+  {
+   "id": "relation/9055618",
+   "edge": "0:1",
+   "issue": "missing_row",
+   "at": [
+    812.3,
+    -171.3
+   ],
+   "kind": "unit",
+   "w": 9.73,
+   "h": 1
+  },
+  {
+   "id": "relation/9055618",
+   "edge": "0:1",
+   "issue": "missing_row",
+   "at": [
+    813,
+    -161.9
+   ],
+   "kind": "unit",
+   "w": 9.13,
+   "h": 1
+  },
+  {
+   "id": "relation/9742635@0",
+   "edge": "0:9",
+   "issue": "behind_neighbour",
+   "at": [
+    321,
+    -395.5
+   ],
+   "kind": "ribbon",
+   "w": 1.35,
+   "h": 1.74
+  },
+  {
+   "id": "relation/9742635@0",
+   "edge": "0:9",
+   "issue": "behind_neighbour",
+   "at": [
+    321,
+    -395.5
+   ],
+   "kind": "ribbon",
+   "w": 1.35,
+   "h": 1.74
+  },
+  {
+   "id": "relation/9742635@1",
+   "edge": "0:11",
+   "issue": "behind_neighbour",
+   "at": [
+    337.3,
+    -328.4
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.8
+  },
+  {
+   "id": "relation/9742635@1",
+   "edge": "0:11",
+   "issue": "behind_neighbour",
+   "at": [
+    337.3,
+    -328.4
+   ],
+   "kind": "ribbon",
+   "w": 1.5,
+   "h": 1.8
+  },
+  {
+   "id": "relation/15666837",
+   "edge": "0:1",
+   "issue": "missing_row",
+   "at": [
+    725.7,
+    -1541.2
+   ],
+   "kind": "unit",
+   "w": 10.23,
+   "h": 1
+  },
+  {
+   "id": "relation/16756945",
+   "edge": "0:1",
+   "issue": "behind_neighbour",
+   "at": [
+    25.3,
+    -364.7
+   ],
+   "kind": "window",
+   "w": 1.25,
+   "h": 1.87
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    178.7,
+    14.6
+   ],
+   "kind": "unit",
+   "w": 15.55,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    189.8,
+    9.3
+   ],
+   "kind": "unit",
+   "w": 8.91,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    200.5,
+    4.2
+   ],
+   "kind": "unit",
+   "w": 14.85,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:7",
+   "issue": "missing_row",
+   "at": [
+    215,
+    -34.9
+   ],
+   "kind": "unit",
+   "w": 11.94,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:7",
+   "issue": "missing_row",
+   "at": [
+    203.6,
+    -50.6
+   ],
+   "kind": "unit",
+   "w": 8.95,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:7",
+   "issue": "missing_row",
+   "at": [
+    196.6,
+    -60.2
+   ],
+   "kind": "unit",
+   "w": 14.92,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:24",
+   "issue": "missing_row",
+   "at": [
+    93.6,
+    -40
+   ],
+   "kind": "unit",
+   "w": 9.56,
+   "h": 1
+  },
+  {
+   "id": "relation/19109383",
+   "edge": "0:24",
+   "issue": "missing_row",
+   "at": [
+    115.4,
+    28.1
+   ],
+   "kind": "unit",
+   "w": 9.56,
+   "h": 1
+  },
+  {
+   "id": "relation/19835757",
+   "edge": "0:22",
+   "issue": "outside_wall",
+   "at": [
+    -519.3,
+    -46
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "relation/19835757",
+   "edge": "0:33",
+   "issue": "outside_wall",
+   "at": [
+    -541.6,
+    -29.6
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "relation/19835757",
+   "edge": "0:35",
+   "issue": "outside_wall",
+   "at": [
+    -542.4,
+    -27.8
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:4",
+   "issue": "behind_neighbour",
+   "at": [
+    -315.5,
+    217.7
+   ],
+   "kind": "window",
+   "w": 1.4,
+   "h": 2.15
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:4",
+   "issue": "behind_neighbour",
+   "at": [
+    -318.6,
+    216.8
+   ],
+   "kind": "window",
+   "w": 1.4,
+   "h": 2.15
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:4",
+   "issue": "behind_neighbour",
+   "at": [
+    -321.7,
+    215.9
+   ],
+   "kind": "window",
+   "w": 1.4,
+   "h": 2.15
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:4",
+   "issue": "behind_neighbour",
+   "at": [
+    -315.5,
+    217.7
+   ],
+   "kind": "window",
+   "w": 1.4,
+   "h": 2.04
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:4",
+   "issue": "behind_neighbour",
+   "at": [
+    -318.6,
+    216.8
+   ],
+   "kind": "window",
+   "w": 1.4,
+   "h": 2.04
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:18",
+   "issue": "missing_row",
+   "at": [
+    -307.5,
+    251
+   ],
+   "kind": "unit",
+   "w": 14.67,
+   "h": 1
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:18",
+   "issue": "missing_row",
+   "at": [
+    -299,
+    242.9
+   ],
+   "kind": "unit",
+   "w": 8.8,
+   "h": 1
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:18",
+   "issue": "missing_row",
+   "at": [
+    -290.5,
+    234.9
+   ],
+   "kind": "unit",
+   "w": 14.67,
+   "h": 1
+  },
+  {
+   "id": "relation/20133939",
+   "edge": "0:18",
+   "issue": "missing_row",
+   "at": [
+    -278.5,
+    223.5
+   ],
+   "kind": "unit",
+   "w": 18.31,
+   "h": 1
+  },
+  {
+   "id": "way/15721683",
+   "edge": "0:17",
+   "issue": "missing_row",
+   "at": [
+    -160.4,
+    -850
+   ],
+   "kind": "unit",
+   "w": 14.17,
+   "h": 1
+  },
+  {
+   "id": "way/15721683",
+   "edge": "0:17",
+   "issue": "missing_row",
+   "at": [
+    -150.2,
+    -859.1
+   ],
+   "kind": "unit",
+   "w": 13.27,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    -55.4,
+    95.7
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:10",
+   "issue": "missing_row",
+   "at": [
+    -8.2,
+    30.3
+   ],
+   "kind": "unit",
+   "w": 8.88,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:10",
+   "issue": "missing_row",
+   "at": [
+    -11.6,
+    20.1
+   ],
+   "kind": "unit",
+   "w": 12.55,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:11",
+   "issue": "outside_wall",
+   "at": [
+    -14,
+    13.6
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:16",
+   "issue": "missing_row",
+   "at": [
+    -22.5,
+    17.3
+   ],
+   "kind": "unit",
+   "w": 9.66,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:16",
+   "issue": "missing_row",
+   "at": [
+    -27.4,
+    28.6
+   ],
+   "kind": "unit",
+   "w": 14.93,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:16",
+   "issue": "missing_row",
+   "at": [
+    -32.9,
+    40.8
+   ],
+   "kind": "unit",
+   "w": 11.94,
+   "h": 1
+  },
+  {
+   "id": "way/30033443",
+   "edge": "0:16",
+   "issue": "missing_row",
+   "at": [
+    -37.1,
+    50.4
+   ],
+   "kind": "unit",
+   "w": 8.96,
+   "h": 1
+  },
+  {
+   "id": "way/32963137@0",
+   "issue": "blank_run",
+   "length": 8,
+   "at": [
+    -47,
+    -575
+   ]
+  },
+  {
+   "id": "way/32963137@0",
+   "issue": "blank_run",
+   "length": 6,
+   "at": [
+    -42,
+    -582
+   ]
+  },
+  {
+   "id": "way/32963137@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -38,
+    -586
+   ]
+  },
+  {
+   "id": "way/60209768",
+   "edge": "0:10",
+   "issue": "outside_wall",
+   "at": [
+    355.2,
+    -437.2
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/80330629@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    -432,
+    -582
+   ]
+  },
+  {
+   "id": "way/131859268",
+   "issue": "blank_run",
+   "length": 5.8,
+   "at": [
+    360,
+    571
+   ]
+  },
+  {
+   "id": "way/131859268",
+   "edge": "0:1",
+   "issue": "outside_wall",
+   "at": [
+    353.3,
+    584
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 2.94
+  },
+  {
+   "id": "way/132013207",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    969.7,
+    254.4
+   ],
+   "kind": "unit",
+   "w": 9.08,
+   "h": 1
+  },
+  {
+   "id": "way/132013207",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    971.4,
+    262.1
+   ],
+   "kind": "unit",
+   "w": 6.65,
+   "h": 1
+  },
+  {
+   "id": "way/132013210",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    939.6,
+    249.6
+   ],
+   "kind": "unit",
+   "w": 15.97,
+   "h": 1
+  },
+  {
+   "id": "way/132013210",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    899.7,
+    262.6
+   ],
+   "kind": "unit",
+   "w": 12.92,
+   "h": 1
+  },
+  {
+   "id": "way/132013212@0",
+   "edge": "0:5",
+   "issue": "outside_wall",
+   "at": [
+    772.1,
+    382.3
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/132013212@0",
+   "edge": "0:10",
+   "issue": "outside_wall",
+   "at": [
+    770,
+    377.2
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/132013216@0",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    888.4,
+    304.6
+   ],
+   "kind": "unit",
+   "w": 7.09,
+   "h": 1
+  },
+  {
+   "id": "way/132013222",
+   "edge": "0:4",
+   "issue": "missing_row",
+   "at": [
+    1586.1,
+    221.3
+   ],
+   "kind": "unit",
+   "w": 5.37,
+   "h": 1
+  },
+  {
+   "id": "way/132648907@0",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    11.5,
+    -193.3
+   ],
+   "kind": "unit",
+   "w": 8.04,
+   "h": 1
+  },
+  {
+   "id": "way/133499417",
+   "edge": "0:7",
+   "issue": "missing_row",
+   "at": [
+    268.3,
+    382
+   ],
+   "kind": "unit",
+   "w": 12.44,
+   "h": 1
+  },
+  {
+   "id": "way/135413537",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    233,
+    557
+   ]
+  },
+  {
+   "id": "way/135413537",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    249,
+    546
+   ]
+  },
+  {
+   "id": "way/135413539",
+   "edge": "0:21",
+   "issue": "missing_row",
+   "at": [
+    204.9,
+    527.4
+   ],
+   "kind": "unit",
+   "w": 9.57,
+   "h": 1
+  },
+  {
+   "id": "way/135413539",
+   "edge": "0:21",
+   "issue": "missing_row",
+   "at": [
+    213.4,
+    518.6
+   ],
+   "kind": "unit",
+   "w": 14.78,
+   "h": 1
+  },
+  {
+   "id": "way/135413551@0",
+   "edge": "0:5",
+   "issue": "outside_wall",
+   "at": [
+    -128.9,
+    884.8
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/135413551@1",
+   "edge": "0:8",
+   "issue": "outside_wall",
+   "at": [
+    -130,
+    884.7
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/135413553",
+   "edge": "0:2",
+   "issue": "missing_row",
+   "at": [
+    38.2,
+    586.3
+   ],
+   "kind": "unit",
+   "w": 7.9,
+   "h": 1
+  },
+  {
+   "id": "way/135413556",
+   "issue": "blank_run",
+   "length": 14.7,
+   "at": [
+    145,
+    643
+   ]
+  },
+  {
+   "id": "way/135413557@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    85,
+    595
+   ]
+  },
+  {
+   "id": "way/135413568",
+   "edge": "0:1",
+   "issue": "stretched",
+   "at": [
+    -170.9,
+    715.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/135413568",
+   "edge": "0:1",
+   "issue": "stretched",
+   "at": [
+    -170.9,
+    715.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/135413568",
+   "edge": "0:1",
+   "issue": "stretched",
+   "at": [
+    -168.9,
+    721
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/135413568",
+   "edge": "0:5",
+   "issue": "stretched",
+   "at": [
+    -138.8,
+    705.7
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.09
+  },
+  {
+   "id": "way/136175242",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    404,
+    -304
+   ]
+  },
+  {
+   "id": "way/136175242",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    382,
+    -309
+   ]
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:0",
+   "issue": "stretched",
+   "at": [
+    820.3,
+    -699.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.76
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:0",
+   "issue": "stretched",
+   "at": [
+    815.2,
+    -695.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.76
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:4",
+   "issue": "stretched",
+   "at": [
+    877,
+    -602.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:4",
+   "issue": "squashed",
+   "at": [
+    877,
+    -602.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:5",
+   "issue": "stretched",
+   "at": [
+    890.2,
+    -616.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    890.2,
+    -616.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:5",
+   "issue": "stretched",
+   "at": [
+    886.9,
+    -621.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    886.9,
+    -621.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:6",
+   "issue": "stretched",
+   "at": [
+    875,
+    -632.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:6",
+   "issue": "squashed",
+   "at": [
+    875,
+    -632.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    869.9,
+    -633.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.75
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    866.7,
+    -638.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.75
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    863.6,
+    -642.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    860.4,
+    -647.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    857.2,
+    -652.2
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    854,
+    -656.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    850.8,
+    -661.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    847.6,
+    -666.2
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    844.5,
+    -670.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    841.3,
+    -675.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    838.1,
+    -680.1
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    834.9,
+    -684.7
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    831.7,
+    -689.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    828.6,
+    -694
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322432",
+   "edge": "0:7",
+   "issue": "stretched",
+   "at": [
+    825.4,
+    -698.7
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.79
+  },
+  {
+   "id": "way/142322437@0",
+   "edge": "0:19",
+   "issue": "outside_wall",
+   "at": [
+    704.2,
+    -1071.3
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 2.67
+  },
+  {
+   "id": "way/142322459@0",
+   "edge": "0:3",
+   "issue": "outside_wall",
+   "at": [
+    95.9,
+    47.9
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/142322459@0",
+   "edge": "0:6",
+   "issue": "outside_wall",
+   "at": [
+    87.9,
+    21.9
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/142322462",
+   "edge": "0:3",
+   "issue": "missing_row",
+   "at": [
+    -132,
+    393.2
+   ],
+   "kind": "unit",
+   "w": 9.46,
+   "h": 1
+  },
+  {
+   "id": "way/142341823",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    264,
+    -1136
+   ]
+  },
+  {
+   "id": "way/142341827",
+   "edge": "0:0",
+   "issue": "missing_row",
+   "at": [
+    108.3,
+    -1151.3
+   ],
+   "kind": "unit",
+   "w": 9.61,
+   "h": 1
+  },
+  {
+   "id": "way/142341843",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    207,
+    -1233
+   ]
+  },
+  {
+   "id": "way/142341843",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    218,
+    -1235
+   ]
+  },
+  {
+   "id": "way/142341850",
+   "edge": "0:1",
+   "issue": "wide_gap",
+   "at": [
+    379.8,
+    -967
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.57
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "stretched",
+   "at": [
+    -739.9,
+    -120.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "squashed",
+   "at": [
+    -739.9,
+    -120.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "stretched",
+   "at": [
+    -736.8,
+    -126.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "squashed",
+   "at": [
+    -736.8,
+    -126.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "stretched",
+   "at": [
+    -733.7,
+    -133.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.81
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:2",
+   "issue": "stretched",
+   "at": [
+    -733.7,
+    -133.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.81
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:3",
+   "issue": "stretched",
+   "at": [
+    -735,
+    -138.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.82
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:3",
+   "issue": "stretched",
+   "at": [
+    -740.3,
+    -141.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.82
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:3",
+   "issue": "stretched",
+   "at": [
+    -735,
+    -138.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.82
+  },
+  {
+   "id": "way/142412278",
+   "edge": "0:3",
+   "issue": "stretched",
+   "at": [
+    -740.3,
+    -141.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.82
+  },
+  {
+   "id": "way/142412282",
+   "edge": "0:5",
+   "issue": "stretched",
+   "at": [
+    -724.7,
+    -119.1
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.99
+  },
+  {
+   "id": "way/142412282",
+   "edge": "0:5",
+   "issue": "stretched",
+   "at": [
+    -730.6,
+    -121.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.99
+  },
+  {
+   "id": "way/145315471",
+   "edge": "0:1",
+   "issue": "wide_gap",
+   "at": [
+    409,
+    428.1
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.51
+  },
+  {
+   "id": "way/145322419",
+   "edge": "0:8",
+   "issue": "stretched",
+   "at": [
+    1054.7,
+    935.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.09
+  },
+  {
+   "id": "way/145322419",
+   "edge": "0:9",
+   "issue": "stretched",
+   "at": [
+    1055.2,
+    930.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/145322419",
+   "edge": "0:9",
+   "issue": "stretched",
+   "at": [
+    1051.6,
+    926
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/145322419",
+   "edge": "0:9",
+   "issue": "stretched",
+   "at": [
+    1048,
+    921.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 1.06
+  },
+  {
+   "id": "way/145418393@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    295,
+    29
+   ]
+  },
+  {
+   "id": "way/145418402@1",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    334,
+    -240
+   ]
+  },
+  {
+   "id": "way/145561573@0",
+   "issue": "blank_run",
+   "length": 5.7,
+   "at": [
+    609,
+    -113
+   ]
+  },
+  {
+   "id": "way/145561573@0",
+   "issue": "blank_run",
+   "length": 4.4,
+   "at": [
+    613,
+    -113
+   ]
+  },
+  {
+   "id": "way/145562616@0",
+   "issue": "blank_run",
+   "length": 6.2,
+   "at": [
+    455,
+    193
+   ]
+  },
+  {
+   "id": "way/145562616@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    531,
+    156
+   ]
+  },
+  {
+   "id": "way/145562616@1",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    538,
+    153
+   ]
+  },
+  {
+   "id": "way/145613912",
+   "issue": "blank_run",
+   "length": 20,
+   "at": [
+    791,
+    -107
+   ]
+  },
+  {
+   "id": "way/145633684",
+   "edge": "0:10",
+   "issue": "outside_wall",
+   "at": [
+    164,
+    -158.5
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/145633687@0",
+   "edge": "0:9",
+   "issue": "outside_wall",
+   "at": [
+    49.3,
+    459.3
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/146622315",
+   "edge": "0:1",
+   "issue": "squashed",
+   "at": [
+    1773.9,
+    933.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622315",
+   "edge": "0:1",
+   "issue": "squashed",
+   "at": [
+    1791.4,
+    918.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622322",
+   "edge": "0:2",
+   "issue": "wide_gap",
+   "at": [
+    1438.8,
+    583.9
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.52
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1257.5,
+    535.2
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1252.2,
+    536.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1246.8,
+    538.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1241.4,
+    539.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1236,
+    541.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1230.6,
+    542.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1225.2,
+    544.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:0",
+   "issue": "squashed",
+   "at": [
+    1219.8,
+    545.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622323",
+   "edge": "0:2",
+   "issue": "squashed",
+   "at": [
+    1215.5,
+    553.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622326",
+   "issue": "blank_run",
+   "length": 4.3,
+   "at": [
+    1614,
+    631
+   ]
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    1716.8,
+    826.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:7",
+   "issue": "squashed",
+   "at": [
+    1693.9,
+    785.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:7",
+   "issue": "squashed",
+   "at": [
+    1689.1,
+    789.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:7",
+   "issue": "squashed",
+   "at": [
+    1684.3,
+    793.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:7",
+   "issue": "squashed",
+   "at": [
+    1679.4,
+    797.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622327",
+   "edge": "0:7",
+   "issue": "squashed",
+   "at": [
+    1674.6,
+    801.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.73
+  },
+  {
+   "id": "way/146622330",
+   "issue": "blank_run",
+   "length": 50.3,
+   "at": [
+    1530,
+    754
+   ]
+  },
+  {
+   "id": "way/146622360",
+   "issue": "blank_run",
+   "length": 4.2,
+   "at": [
+    1693,
+    891
+   ]
+  },
+  {
+   "id": "way/146622360",
+   "edge": "0:9",
+   "issue": "squashed",
+   "at": [
+    1660.2,
+    911.4
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623144",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    1503,
+    958
+   ]
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:3",
+   "issue": "squashed",
+   "at": [
+    1508.4,
+    874
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:3",
+   "issue": "squashed",
+   "at": [
+    1512.5,
+    879.1
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:3",
+   "issue": "squashed",
+   "at": [
+    1516.5,
+    884.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    1543.2,
+    857.1
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    1539.8,
+    852.5
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/146623147",
+   "edge": "0:5",
+   "issue": "squashed",
+   "at": [
+    1536.3,
+    847.9
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/148112789@0",
+   "issue": "blank_run",
+   "length": 8.3,
+   "at": [
+    436,
+    942
+   ]
+  },
+  {
+   "id": "way/148112789@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    445,
+    960
+   ]
+  },
+  {
+   "id": "way/148112789@1",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    444.8,
+    965.3
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/171963784@0",
+   "issue": "blank_run",
+   "length": 13,
+   "at": [
+    514,
+    475
+   ]
+  },
+  {
+   "id": "way/171963804",
+   "issue": "blank_run",
+   "length": 19.8,
+   "at": [
+    554,
+    488
+   ]
+  },
+  {
+   "id": "way/172351462",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    1625,
+    168
+   ]
+  },
+  {
+   "id": "way/172351464@0",
+   "edge": "0:11",
+   "issue": "outside_wall",
+   "at": [
+    1096.8,
+    155.2
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/174309459@0",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    -200,
+    -557
+   ]
+  },
+  {
+   "id": "way/174320616",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    -147,
+    -682
+   ]
+  },
+  {
+   "id": "way/174320715@2",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    -103.8,
+    -698.4
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/174321455@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    103,
+    -880
+   ]
+  },
+  {
+   "id": "way/174321455@1",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    111,
+    -865
+   ]
+  },
+  {
+   "id": "way/174764189@0",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    -720,
+    -963
+   ]
+  },
+  {
+   "id": "way/174764189@1",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    -700,
+    -967
+   ]
+  },
+  {
+   "id": "way/174787748",
+   "edge": "0:2",
+   "issue": "wide_gap",
+   "at": [
+    221.1,
+    -855.3
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.52
+  },
+  {
+   "id": "way/174927096@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -286,
+    -506
+   ]
+  },
+  {
+   "id": "way/174927096@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -307,
+    -492
+   ]
+  },
+  {
+   "id": "way/174927096@1",
+   "edge": "0:0",
+   "issue": "outside_wall",
+   "at": [
+    -292.2,
+    -529.5
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/174927096@1",
+   "edge": "0:19",
+   "issue": "outside_wall",
+   "at": [
+    -285.8,
+    -523.6
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/174930723",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    449.1,
+    -2110.9
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 2.24
+  },
+  {
+   "id": "way/184491742@0",
+   "edge": "0:18",
+   "issue": "outside_wall",
+   "at": [
+    40.3,
+    230.5
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/200352223@1",
+   "edge": "0:1",
+   "issue": "outside_wall",
+   "at": [
+    555.3,
+    -2037.8
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 2.22
+  },
+  {
+   "id": "way/211661633",
+   "issue": "blank_run",
+   "length": 11.8,
+   "at": [
+    -65,
+    11
+   ]
+  },
+  {
+   "id": "way/211661633",
+   "issue": "blank_run",
+   "length": 9.1,
+   "at": [
+    -58,
+    1
+   ]
+  },
+  {
+   "id": "way/211661633",
+   "issue": "blank_run",
+   "length": 8.3,
+   "at": [
+    -55,
+    -7
+   ]
+  },
+  {
+   "id": "way/218535958",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    1147,
+    -1259
+   ]
+  },
+  {
+   "id": "way/245115575",
+   "edge": "0:4",
+   "issue": "outside_wall",
+   "at": [
+    -335.7,
+    -236.1
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/261098259",
+   "issue": "blank_run",
+   "length": 20.3,
+   "at": [
+    1423,
+    -108
+   ]
+  },
+  {
+   "id": "way/288607679@0",
+   "edge": "0:1",
+   "issue": "outside_wall",
+   "at": [
+    335.9,
+    -763.8
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/288607679@0",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    336.5,
+    -762.8
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/289789208",
+   "issue": "blank_run",
+   "length": 28.8,
+   "at": [
+    -23,
+    -304
+   ]
+  },
+  {
+   "id": "way/300792004@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    322,
+    -1066
+   ]
+  },
+  {
+   "id": "way/300792004@0",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    356,
+    -1039
+   ]
+  },
+  {
+   "id": "way/305881198",
+   "edge": "0:0",
+   "issue": "wide_gap",
+   "at": [
+    1019.2,
+    -859.5
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.51
+  },
+  {
+   "id": "way/305881204",
+   "edge": "0:3",
+   "issue": "wide_gap",
+   "at": [
+    1041.4,
+    -992.4
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.49
+  },
+  {
+   "id": "way/328185404@0",
+   "edge": "0:5",
+   "issue": "outside_wall",
+   "at": [
+    -422.6,
+    25.1
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/328185404@0",
+   "edge": "0:9",
+   "issue": "outside_wall",
+   "at": [
+    -417.1,
+    27.5
+   ],
+   "kind": "door",
+   "w": 1.5,
+   "h": 3.15
+  },
+  {
+   "id": "way/344935486",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    211,
+    -1920
+   ]
+  },
+  {
+   "id": "way/347676098",
+   "issue": "blank_run",
+   "length": 4.2,
+   "at": [
+    272,
+    893
+   ]
+  },
+  {
+   "id": "way/355525548",
+   "issue": "blank_run",
+   "length": 16.5,
+   "at": [
+    1123,
+    -773
+   ]
+  },
+  {
+   "id": "way/358955830",
+   "issue": "blank_run",
+   "length": 10.8,
+   "at": [
+    -483,
+    149
+   ]
+  },
+  {
+   "id": "way/358955834",
+   "issue": "blank_run",
+   "length": 13.2,
+   "at": [
+    -449,
+    80
+   ]
+  },
+  {
+   "id": "way/361257030",
+   "issue": "blank_run",
+   "length": 39.2,
+   "at": [
+    -115,
+    393
+   ]
+  },
+  {
+   "id": "way/399296924",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    129,
+    -1686
+   ]
+  },
+  {
+   "id": "way/399296924",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    166,
+    -1727
+   ]
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:2",
+   "issue": "outside_wall",
+   "at": [
+    -169.3,
+    -273.1
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:9",
+   "issue": "outside_wall",
+   "at": [
+    -181.8,
+    -260.8
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:11",
+   "issue": "outside_wall",
+   "at": [
+    -182.4,
+    -255.6
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:15",
+   "issue": "outside_wall",
+   "at": [
+    -176.5,
+    -242.7
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:16",
+   "issue": "outside_wall",
+   "at": [
+    -174.5,
+    -241.2
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:17",
+   "issue": "outside_wall",
+   "at": [
+    -172.4,
+    -240
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:19",
+   "issue": "outside_wall",
+   "at": [
+    -166.1,
+    -238.3
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:20",
+   "issue": "outside_wall",
+   "at": [
+    -163.8,
+    -238.3
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:21",
+   "issue": "outside_wall",
+   "at": [
+    -161.3,
+    -238.5
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/400898231",
+   "edge": "0:22",
+   "issue": "outside_wall",
+   "at": [
+    -158.9,
+    -239.1
+   ],
+   "kind": "shutter",
+   "w": 3.8,
+   "h": 3.98
+  },
+  {
+   "id": "way/401932964@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -801,
+    685
+   ]
+  },
+  {
+   "id": "way/409294238",
+   "issue": "blank_run",
+   "length": 10.1,
+   "at": [
+    458,
+    -1874
+   ]
+  },
+  {
+   "id": "way/409294238",
+   "edge": "0:1",
+   "issue": "wide_gap",
+   "at": [
+    369.3,
+    -1897.6
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.46
+  },
+  {
+   "id": "way/413430821",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    -29,
+    -661
+   ]
+  },
+  {
+   "id": "way/413430821",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    -34,
+    -671
+   ]
+  },
+  {
+   "id": "way/427992256",
+   "issue": "blank_run",
+   "length": 4.1,
+   "at": [
+    1598,
+    286
+   ]
+  },
+  {
+   "id": "way/427992256",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    1602,
+    284
+   ]
+  },
+  {
+   "id": "way/427992256",
+   "issue": "blank_run",
+   "length": 4.1,
+   "at": [
+    1602,
+    281
+   ]
+  },
+  {
+   "id": "way/427992256",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    1598,
+    282
+   ]
+  },
+  {
+   "id": "way/438164928",
+   "issue": "blank_run",
+   "length": 11.2,
+   "at": [
+    432,
+    -2086
+   ]
+  },
+  {
+   "id": "way/447273424@0",
+   "issue": "blank_run",
+   "length": 6.1,
+   "at": [
+    391,
+    -2301
+   ]
+  },
+  {
+   "id": "way/447273424@0",
+   "edge": "0:5",
+   "issue": "wide_gap",
+   "at": [
+    377.5,
+    -2304.7
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 2.72
+  },
+  {
+   "id": "way/447365367@0",
+   "edge": "0:22",
+   "issue": "wide_gap",
+   "at": [
+    475.9,
+    -1900.5
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.83
+  },
+  {
+   "id": "way/447366124",
+   "edge": "0:9",
+   "issue": "wide_gap",
+   "at": [
+    408.4,
+    -1747.4
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.47
+  },
+  {
+   "id": "way/447544586",
+   "issue": "blank_run",
+   "length": 4.2,
+   "at": [
+    629,
+    -1481
+   ]
+  },
+  {
+   "id": "way/447544586",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    610,
+    -1440
+   ]
+  },
+  {
+   "id": "way/447544586",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    636,
+    -1441
+   ]
+  },
+  {
+   "id": "way/447544587@2",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    495,
+    -1548
+   ]
+  },
+  {
+   "id": "way/447544587@3",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    462,
+    -1437
+   ]
+  },
+  {
+   "id": "way/447544624@0",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    857,
+    -1678
+   ]
+  },
+  {
+   "id": "way/447544624@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    860,
+    -1665
+   ]
+  },
+  {
+   "id": "way/447544624@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    844,
+    -1660
+   ]
+  },
+  {
+   "id": "way/447544624@0",
+   "issue": "blank_run",
+   "length": 4.5,
+   "at": [
+    838,
+    -1661
+   ]
+  },
+  {
+   "id": "way/447544624@0",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    832,
+    -1661
+   ]
+  },
+  {
+   "id": "way/447544725@0",
+   "issue": "blank_run",
+   "length": 13.1,
+   "at": [
+    819,
+    -1988
+   ]
+  },
+  {
+   "id": "way/447637618",
+   "issue": "blank_run",
+   "length": 17.1,
+   "at": [
+    981,
+    -1658
+   ]
+  },
+  {
+   "id": "way/447742541",
+   "edge": "0:0",
+   "issue": "wide_gap",
+   "at": [
+    1421.4,
+    -1081.9
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.51
+  },
+  {
+   "id": "way/448268921",
+   "issue": "blank_run",
+   "length": 13.5,
+   "at": [
+    1754,
+    -1682
+   ]
+  },
+  {
+   "id": "way/453488913",
+   "issue": "blank_run",
+   "length": 4.3,
+   "at": [
+    1087,
+    115
+   ]
+  },
+  {
+   "id": "way/460986094",
+   "issue": "blank_run",
+   "length": 4.3,
+   "at": [
+    -614,
+    112
+   ]
+  },
+  {
+   "id": "way/460986094",
+   "edge": "0:1",
+   "issue": "squashed",
+   "at": [
+    -639.5,
+    119.8
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/463890083",
+   "edge": "0:1",
+   "issue": "wide_gap",
+   "at": [
+    -960,
+    234.2
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.5
+  },
+  {
+   "id": "way/463890085",
+   "issue": "blank_run",
+   "length": 3.8,
+   "at": [
+    -830,
+    247
+   ]
+  },
+  {
+   "id": "way/467167092",
+   "edge": "0:1",
+   "issue": "wide_gap",
+   "at": [
+    1443.9,
+    -116.8
+   ],
+   "kind": "window",
+   "w": 1.25,
+   "h": 1.47
+  },
+  {
+   "id": "way/467422173",
+   "issue": "blank_run",
+   "length": 21.6,
+   "at": [
+    1646,
+    51
+   ]
+  },
+  {
+   "id": "way/467422180",
+   "issue": "blank_run",
+   "length": 17.4,
+   "at": [
+    1686,
+    -4
+   ]
+  },
+  {
+   "id": "way/467422186",
+   "issue": "blank_run",
+   "length": 12.2,
+   "at": [
+    1743,
+    21
+   ]
+  },
+  {
+   "id": "way/469016317",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    1754,
+    -532
+   ]
+  },
+  {
+   "id": "way/469016317",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    1750,
+    -531
+   ]
+  },
+  {
+   "id": "way/469068201@0",
+   "edge": "0:6",
+   "issue": "wide_gap",
+   "at": [
+    1236.7,
+    -697.3
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.51
+  },
+  {
+   "id": "way/480591881",
+   "edge": "0:3",
+   "issue": "wide_gap",
+   "at": [
+    -1367,
+    843.5
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.46
+  },
+  {
+   "id": "way/481183978",
+   "edge": "0:1",
+   "issue": "squashed",
+   "at": [
+    -1215.4,
+    -754.6
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.75
+  },
+  {
+   "id": "way/481183978",
+   "edge": "0:1",
+   "issue": "squashed",
+   "at": [
+    -1211.4,
+    -759.2
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.75
+  },
+  {
+   "id": "way/481184065",
+   "issue": "blank_run",
+   "length": 10,
+   "at": [
+    -1164,
+    -344
+   ]
+  },
+  {
+   "id": "way/481184076",
+   "issue": "blank_run",
+   "length": 9.9,
+   "at": [
+    -1290,
+    -410
+   ]
+  },
+  {
+   "id": "way/481184111",
+   "issue": "blank_run",
+   "length": 11,
+   "at": [
+    -1288,
+    -321
+   ]
+  },
+  {
+   "id": "way/481184118",
+   "issue": "blank_run",
+   "length": 8.5,
+   "at": [
+    -1398,
+    -222
+   ]
+  },
+  {
+   "id": "way/496975650@4",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -250,
+    275
+   ]
+  },
+  {
+   "id": "way/497681057@0",
+   "issue": "blank_run",
+   "length": 15.1,
+   "at": [
+    -377,
+    184
+   ]
+  },
+  {
+   "id": "way/498259325",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -498,
+    279
+   ]
+  },
+  {
+   "id": "way/521826249",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -240,
+    -1474
+   ]
+  },
+  {
+   "id": "way/521826249",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -243,
+    -1454
+   ]
+  },
+  {
+   "id": "way/626413977",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    -737,
+    55
+   ]
+  },
+  {
+   "id": "way/626413977",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -771,
+    84
+   ]
+  },
+  {
+   "id": "way/626413977",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -710,
+    108
+   ]
+  },
+  {
+   "id": "way/664048971",
+   "issue": "blank_run",
+   "length": 3.5,
+   "at": [
+    -740,
+    -959
+   ]
+  },
+  {
+   "id": "way/664048971",
+   "issue": "blank_run",
+   "length": 3.7,
+   "at": [
+    -768,
+    -982
+   ]
+  },
+  {
+   "id": "way/700957899",
+   "issue": "blank_run",
+   "length": 5.7,
+   "at": [
+    395,
+    -331
+   ]
+  },
+  {
+   "id": "way/700957899",
+   "issue": "blank_run",
+   "length": 6.5,
+   "at": [
+    369,
+    -348
+   ]
+  },
+  {
+   "id": "way/742209992@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -6,
+    177
+   ]
+  },
+  {
+   "id": "way/742209995",
+   "issue": "blank_run",
+   "length": 13.3,
+   "at": [
+    -19,
+    204
+   ]
+  },
+  {
+   "id": "way/866065026",
+   "edge": "0:0",
+   "issue": "wide_gap",
+   "at": [
+    -275,
+    925.4
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.51
+  },
+  {
+   "id": "way/890367645",
+   "edge": "0:3",
+   "issue": "squashed",
+   "at": [
+    1335.5,
+    -887.3
+   ],
+   "kind": "window",
+   "w": 2.4,
+   "h": 0.74
+  },
+  {
+   "id": "way/1065479241",
+   "issue": "blank_run",
+   "length": 8.3,
+   "at": [
+    -1137,
+    -132
+   ]
+  },
+  {
+   "id": "way/1170962876@0",
+   "issue": "blank_run",
+   "length": 3.6,
+   "at": [
+    -442,
+    390
+   ]
+  },
+  {
+   "id": "way/1195249417",
+   "issue": "blank_run",
+   "length": 13.6,
+   "at": [
+    1692,
+    -126
+   ]
+  },
+  {
+   "id": "way/1195249424",
+   "issue": "blank_run",
+   "length": 12.7,
+   "at": [
+    1673,
+    -115
+   ]
+  },
+  {
+   "id": "way/1195258764",
+   "issue": "blank_run",
+   "length": 13.7,
+   "at": [
+    1756,
+    -93
+   ]
+  },
+  {
+   "id": "way/1245841059",
+   "edge": "0:6",
+   "issue": "wide_gap",
+   "at": [
+    -1312.3,
+    -1232.2
+   ],
+   "kind": "window",
+   "w": 1.1,
+   "h": 1.48
+  },
+  {
+   "id": "way/1339292019",
+   "issue": "blank_run",
+   "length": 17.9,
+   "at": [
+    -476,
+    513
+   ]
+  },
+  {
+   "id": "way/1412499954",
+   "issue": "blank_run",
+   "length": 26.4,
+   "at": [
+    -1227,
+    433
+   ]
+  }
+ ],
+ "flagged": [
+  "relation/1532195",
+  "relation/1698564@3",
+  "relation/1698564@5",
+  "relation/1968352",
+  "relation/1968353@1",
+  "relation/1968358@0",
+  "relation/1969415",
+  "relation/2253777@0",
+  "relation/2253777@2",
+  "relation/2293249",
+  "relation/2322765@0",
+  "relation/2322765@1",
+  "relation/2322765@6",
+  "relation/2322765@7",
+  "relation/2322765@8",
+  "relation/2322765@12",
+  "relation/2322766",
+  "relation/2322767",
+  "relation/2322768@0",
+  "relation/2348359@0",
+  "relation/2348359@6",
+  "relation/2348359@7",
+  "relation/2348359@9",
+  "relation/3199054@3",
+  "relation/3199054@4",
+  "relation/3412683@0",
+  "relation/3779798",
+  "relation/3779798#1@1",
+  "relation/4217923@1",
+  "relation/4217923@3",
+  "relation/7301421",
+  "relation/7314116",
+  "relation/7349736",
+  "relation/7349848",
+  "relation/9050257",
+  "relation/9050258",
+  "relation/9055618",
+  "relation/9080649",
+  "relation/9742635@0",
+  "relation/9742635@1",
+  "relation/9742635@2",
+  "relation/10049629",
+  "relation/10246754",
+  "relation/12321934",
+  "relation/12524963@0",
+  "relation/12524963@1",
+  "relation/12524965",
+  "relation/12524970@0",
+  "relation/12524970@1",
+  "relation/12524970@2",
+  "relation/12537009",
+  "relation/13757204",
+  "relation/15666837",
+  "relation/15986971",
+  "relation/16756945",
+  "relation/19109383",
+  "relation/19835757",
+  "relation/20133939",
+  "way/15721683",
+  "way/15721685",
+  "way/15721688@0",
+  "way/18932208@0",
+  "way/26395943",
+  "way/30033443",
+  "way/32963137@0",
+  "way/32963137@1",
+  "way/32963137@2",
+  "way/50447919",
+  "way/60209500",
+  "way/60209768",
+  "way/62084004",
+  "way/62142501",
+  "way/80330629@0",
+  "way/91964592",
+  "way/121915642@3",
+  "way/131661186",
+  "way/131685140",
+  "way/131754376",
+  "way/131859268",
+  "way/132013207",
+  "way/132013210",
+  "way/132013212@0",
+  "way/132013216@0",
+  "way/132013222",
+  "way/132371088",
+  "way/132619828",
+  "way/132648851@0",
+  "way/132648851@1",
+  "way/132648880",
+  "way/132648897",
+  "way/132648907@0",
+  "way/133079579",
+  "way/133499411",
+  "way/133499417",
+  "way/134823748@1",
+  "way/134823748@4",
+  "way/135173904",
+  "way/135413532",
+  "way/135413533",
+  "way/135413537",
+  "way/135413539",
+  "way/135413549",
+  "way/135413551@0",
+  "way/135413551@1",
+  "way/135413553",
+  "way/135413554@0",
+  "way/135413556",
+  "way/135413557@0",
+  "way/135413558",
+  "way/135413559@0",
+  "way/135413561",
+  "way/135413566",
+  "way/135413568",
+  "way/135413569@1",
+  "way/136175241",
+  "way/136175242",
+  "way/142322432",
+  "way/142322436",
+  "way/142322437@0",
+  "way/142322455",
+  "way/142322457",
+  "way/142322459@0",
+  "way/142322461",
+  "way/142322462",
+  "way/142341811",
+  "way/142341812@0",
+  "way/142341812@1",
+  "way/142341814",
+  "way/142341816",
+  "way/142341823",
+  "way/142341827",
+  "way/142341831",
+  "way/142341835",
+  "way/142341836",
+  "way/142341838",
+  "way/142341839",
+  "way/142341843",
+  "way/142341849",
+  "way/142341850",
+  "way/142341853",
+  "way/142342494@0",
+  "way/142342495",
+  "way/142342499",
+  "way/142344614",
+  "way/142344615",
+  "way/142344618",
+  "way/142344619",
+  "way/142344620",
+  "way/142344638",
+  "way/142345242",
+  "way/142345246@0",
+  "way/142345246@1",
+  "way/142345252",
+  "way/142384047",
+  "way/142384048",
+  "way/142384049",
+  "way/142384050",
+  "way/142384070",
+  "way/142384071",
+  "way/142412275@2",
+  "way/142412278",
+  "way/142412282",
+  "way/142412285",
+  "way/142412488@0",
+  "way/142412488@2",
+  "way/142413097@0",
+  "way/145315450",
+  "way/145315454",
+  "way/145315457",
+  "way/145315461",
+  "way/145315463",
+  "way/145315471",
+  "way/145315472",
+  "way/145316278",
+  "way/145316280@1",
+  "way/145316287",
+  "way/145316293",
+  "way/145316296",
+  "way/145316303",
+  "way/145316305@0",
+  "way/145316312",
+  "way/145316317",
+  "way/145316320",
+  "way/145317109@1",
+  "way/145317114",
+  "way/145319904",
+  "way/145319907",
+  "way/145319913",
+  "way/145319919",
+  "way/145319931@0",
+  "way/145319931@1",
+  "way/145319931@2",
+  "way/145319959",
+  "way/145322392",
+  "way/145322408",
+  "way/145322419",
+  "way/145322421",
+  "way/145418380",
+  "way/145418381",
+  "way/145418386",
+  "way/145418393@0",
+  "way/145418397",
+  "way/145418402@1",
+  "way/145418403",
+  "way/145418406@0",
+  "way/145418408@1",
+  "way/145418416",
+  "way/145419075",
+  "way/145419078",
+  "way/145560505",
+  "way/145560507",
+  "way/145561569",
+  "way/145561571@0",
+  "way/145561572",
+  "way/145561573@0",
+  "way/145561577@0",
+  "way/145561577@1",
+  "way/145561578",
+  "way/145561580",
+  "way/145561587",
+  "way/145561589",
+  "way/145561591",
+  "way/145562615",
+  "way/145562616@0",
+  "way/145562616@1",
+  "way/145613909",
+  "way/145613910",
+  "way/145613912",
+  "way/145614650",
+  "way/145614658",
+  "way/145614663",
+  "way/145614670",
+  "way/145617424",
+  "way/145621238",
+  "way/145621242",
+  "way/145621244",
+  "way/145621245",
+  "way/145621246",
+  "way/145621247",
+  "way/145625759",
+  "way/145625772@0",
+  "way/145625805",
+  "way/145625808",
+  "way/145625814",
+  "way/145626502",
+  "way/145626503",
+  "way/145626504",
+  "way/145626505@1",
+  "way/145626505@2",
+  "way/145626505@3",
+  "way/145626513",
+  "way/145626520",
+  "way/145626523",
+  "way/145633298",
+  "way/145633299@0",
+  "way/145633299@1",
+  "way/145633299@2",
+  "way/145633684",
+  "way/145633687@0",
+  "way/145633687@1",
+  "way/145633688",
+  "way/145634848",
+  "way/145634851@0",
+  "way/145634852",
+  "way/145634854",
+  "way/145634855",
+  "way/145634856",
+  "way/145691454",
+  "way/145812857",
+  "way/145813770",
+  "way/145813772",
+  "way/145813774",
+  "way/145923746",
+  "way/145923747",
+  "way/145923748@0",
+  "way/145923748@1",
+  "way/145923748@2",
+  "way/146622314@5",
+  "way/146622314@7",
+  "way/146622315",
+  "way/146622319@0",
+  "way/146622322",
+  "way/146622323",
+  "way/146622326",
+  "way/146622327",
+  "way/146622330",
+  "way/146622339",
+  "way/146622347",
+  "way/146622349",
+  "way/146622360",
+  "way/146622364",
+  "way/146623144",
+  "way/146623147",
+  "way/146923079",
+  "way/146923084",
+  "way/146923100",
+  "way/146923109",
+  "way/147021115",
+  "way/147671048@0",
+  "way/147671048@1",
+  "way/148112789@0",
+  "way/148112789@1",
+  "way/155066396",
+  "way/155066710",
+  "way/155066712",
+  "way/161537704",
+  "way/163592394",
+  "way/163748386@1",
+  "way/165349793",
+  "way/165349795",
+  "way/165349798",
+  "way/165349799",
+  "way/165349802",
+  "way/166852730",
+  "way/167091281",
+  "way/170748472@0",
+  "way/170748480@2",
+  "way/170748481@0",
+  "way/170748481@2",
+  "way/170748481@4",
+  "way/170749940",
+  "way/170749948@0",
+  "way/170749948@1",
+  "way/170750931@0",
+  "way/170750934",
+  "way/170750940",
+  "way/170753269",
+  "way/170753279@0",
+  "way/170753279@1",
+  "way/170753279@2",
+  "way/170753279@3",
+  "way/170753279@4",
+  "way/170759418@0",
+  "way/170759423@0",
+  "way/170759423@1",
+  "way/170759423@2",
+  "way/171959956",
+  "way/171959958",
+  "way/171963783",
+  "way/171963784@0",
+  "way/171963784@1",
+  "way/171963785",
+  "way/171963799",
+  "way/171963801",
+  "way/171963803",
+  "way/171963804",
+  "way/171963806",
+  "way/171963807",
+  "way/171991146",
+  "way/172274183",
+  "way/172297018",
+  "way/172297025",
+  "way/172297026",
+  "way/172338473@0",
+  "way/172351448",
+  "way/172351460",
+  "way/172351462",
+  "way/172351464@0",
+  "way/172351464@1",
+  "way/172351574",
+  "way/172351579",
+  "way/172351584",
+  "way/172351588",
+  "way/172351591",
+  "way/174307613",
+  "way/174308787@0",
+  "way/174309459@0",
+  "way/174314950@0",
+  "way/174315305",
+  "way/174317083@0",
+  "way/174317084",
+  "way/174318260@0",
+  "way/174318316",
+  "way/174320616",
+  "way/174320715@0",
+  "way/174320715@2",
+  "way/174320715@3",
+  "way/174320814",
+  "way/174321455@0",
+  "way/174321455@1",
+  "way/174759713",
+  "way/174759714",
+  "way/174759715",
+  "way/174760276",
+  "way/174762232@0",
+  "way/174763178",
+  "way/174763590",
+  "way/174763867@0",
+  "way/174764189@0",
+  "way/174764189@1",
+  "way/174764527",
+  "way/174764528",
+  "way/174764529@0",
+  "way/174766124",
+  "way/174769886",
+  "way/174773397@0",
+  "way/174787745",
+  "way/174787746",
+  "way/174787747",
+  "way/174787748",
+  "way/174927096@0",
+  "way/174927096@1",
+  "way/174927096@5",
+  "way/174930723",
+  "way/176949616@1",
+  "way/176989522",
+  "way/176989526",
+  "way/176989527",
+  "way/176990207",
+  "way/176990211",
+  "way/176990212",
+  "way/176990594",
+  "way/177508281@1",
+  "way/177508284@0",
+  "way/182080073",
+  "way/182418063@1",
+  "way/184065563@0",
+  "way/184065566",
+  "way/184065568",
+  "way/184065569",
+  "way/184068065@0",
+  "way/184068065@1",
+  "way/184068067@0",
+  "way/184068067@2",
+  "way/184068067@3",
+  "way/184068068",
+  "way/184080997#1@0",
+  "way/184080997#1@1",
+  "way/184080997#2@0",
+  "way/184237772",
+  "way/184237773",
+  "way/184237783@0",
+  "way/184237783@1",
+  "way/184237783@2",
+  "way/184329360@0",
+  "way/184329362",
+  "way/184406311@3",
+  "way/184406319",
+  "way/184408473",
+  "way/184409653",
+  "way/184418751",
+  "way/184418753",
+  "way/184418756",
+  "way/184418759",
+  "way/184418763",
+  "way/184418764",
+  "way/184491742@0",
+  "way/184491742@2",
+  "way/184491743",
+  "way/184491744",
+  "way/184491745",
+  "way/184492365",
+  "way/184492372",
+  "way/184492599@1",
+  "way/184631777@1",
+  "way/184632195",
+  "way/184633248@1",
+  "way/184633248@3",
+  "way/184633248@5",
+  "way/184634881",
+  "way/200352223@1",
+  "way/211661633",
+  "way/212393915",
+  "way/218506563@0",
+  "way/218535958",
+  "way/237395876@0",
+  "way/237395876@1",
+  "way/237395877",
+  "way/237537191",
+  "way/242567508",
+  "way/243838198",
+  "way/245115556",
+  "way/245115566",
+  "way/245115569",
+  "way/245115572",
+  "way/245115573",
+  "way/245115575",
+  "way/245334123",
+  "way/245349856@0",
+  "way/245707972",
+  "way/257120111@1",
+  "way/261098259",
+  "way/262978119",
+  "way/262979460",
+  "way/262979502",
+  "way/262986404@0",
+  "way/262986405",
+  "way/262986409",
+  "way/274521421",
+  "way/274521436",
+  "way/281874501",
+  "way/284249860@0",
+  "way/285011885@1",
+  "way/285011892",
+  "way/285011893",
+  "way/288474223",
+  "way/288607679@0",
+  "way/288607680",
+  "way/289606411@3",
+  "way/289789208",
+  "way/289789210",
+  "way/289789211",
+  "way/290529351",
+  "way/290529353",
+  "way/290529357",
+  "way/290529364",
+  "way/290529365",
+  "way/290529368@0",
+  "way/290529368@1",
+  "way/290529369",
+  "way/296601534",
+  "way/296624333",
+  "way/296624334",
+  "way/296624335",
+  "way/300111088",
+  "way/300789156",
+  "way/300792004@0",
+  "way/303975006",
+  "way/303975007",
+  "way/303975008",
+  "way/304986301",
+  "way/304986303",
+  "way/304986304",
+  "way/304986307",
+  "way/305881197",
+  "way/305881198",
+  "way/305881199",
+  "way/305881204",
+  "way/305881206",
+  "way/313991777",
+  "way/314943741",
+  "way/317098768",
+  "way/328185404@0",
+  "way/328185405",
+  "way/328185406",
+  "way/328185407",
+  "way/335768845@0",
+  "way/336739556",
+  "way/336739557",
+  "way/344935486",
+  "way/347676098",
+  "way/351503487",
+  "way/351503488",
+  "way/351503494",
+  "way/352152979",
+  "way/355519618",
+  "way/355519619",
+  "way/355519620",
+  "way/355519621",
+  "way/355519622",
+  "way/355519623",
+  "way/355525548",
+  "way/355525549",
+  "way/355525551",
+  "way/355525552",
+  "way/358955826",
+  "way/358955827",
+  "way/358955830",
+  "way/358955831",
+  "way/358955832",
+  "way/358955833",
+  "way/358955834",
+  "way/358955837",
+  "way/361257030",
+  "way/366302838",
+  "way/366302839@0",
+  "way/366302840",
+  "way/366302852",
+  "way/372065153",
+  "way/372065154",
+  "way/372065155",
+  "way/372065156",
+  "way/372065157",
+  "way/372065158",
+  "way/372065161",
+  "way/372065162",
+  "way/372065163",
+  "way/372330583",
+  "way/380310117",
+  "way/380310138",
+  "way/380310139",
+  "way/383833012",
+  "way/383833013",
+  "way/383833014",
+  "way/383833015",
+  "way/383833016",
+  "way/383833057",
+  "way/383833059",
+  "way/383833068",
+  "way/383833072",
+  "way/383833154",
+  "way/383833156",
+  "way/383833159",
+  "way/383833160",
+  "way/384086244@2",
+  "way/384086244@3",
+  "way/395441548@0",
+  "way/399296924",
+  "way/399867111",
+  "way/400035693",
+  "way/400035705",
+  "way/400035707",
+  "way/400848858",
+  "way/400886681",
+  "way/400886686",
+  "way/400898231",
+  "way/401846622",
+  "way/401932964@0",
+  "way/403711569",
+  "way/407041802",
+  "way/409294231",
+  "way/409294238",
+  "way/409294239",
+  "way/409294242",
+  "way/409294244",
+  "way/409295869",
+  "way/409295870",
+  "way/409295873",
+  "way/410646018",
+  "way/410649734",
+  "way/410870399",
+  "way/411107024",
+  "way/411107032",
+  "way/413430819",
+  "way/413430821",
+  "way/413430826",
+  "way/418055656",
+  "way/418055658",
+  "way/418055661",
+  "way/418055663",
+  "way/418055664",
+  "way/418055665",
+  "way/427992256",
+  "way/427992259",
+  "way/429376416",
+  "way/429376419#1@1",
+  "way/429376419#1@2",
+  "way/429376421@0",
+  "way/429376421@1",
+  "way/429376421@2",
+  "way/429376423",
+  "way/438159935@0",
+  "way/438159939",
+  "way/438159940",
+  "way/438159942",
+  "way/438164926",
+  "way/438164928",
+  "way/438164931",
+  "way/438164932",
+  "way/440915008@0",
+  "way/440929909",
+  "way/444573976",
+  "way/445237152",
+  "way/445237153",
+  "way/445391931",
+  "way/446317708",
+  "way/446317712",
+  "way/446317720",
+  "way/446317722",
+  "way/446908879",
+  "way/446908883",
+  "way/446908902",
+  "way/446908905",
+  "way/447193020",
+  "way/447193095",
+  "way/447273424@0",
+  "way/447274940",
+  "way/447274944",
+  "way/447274948@0",
+  "way/447274952",
+  "way/447275428@0",
+  "way/447275433",
+  "way/447275436",
+  "way/447275438",
+  "way/447362450",
+  "way/447362453@0",
+  "way/447363320",
+  "way/447363476@0",
+  "way/447363477",
+  "way/447363478",
+  "way/447363480",
+  "way/447364130",
+  "way/447364493",
+  "way/447364498",
+  "way/447364744@0",
+  "way/447365364",
+  "way/447365365@0",
+  "way/447365367@0",
+  "way/447365561",
+  "way/447366124",
+  "way/447544586",
+  "way/447544587@1",
+  "way/447544587@2",
+  "way/447544587@3",
+  "way/447544590@0",
+  "way/447544591",
+  "way/447544592",
+  "way/447544594@0",
+  "way/447544595",
+  "way/447544596",
+  "way/447544597",
+  "way/447544599",
+  "way/447544600",
+  "way/447544601",
+  "way/447544603",
+  "way/447544606",
+  "way/447544608@0",
+  "way/447544609",
+  "way/447544611",
+  "way/447544612@0",
+  "way/447544612@1",
+  "way/447544613",
+  "way/447544614",
+  "way/447544615@0",
+  "way/447544617",
+  "way/447544618",
+  "way/447544619",
+  "way/447544620",
+  "way/447544621@0",
+  "way/447544624@0",
+  "way/447544628",
+  "way/447544631",
+  "way/447544633",
+  "way/447544634",
+  "way/447544636",
+  "way/447544638@0",
+  "way/447544639",
+  "way/447544644",
+  "way/447544646",
+  "way/447544649",
+  "way/447544650@0",
+  "way/447544655",
+  "way/447544663@0",
+  "way/447544665",
+  "way/447544676",
+  "way/447544681",
+  "way/447544685",
+  "way/447544686",
+  "way/447544687@0",
+  "way/447544688@0",
+  "way/447544689",
+  "way/447544694",
+  "way/447544695",
+  "way/447544696",
+  "way/447544697",
+  "way/447544703",
+  "way/447544704",
+  "way/447544705",
+  "way/447544707",
+  "way/447544709",
+  "way/447544710",
+  "way/447544711",
+  "way/447544713",
+  "way/447544714",
+  "way/447544715",
+  "way/447544716@0",
+  "way/447544717@0",
+  "way/447544721@0",
+  "way/447544722",
+  "way/447544725@0",
+  "way/447544729",
+  "way/447544730",
+  "way/447544736",
+  "way/447544737",
+  "way/447544738",
+  "way/447544740",
+  "way/447544741",
+  "way/447544742",
+  "way/447544743",
+  "way/447554187",
+  "way/447555953",
+  "way/447556023@0",
+  "way/447556025",
+  "way/447562574",
+  "way/447562579",
+  "way/447635785",
+  "way/447635796",
+  "way/447635800",
+  "way/447635934",
+  "way/447635942",
+  "way/447637616",
+  "way/447637618",
+  "way/447732448",
+  "way/447732449",
+  "way/447732451",
+  "way/447732452",
+  "way/447732453",
+  "way/447732454",
+  "way/447732455",
+  "way/447732457@0",
+  "way/447732458",
+  "way/447732466",
+  "way/447732467",
+  "way/447732468",
+  "way/447732493",
+  "way/447732514",
+  "way/447732522",
+  "way/447732534@0",
+  "way/447732537",
+  "way/447732541",
+  "way/447732544",
+  "way/447732552",
+  "way/447732553",
+  "way/447732554",
+  "way/447732556",
+  "way/447732560",
+  "way/447732562",
+  "way/447732563",
+  "way/447732564",
+  "way/447732566",
+  "way/447741222",
+  "way/447741971",
+  "way/447742538",
+  "way/447742539",
+  "way/447742541",
+  "way/447742543",
+  "way/447742544",
+  "way/447742553",
+  "way/447742554",
+  "way/447742555",
+  "way/447742628",
+  "way/447742630",
+  "way/447971934@0",
+  "way/447971934@1",
+  "way/447971935",
+  "way/447971936@1",
+  "way/447971937",
+  "way/447971938",
+  "way/448268760",
+  "way/448268766",
+  "way/448268829",
+  "way/448268840",
+  "way/448268899",
+  "way/448268921",
+  "way/448268947",
+  "way/448268982",
+  "way/448268983",
+  "way/453314840",
+  "way/453314855",
+  "way/453323188",
+  "way/453488910",
+  "way/453488913",
+  "way/453488916",
+  "way/453497846",
+  "way/453497848",
+  "way/453497850",
+  "way/453499403",
+  "way/453499404",
+  "way/453725071",
+  "way/453741482",
+  "way/453755279@0",
+  "way/453755279@2",
+  "way/453755279@3",
+  "way/453755279@4",
+  "way/453755285",
+  "way/453765944",
+  "way/453765953@0",
+  "way/453771960",
+  "way/453771963",
+  "way/453771968@0",
+  "way/455097142",
+  "way/455100821",
+  "way/455100822",
+  "way/455100826",
+  "way/455100827",
+  "way/455100828@0",
+  "way/455100828@1",
+  "way/455105384",
+  "way/455105385",
+  "way/455303104",
+  "way/455518230",
+  "way/455518231",
+  "way/455518235@0",
+  "way/455518237",
+  "way/455518238",
+  "way/455518239",
+  "way/455518248@0",
+  "way/455518249",
+  "way/455521285",
+  "way/455526320",
+  "way/455526328",
+  "way/455528977",
+  "way/456120177@0",
+  "way/456190924",
+  "way/456190925",
+  "way/456190930@0",
+  "way/456377493",
+  "way/460739390",
+  "way/460756023",
+  "way/460756024",
+  "way/460756025",
+  "way/460756028",
+  "way/460758953",
+  "way/460758954",
+  "way/460758955",
+  "way/460758956",
+  "way/460760995",
+  "way/460765366",
+  "way/460765367",
+  "way/460765375",
+  "way/460765376",
+  "way/460765378",
+  "way/460986094",
+  "way/463680860@0",
+  "way/463680862",
+  "way/463680866",
+  "way/463878764@0",
+  "way/463878764@1",
+  "way/463878766",
+  "way/463890079",
+  "way/463890081",
+  "way/463890083",
+  "way/463890085",
+  "way/463890088",
+  "way/463890092",
+  "way/467162170",
+  "way/467162184",
+  "way/467167092",
+  "way/467167094",
+  "way/467422173",
+  "way/467422180",
+  "way/467422185",
+  "way/467422186",
+  "way/467422187",
+  "way/467424311",
+  "way/467424312",
+  "way/467424313",
+  "way/467957172",
+  "way/468738302",
+  "way/468742492@0",
+  "way/468742494",
+  "way/468742495",
+  "way/468742496",
+  "way/468742500",
+  "way/468742503@0",
+  "way/468742505",
+  "way/469016317",
+  "way/469068199",
+  "way/469068200",
+  "way/469068201@0",
+  "way/469068230",
+  "way/470934147",
+  "way/470934148",
+  "way/470936232",
+  "way/471719666",
+  "way/480591804",
+  "way/480591808",
+  "way/480591810",
+  "way/480591830",
+  "way/480591832",
+  "way/480591833",
+  "way/480591835",
+  "way/480591836",
+  "way/480591839",
+  "way/480591844",
+  "way/480591845",
+  "way/480591860",
+  "way/480591861",
+  "way/480591875",
+  "way/480591878",
+  "way/480591880",
+  "way/480591881",
+  "way/480591884",
+  "way/480591886",
+  "way/480591889",
+  "way/480591890",
+  "way/480591892",
+  "way/480591894",
+  "way/480591900",
+  "way/480591903",
+  "way/480591904",
+  "way/480591925",
+  "way/480591943",
+  "way/480591967",
+  "way/480591968",
+  "way/480591974",
+  "way/480591979",
+  "way/480591994",
+  "way/480592000",
+  "way/480592001",
+  "way/481183956",
+  "way/481183957",
+  "way/481183963",
+  "way/481183964",
+  "way/481183965@0",
+  "way/481183967",
+  "way/481183968",
+  "way/481183972",
+  "way/481183973",
+  "way/481183976@0",
+  "way/481183978",
+  "way/481183991",
+  "way/481183993",
+  "way/481184065",
+  "way/481184076",
+  "way/481184110",
+  "way/481184111",
+  "way/481184116",
+  "way/481184117",
+  "way/481184118",
+  "way/481193808",
+  "way/481193809",
+  "way/481193811",
+  "way/481193812",
+  "way/481193813",
+  "way/481193814",
+  "way/481193816@0",
+  "way/488723173",
+  "way/493953526",
+  "way/495719092",
+  "way/496975645@1",
+  "way/496975649@1",
+  "way/496975650@1",
+  "way/496975650@4",
+  "way/496975651@0",
+  "way/497681053",
+  "way/497681057@0",
+  "way/498257565",
+  "way/498257567",
+  "way/498259324",
+  "way/498259325",
+  "way/498262753",
+  "way/498525991",
+  "way/498559810",
+  "way/498851848",
+  "way/502703756",
+  "way/514605389@0",
+  "way/521826245",
+  "way/521826249",
+  "way/531039261",
+  "way/539054185",
+  "way/549153868",
+  "way/579954909@1",
+  "way/579954909@2",
+  "way/579954910@0",
+  "way/583293016",
+  "way/599070112",
+  "way/601328426",
+  "way/609710004",
+  "way/626413977",
+  "way/631341750",
+  "way/631341752@0",
+  "way/631341752@1",
+  "way/649344962",
+  "way/650010539",
+  "way/651635495@0",
+  "way/651636627",
+  "way/664048971",
+  "way/665687932@2",
+  "way/665687932@3",
+  "way/665687932@4",
+  "way/665687932@5",
+  "way/665687932@6",
+  "way/678513608",
+  "way/700957899",
+  "way/719971275",
+  "way/719991200",
+  "way/725779878",
+  "way/730278126",
+  "way/730307301",
+  "way/730307302",
+  "way/730307303",
+  "way/731750737",
+  "way/737438922@0",
+  "way/737438922@2",
+  "way/741087964",
+  "way/742203466",
+  "way/742209992@0",
+  "way/742209992@1",
+  "way/742209995",
+  "way/742225933",
+  "way/742225934",
+  "way/742959367",
+  "way/742959370",
+  "way/742966076",
+  "way/742966077",
+  "way/751575460",
+  "way/751575461",
+  "way/765190987",
+  "way/777852542@0",
+  "way/804408416",
+  "way/819539430@0",
+  "way/830437775",
+  "way/830437778@1",
+  "way/831369603",
+  "way/831369605",
+  "way/831369606",
+  "way/843992232",
+  "way/844241771",
+  "way/844739582",
+  "way/850429128@0",
+  "way/850429128@1",
+  "way/850429129",
+  "way/851512360",
+  "way/853830050@0",
+  "way/858213828",
+  "way/858913008",
+  "way/866065025@0",
+  "way/866065025@1",
+  "way/866065026",
+  "way/890367645",
+  "way/901947231",
+  "way/901947234",
+  "way/901947235",
+  "way/901978375",
+  "way/901978376@0",
+  "way/928436156",
+  "way/928436159",
+  "way/944846794",
+  "way/995231619",
+  "way/1036776118",
+  "way/1036776127",
+  "way/1043381495",
+  "way/1065479241",
+  "way/1065843773",
+  "way/1065843774",
+  "way/1065843780",
+  "way/1069013283",
+  "way/1069013287",
+  "way/1069013288",
+  "way/1069013289",
+  "way/1069013290",
+  "way/1076118834",
+  "way/1077381097",
+  "way/1077381099@0",
+  "way/1077381101",
+  "way/1077381102",
+  "way/1077381103",
+  "way/1081825795",
+  "way/1081825800",
+  "way/1082635492",
+  "way/1082635496",
+  "way/1082635528",
+  "way/1082635530",
+  "way/1082644269",
+  "way/1082644271",
+  "way/1082644273",
+  "way/1082706627",
+  "way/1088148077@0",
+  "way/1088148077@1",
+  "way/1088148077@2",
+  "way/1093253094",
+  "way/1112461873@0",
+  "way/1117630162",
+  "way/1117683355",
+  "way/1117683356@0",
+  "way/1117683360",
+  "way/1117683361",
+  "way/1117894711",
+  "way/1117894712",
+  "way/1118139487",
+  "way/1118460768",
+  "way/1118460769",
+  "way/1118460771",
+  "way/1118460772",
+  "way/1118460773",
+  "way/1118460774",
+  "way/1118460775",
+  "way/1118460776",
+  "way/1118466188",
+  "way/1118466189",
+  "way/1118466191",
+  "way/1118466192",
+  "way/1149719962",
+  "way/1151916341",
+  "way/1158744463",
+  "way/1158744467",
+  "way/1159706572",
+  "way/1160177061",
+  "way/1160285010@1",
+  "way/1160285010@2",
+  "way/1160285375",
+  "way/1160590413@1",
+  "way/1165455573",
+  "way/1167996397",
+  "way/1167996399",
+  "way/1168009875@0",
+  "way/1168009875@1",
+  "way/1168135587",
+  "way/1168135588",
+  "way/1168135589",
+  "way/1170962874",
+  "way/1170962875",
+  "way/1170962876@0",
+  "way/1170962877@0",
+  "way/1170962878",
+  "way/1170962879",
+  "way/1170962882",
+  "way/1170962883",
+  "way/1170962884",
+  "way/1170962885@0",
+  "way/1170962885@1",
+  "way/1170962886",
+  "way/1170962887",
+  "way/1170962890@0",
+  "way/1171760228",
+  "way/1172438239",
+  "way/1175443355",
+  "way/1175447139",
+  "way/1175447140",
+  "way/1175614365",
+  "way/1182756511",
+  "way/1182779728",
+  "way/1182779730",
+  "way/1182779734",
+  "way/1182779736",
+  "way/1182779738",
+  "way/1182779739",
+  "way/1184633088",
+  "way/1194092845",
+  "way/1194092847",
+  "way/1194092848",
+  "way/1194092849",
+  "way/1194092850",
+  "way/1194092851",
+  "way/1195249417",
+  "way/1195249424",
+  "way/1195249426",
+  "way/1195249443",
+  "way/1195258762",
+  "way/1195258764",
+  "way/1195258780",
+  "way/1195258781@0",
+  "way/1195656885",
+  "way/1195656895",
+  "way/1195656896",
+  "way/1195656898",
+  "way/1195656899",
+  "way/1195656902",
+  "way/1195656908",
+  "way/1195656909",
+  "way/1195656910",
+  "way/1198783483",
+  "way/1198783485",
+  "way/1198783491",
+  "way/1198783493",
+  "way/1198783495",
+  "way/1198783500",
+  "way/1198783502",
+  "way/1198783505",
+  "way/1198803953",
+  "way/1203993951",
+  "way/1226979779",
+  "way/1226979781",
+  "way/1226979785",
+  "way/1245841057",
+  "way/1245841059",
+  "way/1245841060",
+  "way/1245841063",
+  "way/1245841065",
+  "way/1267181307",
+  "way/1267939948",
+  "way/1267939952",
+  "way/1267939953",
+  "way/1267939954",
+  "way/1270675357",
+  "way/1292881683",
+  "way/1292892910",
+  "way/1292892911",
+  "way/1292892912",
+  "way/1315574787",
+  "way/1316026276",
+  "way/1316026277",
+  "way/1316206602",
+  "way/1316206603",
+  "way/1316206604",
+  "way/1316242524",
+  "way/1316242525",
+  "way/1316242526",
+  "way/1316242527",
+  "way/1316242528",
+  "way/1316242529",
+  "way/1316242530@0",
+  "way/1316242530@1",
+  "way/1316242531",
+  "way/1316242532",
+  "way/1319298545",
+  "way/1319298546",
+  "way/1319301579@0",
+  "way/1319301580",
+  "way/1319690123",
+  "way/1336072061",
+  "way/1336072062@0",
+  "way/1336072064",
+  "way/1336072065",
+  "way/1336072066",
+  "way/1339292019",
+  "way/1340163940",
+  "way/1340163941",
+  "way/1348534488",
+  "way/1348534489",
+  "way/1348534490",
+  "way/1349636367@0",
+  "way/1365333148",
+  "way/1388579189",
+  "way/1395518327",
+  "way/1414099359",
+  "way/1414099360",
+  "way/1414099361",
+  "way/1414099362",
+  "way/1414099379",
+  "way/1414265031",
+  "way/1414958629",
+  "way/1414958630",
+  "way/1424643758",
+  "way/1424653840@1",
+  "way/1424653841",
+  "way/1424669782",
+  "way/1424669783@1",
+  "way/1424669784",
+  "way/1449621820",
+  "way/1462456341",
+  "way/1514695590",
+  "way/1514695591",
+  "way/1548420203",
+  "way/245349857",
+  "way/475332958",
+  "way/483390147",
+  "way/483390149",
+  "way/850057142",
+  "way/1120180499",
+  "way/1165221678",
+  "way/1287334935",
+  "way/1412492083",
+  "way/1412492085",
+  "way/1412492086",
+  "way/1412499954",
+  "way/1412499955",
+  "way/1414099372",
+  "way/1414099375",
+  "way/1460548300"
+ ]
+}

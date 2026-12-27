@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Current release | Release 0: technical prototype → Release 1 groundwork |
-| Current phase | Visual reconstruction (stage 3), awaiting owner review |
+| Current phase | World quality (stage 3.1), awaiting owner review |
 | Current week | 27 Dec 2026 |
 | Completed milestones | Sprint 1 foundation (`55cb361`); Phase 1 OSM + LiDAR pipeline and real-geometry Newcastle preview (branch `feature/phase-1-newcastle-map-data`, not merged) |
-| In progress | Owner review of stage 3: `docs/reviews/stage-3-visual-reconstruction.md` |
+| In progress | Owner review of stage 3.1: `docs/reviews/stage-3-1-world-quality-audit.md` |
 | Blockers | None. Overpass was slow and intermittently unreachable (handled by endpoint rotation and caching). The EA WCS rate-limits bursts (handled by pacing). |
-| Known critical bugs | None critical. The Phase 1 label bug and Civic Centre massing are fixed. Open defects are in the stage 3 review |
-| Latest stable commit | `main` @ `74b2cb3`; `feature/phase-1-newcastle-map-data` holds stages 1 to 3 and the city map (committed locally 27 Dec 2026, not pushed or merged) |
+| Known critical bugs | None critical. The Phase 1 label bug and Civic Centre massing are fixed. The Millennium Bridge pit is fixed. Open defects are in the stage 3.1 audit |
+| Latest stable commit | `feature/phase-1-newcastle-map-data` holds stages 1 to 3.1 (stage 3.1 committed locally 27 Dec 2026, not pushed); stages 1 to 3 were merged to `main` in PR 1 |
 | Latest playable demo URL | Local only: http://localhost:5173 |
 | Total hours invested | Not measured |
 | Next milestone | Owner review; then defect fixes and the next phase |

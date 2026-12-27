@@ -4,7 +4,7 @@ import { Layer, SIGN_ROWS, type LayerId } from '../render/layers';
 import { outwardNormal, signedArea } from '../geometry/polygon';
 import type { BuildingRecord, Confidence, HeightSource, ProfileId } from '../types';
 import { ALL_FACES, EdgeFrame, box, pediment, reveals, wallWithHoles, type BoxFaces, type Rect } from './facadeGeometry';
-import { LAYOUT_CONSTANTS, hash01, layoutEdge, pick, rng, verticalZones, type EdgeLayout, type FrontageUnit, type Opening, type VerticalZones } from './facadeLayout';
+import { LAYOUT_CONSTANTS, hash01, layoutRun, pick, rng, storeyLines, verticalZones, type EdgeLayout, type FrontageUnit, type Opening, type VerticalZones } from './facadeLayout';
 import { NeighbourIndex, insideFootprint } from './neighbours';
 import { DOOR_COLOURS, FASCIA_COLOURS, MATERIAL_PALETTES, PROFILES, classifyProfile, type ArchitecturalProfile, type WallMaterial } from './profiles';
 import { RANGE_PITCH, edgeProfile, emitPitchedRoof, emitRangeRoof, flatCap, rangeRoof, type RangeRoof } from './roofs';
@@ -43,14 +43,51 @@ export interface GeneratedBuildingInfo {
   readonly chimneys: number;
 }
 
+export interface EdgeReport {
+  readonly id: string;
+  readonly profile: ProfileId;
+  readonly ring: number;
+  readonly edge: number;
+  readonly frame: EdgeFrame;
+  readonly party: boolean;
+  readonly rear: boolean;
+  readonly blockedTop: number;
+  readonly bottom: number;
+  readonly zones: VerticalZones;
+  readonly layout: EdgeLayout;
+}
+
 export interface GeneratorOptions {
   /** Terrain height (m ODN) at a world x/z; doors and shopfronts start at street level. */
   readonly groundAt?: (x: number, z: number) => number;
   /** Footprints of every building, to find walls hidden by neighbours. */
   readonly neighbours?: NeighbourIndex;
+  /** Archways by building id: x, z, width, direction x, direction z, repeated (scripts/map-pipeline/portals.py). */
+  readonly passages?: Readonly<Record<string, readonly number[]>>;
+  /** Diagnostics: receives every façade edge as it is laid out (tools/diagnostics/facades.mjs). */
+  readonly onEdge?: (e: EdgeReport) => void;
   /** Development QA only: force one profile on every building. */
   readonly profileOverride?: ProfileId;
 }
+
+/** One footprint edge ready for layout. */
+interface Wall {
+  readonly f: EdgeFrame;
+  /** Top of a neighbour right in front, by distance along the wall; absent when none is near. */
+  readonly cover?: (u: number) => number;
+  readonly ring: number;
+  readonly index: number;
+  readonly convexEnd: boolean;
+  readonly party: boolean;
+  readonly rear: boolean;
+  readonly gable: boolean;
+  /** Set where this wall stands clearly taller than the building's lowest eave (steep and lean-to roofs). */
+  readonly zones?: VerticalZones;
+  readonly roofEdge: [number, number][] | null;
+  readonly blocked: number;
+}
+/** Edges that turn less than this read as one façade; short edges of a rounded corner may turn further. */
+const RUN_TURN = Math.cos(12 * Math.PI / 180), CURVE_TURN = Math.cos(36 * Math.PI / 180), CURVE_EDGE_M = 3.2;
 
 const { FASCIA_H, PILASTER_W } = LAYOUT_CONSTANTS;
 const WALL_LAYER: Record<WallMaterial, LayerId> = { stone: Layer.Ashlar, brick: Layer.Brick, render: Layer.Render, concrete: Layer.Concrete, metal: Layer.Metal };
@@ -65,7 +102,7 @@ const HALL_ROOFS = new Set(['way/142322455']); // Grainger Market
 const HALL_BAY_M = 11.5, HALL_RISE_M = 3.1;
 const DARK_GLASS = [0.75, 0.9, 1, 0.65].map((v) => new THREE.Color(v, v, v));
 const SHOP_GLASS = new THREE.Color(1, 1, 1);
-const METAL = col(0x4c5155), LEAD = col(0x868d91), PLANT = col(0xa3a8ab), BALCONY = col(0xcfccc4), RAIL_GLASS = col(0x9fb7ba), PIPE = col(0x33383a), POT = col(0xb0623f), WHITE = col(0xffffff);
+const ARCH_DARK = col(0x0d0e10), METAL = col(0x4c5155), LEAD = col(0x868d91), PLANT = col(0xa3a8ab), BALCONY = col(0xcfccc4), RAIL_GLASS = col(0x9fb7ba), PIPE = col(0x33383a), POT = col(0xb0623f), WHITE = col(0xffffff);
 
 interface Ctx {
   readonly r: BuildingRecord;
@@ -73,6 +110,11 @@ interface Ctx {
   readonly wall: FaceSink;
   readonly zones: VerticalZones;
   readonly bottom: number;
+  /** Where the walls are drawn down to: the lowest ground beside the building. Layout and neighbour tests use `bottom`. */
+  readonly foot: number;
+  /** Floor lines shared by every wall, and the ground-floor height at the typical street level. */
+  readonly lines?: readonly number[];
+  readonly nominalGround: number;
   readonly base: THREE.Color;
   readonly trim: THREE.Color;
   /** Slate slopes behind the parapet, where inferred. */
@@ -123,15 +165,26 @@ export class ProceduralBuildingGenerator {
       const [nx, nz] = outwardNormal(ax, az, bx, bz, signedArea(outer), false);
       return (this.options.neighbours?.blockedTop(r.id, EdgeFrame.fromEdge(ax, az, bx, bz, nx, nz), bottom) ?? -Infinity) >= facadeTop - 2.5;
     }) : null;
+    const zones = verticalZones(bottom, facadeTop, !planes, profile), { street, foot } = this.street(r, bottom);
+    // Storeys are set out for the tallest wall; lower walls take the lines that fit.
+    let tallest = zones.corniceBottom;
+    if (planes) for (let i = 0, n = outer.length; i < n; i += 2) {
+      const ax = outer[i]!, az = outer[i + 1]!, bx = outer[(i + 2) % n]!, bz = outer[(i + 3) % n]!, len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.05) continue;
+      const own = this.wallTop(r, edgeProfile(planes, ax, az, bx, bz, len), facadeTop);
+      if (own) tallest = Math.max(tallest, verticalZones(bottom, own, false, profile).corniceBottom);
+    }
+    const lines = profile.singleStorey ? undefined : storeyLines(street, tallest, profile, r.lv);
     const ctx: Ctx = {
-      range, r, profile, wall: this.on(wallLayer), zones: verticalZones(bottom, facadeTop, !planes, profile), bottom, base: wallColour, trim,
+      ...(lines ? { lines } : {}), nominalGround: (lines?.[0] ?? zones.corniceBottom) - street,
+      range, r, profile, wall: this.on(wallLayer), zones, bottom, foot, base: wallColour, trim,
       info: { windows: 0, doors: 0, shopfronts: 0, storeys: 0, facadeEdges: 0, partyEdges: 0, chimneys: 0 },
     };
     const bays = profile.id === 'tyneside_terrace' && hash01(`${r.st ?? seed}:bays`) > 0.45;
 
     let perimeter = 0;
     r.p.forEach((ring, ringIndex) => {
-      const area = signedArea(ring), n = ring.length / 2;
+      const area = signedArea(ring), n = ring.length / 2, walls: Wall[] = [];
       const lengthAt = (i: number): number => {
         const a = ((i % n) + n) % n, b = (a + 1) % n;
         return Math.hypot(ring[2 * b]! - ring[2 * a]!, ring[2 * b + 1]! - ring[2 * a + 1]!);
@@ -146,9 +199,9 @@ export class ProceduralBuildingGenerator {
         perimeter += len;
         // Convex corner at b: the next edge heads inward (against this edge's outward normal).
         const convexEnd = (ring[2 * k]! - bx) * nx + (ring[2 * k + 1]! - bz) * nz < 0;
-        const curved = len < 2.6 && (lengthAt(i - 1) < 3.2 || lengthAt(i + 1) < 3.2);
-        this.edge(ctx, f, ringIndex, i, convexEnd, curved, bays, planes ? edgeProfile(planes, ax, az, bx, bz, len) : null);
+        walls.push(this.wall(ctx, f, ringIndex, i, convexEnd, planes ? edgeProfile(planes, ax, az, bx, bz, len) : null));
       }
+      if (walls.length) this.ring(ctx, walls, bays);
     });
 
     if (planes) {
@@ -171,6 +224,31 @@ export class ProceduralBuildingGenerator {
       id: r.id, ...(r.n ? { name: r.n } : {}), profile: choice.profile, reason: choice.reason, wallMaterial: choice.wallMaterial,
       heightM: r.h, heightSource: r.src, confidence: r.conf, ...ctx.info,
     });
+  }
+
+  /** Lowest ground along the walls (`foot`, never above the recorded base), and the typical street level round a building: the length-weighted upper quartile in front of its outer walls, so few frontages sit above it. */
+  private street(r: BuildingRecord, bottom: number): { street: number; foot: number } {
+    const ground = this.options.groundAt, ring = r.p[0]!, n = ring.length / 2;
+    if (!ground || r.mh > 0.5) return { street: bottom, foot: bottom };
+    let foot = bottom;
+    const area = signedArea(ring), at: [number, number][] = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = ring[2 * i]!, az = ring[2 * i + 1]!, bx = ring[2 * j]!, bz = ring[2 * j + 1]!, L = Math.hypot(bx - ax, bz - az);
+      // Walls run down to the lowest ground beside them, or a slope would show daylight under the building.
+      for (let q = 0, m = Math.ceil(L / 4); q < m; q++) foot = Math.min(foot, ground(ax + ((bx - ax) * q) / m, az + ((bz - az) * q) / m) - 0.45);
+      if (L < 1) continue;
+      const [nx, nz] = outwardNormal(ax, az, bx, bz, area, false), f = EdgeFrame.fromEdge(ax, az, bx, bz, nx, nz), k = Math.min(4, Math.ceil(L / 12)), cover = this.options.neighbours?.cover(r.id, f, bottom);
+      for (let q = 0; q < k; q++) {
+        const u = (L * (q + 0.5)) / k;
+        if ((cover?.(u) ?? -Infinity) === -Infinity) at.push([Math.max(bottom, ground(...f.xz(u, 1.5))), L / k]);
+      }
+    }
+    foot = Math.max(foot, bottom - 8);
+    if (!at.length) return { street: bottom, foot };
+    at.sort((p, q) => p[0] - q[0]);
+    let share = at.reduce((t, p) => t + p[1], 0) * 0.75;
+    for (const [y, w] of at) if ((share -= w) <= 0) return { street: y, foot };
+    return { street: at[at.length - 1]![0], foot };
   }
 
   /** Canopies, footbridges and very low structures: a slab or box, with posts under raised canopies. */
@@ -199,15 +277,72 @@ export class ProceduralBuildingGenerator {
 
   // ------------------------------------------------------------------ edges
 
-  private edge(ctx: Ctx, f: EdgeFrame, ringIndex: number, edgeIndex: number, convexEnd: boolean, curved: boolean, bays: boolean, roofEdge: [number, number][] | null): void {
-    const { r, profile, zones } = ctx;
-    const rear = ringIndex > 0 || r.mh > 0.5;
-    const blocked = this.options.neighbours?.blockedTop(r.id, f, ctx.bottom) ?? -Infinity;
+  /** Eave height (m ODN) of a wall that is level and well above the building's lowest eave, if it is one. */
+  private wallTop(r: BuildingRecord, roofEdge: readonly [number, number][] | null, facadeTop: number): number | null {
+    const top = roofEdge ? r.b + Math.min(...roofEdge.map((p) => p[1])) : -Infinity;
+    return top > facadeTop + 1.2 ? top : null;
+  }
+
+  /** Find what stands against a wall along its whole length, and whether that makes it a party wall. */
+  private wall(ctx: Ctx, f: EdgeFrame, ring: number, index: number, convexEnd: boolean, roofEdge: [number, number][] | null): Wall {
+    const { r, profile } = ctx, own = this.wallTop(r, roofEdge, ctx.zones.facadeTop), zones = own ? verticalZones(ctx.bottom, own, false, profile) : ctx.zones, cover = this.options.neighbours?.cover(r.id, f, ctx.bottom);
+    let blocked = Infinity, hits = 0;
+    const n = cover ? Math.max(3, Math.ceil(f.length / 0.8)) : 0;
+    for (let i = 0; i < n; i++) {
+      const top = cover!((f.length * (i + 0.5)) / n);
+      if (top >= zones.facadeTop - 1.6) { hits++; blocked = Math.min(blocked, top); }
+    }
+    const open = n ? f.length * (1 - hits / n) : f.length;
     const peak = roofEdge ? Math.max(...roofEdge.map((p) => p[1])) + r.b : zones.facadeTop;
     const gable = roofEdge !== null && peak > zones.facadeTop + 1.2;
-    const party = blocked >= zones.facadeTop - 1.6 || (gable && profile.id === 'tyneside_terrace');
+    const party = (hits * 2 > n && open < 1.5) || (gable && profile.id === 'tyneside_terrace');
     if (party) ctx.info.partyEdges++; else ctx.info.facadeEdges++;
-    const L = f.length;
+    return { f, ring, index, convexEnd, party, rear: ring > 0 || r.mh > 0.5, gable, roofEdge, blocked: hits ? blocked : -Infinity, ...(cover ? { cover } : {}), ...(own ? { zones } : {}) };
+  }
+
+  /** Group a ring's edges into continuous façades, lay each one out as a whole and build its edges. */
+  private ring(ctx: Ctx, walls: readonly Wall[], bays: boolean): void {
+    const { r, profile, zones } = ctx, ground = this.options.groundAt;
+    const joins = (a: Wall, b: Wall): boolean => {
+      if (a.party || b.party || a.gable !== b.gable || Math.abs((a.zones ?? zones).facadeTop - (b.zones ?? zones).facadeTop) > 0.01) return false;
+      const dot = a.f.tx * b.f.tx + a.f.tz * b.f.tz;
+      return dot > RUN_TURN || (dot > CURVE_TURN && a.f.length < CURVE_EDGE_M && b.f.length < CURVE_EDGE_M);
+    };
+    const n = walls.length, at = (i: number): Wall => walls[i % n]!;
+    let first = 0;
+    while (first < n && joins(at(first + n - 1), at(first))) first++;
+    if (first === n) first = 0; // a full circle has no corner to start from
+    for (let i = 0; i < n;) {
+      const run = [at(first + i)];
+      while (i + run.length < n && joins(run[run.length - 1]!, at(first + i + run.length))) run.push(at(first + i + run.length));
+      i += run.length;
+      const lead = run[0]!, starts: number[] = [];
+      let length = 0;
+      for (const w of run) { starts.push(length); length += w.f.length; }
+      const onWall = <T>(u: number, fn: (w: Wall, v: number) => T): T => {
+        let k = run.length - 1;
+        while (k > 0 && u < starts[k]!) k--;
+        return fn(run[k]!, u - starts[k]!);
+      };
+      const doors = lead.ring || r.mh > 0.5 ? undefined : this.options.passages?.[r.id], passages: { u: number; w: number }[] = [];
+      for (let k = 0; doors && k + 4 < doors.length; k += 5) run.forEach(({ f }, q) => {
+        const dx = doors[k]! - f.ax, dz = doors[k + 1]! - f.az, u = dx * f.tx + dz * f.tz;
+        if (u > -0.05 && u < f.length + 0.05 && Math.abs(dx * f.nx + dz * f.nz) < 0.25 && doors[k + 3]! * f.nx + doors[k + 4]! * f.nz < -0.35) passages.push({ u: starts[q]! + u, w: doors[k + 2]! });
+      });
+      const layouts = layoutRun({
+        ...(passages.length ? { passages } : {}),
+        length, profile, zones: lead.zones ?? zones, base: ctx.bottom, levels: r.lv, party: lead.party, rear: lead.rear, shop: r.shop && !lead.gable, bayWindows: bays,
+        groundAt: (u) => (ground ? onWall(u, (w, v) => ground(...w.f.xz(v, 1.5))) : ctx.bottom), seed: `${r.id}:${lead.ring}:${lead.index}`,
+        ...(run.some((w) => w.cover) ? { coverAt: (u: number) => onWall(u, (w, v) => w.cover?.(v) ?? -Infinity) } : {}),
+        ...(ctx.lines ? { lines: ctx.lines, nominalGround: ctx.nominalGround } : {}),
+      }, starts.slice(1));
+      run.forEach((w, k) => this.edge(w.zones ? { ...ctx, zones: w.zones } : ctx, w, layouts[k]!));
+    }
+  }
+
+  private edge(ctx: Ctx, w: Wall, layout: EdgeLayout): void {
+    const { r, profile, zones } = ctx, { f, party, rear, gable, roofEdge, convexEnd, index: edgeIndex } = w, L = f.length;
+    this.options.onEdge?.({ id: r.id, profile: profile.id, ring: w.ring, edge: edgeIndex, frame: f, party, rear, blockedTop: w.blocked, bottom: ctx.bottom, zones, layout });
 
     // Wall above the lowest eave, following the roof line (gable ends, mono-pitch sides).
     if (roofEdge) {
@@ -219,16 +354,8 @@ export class ProceduralBuildingGenerator {
           [f.uOffset + u0, y0], [f.uOffset + u1, y0], [f.uOffset + u1, b], [f.uOffset + u0, a], ctx.base, f.n);
       }
     }
-    if (this.level === 'far') { this.farWall(ctx, f, party, blocked); return; }
+    if (this.level === 'far') { this.farWall(ctx, f, party, w.blocked, layout); return; }
 
-    // Short segments of a curved corner carry one narrow window each, so curves are not left blank.
-    const p: ArchitecturalProfile = curved && L > 1.05 && !party
-      ? { ...profile, windowWidth: Math.min(profile.windowWidth, L - 0.4), edgeMargin: 0.05, bayWidth: L - 0.1, pilasterChance: 0, balustradeChance: 0 } : profile;
-    const groundAt = this.options.groundAt;
-    const layout = layoutEdge({
-      length: L, profile: p, zones, base: ctx.bottom, levels: r.lv, party, rear, shop: r.shop && !gable, blockedTop: blocked, bayWindows: bays,
-      groundAt: (u) => (groundAt ? groundAt(...f.xz(u, 1.5)) : ctx.bottom), seed: `${r.id}:${ringIndex}:${edgeIndex}`,
-    });
     for (const unit of layout.units) this.unit(ctx, f, layout, unit, party, rear, convexEnd);
 
     const jitter = (edgeIndex % 3) * 0.004; // overlapping trim at odd corners never z-fights
@@ -256,26 +383,29 @@ export class ProceduralBuildingGenerator {
     if (roofEdge && gable && profile.chimneys && near) this.gableStack(ctx, f, roofEdge);
   }
 
-  private farWall(ctx: Ctx, f: EdgeFrame, party: boolean, blocked: number): void {
+  /** Plain wall whose repeating bay texture is lined up with the near level's bays and storeys. */
+  private farWall(ctx: Ctx, f: EdgeFrame, party: boolean, blocked: number, layout: EdgeLayout): void {
     const { profile, zones, r } = ctx;
-    const y0 = ctx.bottom, y1 = zones.facadeTop, L = f.length;
+    const y0 = ctx.foot, y1 = zones.facadeTop, L = f.length;
     if (party && blocked >= y1 - 0.2) return; // fully hidden
-    if (party || L < 2.2 || profile.farBay === Layer.FarBlank) {
-      this.on(party ? Layer.FarBlank : profile.farBay).quad(f.at(0, y0, 0), f.at(L, y0, 0), f.at(L, y1, 0), f.at(0, y1, 0), [0, 0], [0.12, 0], [0.12, 1], [0, 1], ctx.base, f.n);
+    const c = layout.bayCentres, floors = layout.units[0]?.floors ?? [];
+    if (party || L < 2.2 || !c.length || !layout.openings.length || !floors.length || profile.farBay === Layer.FarBlank) {
+      this.on(party || !c.length ? Layer.FarBlank : profile.farBay).quad(f.at(0, y0, 0), f.at(L, y0, 0), f.at(L, y1, 0), f.at(0, y1, 0), [0, 0], [0.12, 0], [0.12, 1], [0, 1], ctx.base, f.n);
       return;
     }
-    const bays = Math.max(1, Math.round(L / (profile.ribbonGlazing ? 3.2 : profile.bayWidth)));
-    const g = r.shop || profile.ribbonGlazing ? Math.min(profile.groundFloorHeight, (y1 - y0) * 0.5) : 0;
-    const floors = Math.max(1, Math.round((y1 - y0 - g) / profile.floorHeight));
+    const pitch = Math.max(c.length > 1 ? (c[c.length - 1]! - c[0]!) / (c.length - 1) : L, profile.ribbonGlazing ? 3.2 : 0);
+    const a = 0.5 - c[0]! / pitch, b = a + L / pitch, first = floors[1]?.y0 ?? y1;
+    const g = r.shop || profile.ribbonGlazing ? Math.min(first - y0, (y1 - y0) * 0.5) : 0;
     if (g > 0) this.sprite(Layer.ShopWindow, f, { u0: 0, u1: L, y0, y1: y0 + g }, 0, SHOP_GLASS, Math.max(1, Math.round(L / 5)));
-    this.on(profile.farBay).quad(f.at(0, y0 + g, 0), f.at(L, y0 + g, 0), f.at(L, y1, 0), f.at(0, y1, 0), [0, 0], [bays, 0], [bays, floors], [0, floors], ctx.base, f.n);
+    const storeys = g > 0 ? Math.max(1, floors.length - 1) : floors.length;
+    this.on(profile.farBay).quad(f.at(0, y0 + g, 0), f.at(L, y0 + g, 0), f.at(L, y1, 0), f.at(0, y1, 0), [a, 0], [b, 0], [b, storeys], [a, storeys], ctx.base, f.n);
   }
 
   private unit(ctx: Ctx, f: EdgeFrame, layout: EdgeLayout, unit: FrontageUnit, party: boolean, rear: boolean, convexEnd: boolean): void {
     const { profile, zones, r } = ctx;
     const near = this.level === 'near', flat = zones.parapet > 0.05;
     const colour = ctx.base.clone();
-    const varied = !party && !rear && !profile.ribbonGlazing && profile.id !== 'tyneside_terrace' && layout.units.length > 1;
+    const varied = !party && !rear && !profile.ribbonGlazing && profile.id !== 'tyneside_terrace' && layout.runUnits > 1;
     if (varied) colour.offsetHSL((unit.seed - 0.5) * 0.025, (unit.seed - 0.5) * 0.14, (hash01(`${r.id}:${unit.seed}`) - 0.5) * 0.15);
     const openings = layout.openings.filter((o) => o.unit === unit.index);
     ctx.info.storeys = Math.max(ctx.info.storeys, unit.floors.length);
@@ -285,7 +415,7 @@ export class ProceduralBuildingGenerator {
     // Only near walls have real holes; bay windows project, so the wall behind them stays closed.
     const holes: Rect[] = near ? openings.filter((o) => o.kind !== 'baywindow') : [];
     if (balustrade) holes.push({ u0: unit.u0 + 0.4, u1: unit.u1 - 0.4, y0: balY0, y1: balY1 });
-    wallWithHoles(ctx.wall, f, { u0: unit.u0, u1: unit.u1, y0: ctx.bottom, y1: zones.facadeTop }, holes, colour);
+    wallWithHoles(ctx.wall, f, { u0: unit.u0, u1: unit.u1, y0: ctx.foot, y1: zones.facadeTop }, holes, colour);
     if (balustrade) this.balusters(ctx, f, unit.u0 + 0.4, unit.u1 - 0.4, balY0, balY1);
     if (party) return;
     for (const o of openings) this.opening(ctx, f, o, unit, colour);
@@ -299,7 +429,7 @@ export class ProceduralBuildingGenerator {
       box(ctx.wall, f, unit.u0, unit.u1, zones.facadeTop - 0.02, zones.facadeTop + lift, -0.34, 0, colour, ALL_FACES);
       box(trim, f, unit.u0 - 0.05, unit.u1 + 0.05, zones.facadeTop + lift, zones.facadeTop + lift + 0.16, -0.4, 0.12, ctx.trim, ALL_FACES);
     }
-    if (near && varied && unit.index > 0 && profile.windowKit !== 'classical') { // cast-iron downpipe at the join
+    if (near && varied && unit.start && unit.index > 0 && profile.windowKit !== 'classical') { // cast-iron downpipe at the join
       box(this.on(Layer.Plain), f, unit.u0 - 0.06, unit.u0 + 0.06, unit.groundY, zones.corniceBottom, 0.04, 0.15, PIPE, JAMB);
       box(this.on(Layer.Plain), f, unit.u0 - 0.13, unit.u0 + 0.13, zones.corniceBottom - 0.28, zones.corniceBottom, 0.02, 0.22, PIPE, ALL_FACES);
     }
@@ -312,20 +442,20 @@ export class ProceduralBuildingGenerator {
       // Plinth along the base, broken by doors and shopfronts.
       const pad = (o: Opening): number => (o.kind === 'shop' ? PILASTER_W : o.kind === 'baywindow' ? 0.02 : 0.2);
       const gaps = openings.filter((o) => o.floor === 0 && o.kind !== 'window').map((o) => [o.u0 - pad(o), o.u1 + pad(o)] as const);
-      for (const [a, b] of segmentsExcluding(unit.u0, unit.u1, gaps)) box(trim, f, a, b, ctx.bottom, unit.groundY + 0.4, 0, 0.05, ctx.trim, { front: true, top: true });
+      for (const [a, b] of segmentsExcluding(unit.u0, unit.u1, gaps)) box(trim, f, a, b, ctx.foot, unit.groundY + 0.4, 0, 0.05, ctx.trim, { front: true, top: true });
     }
-    if (profile.chimneys && flat && unit.seed > 0.35 && unit.u1 - unit.u0 > 4) this.stack(ctx, f, (unit.u0 + unit.u1) / 2, unit.seed, colour);
+    if (profile.chimneys && flat && unit.main && unit.seed > 0.35 && unit.u1 - unit.u0 > 4) this.stack(ctx, f, (unit.u0 + unit.u1) / 2, unit.seed, colour);
     if (profile.groundFloor === 'church' && near) {
       for (let i = 0; i + 1 < layout.bayCentres.length; i++) { // buttresses between the windows
         const u = (layout.bayCentres[i]! + layout.bayCentres[i + 1]!) / 2, top = zones.corniceBottom;
-        box(ctx.wall, f, u - 0.35, u + 0.35, ctx.bottom, ctx.bottom + (top - ctx.bottom) * 0.55, 0, 0.9, colour);
-        box(ctx.wall, f, u - 0.3, u + 0.3, ctx.bottom + (top - ctx.bottom) * 0.55, top - 0.6, 0, 0.5, colour);
+        box(ctx.wall, f, u - 0.35, u + 0.35, ctx.foot, ctx.foot + (top - ctx.foot) * 0.55, 0, 0.9, colour);
+        box(ctx.wall, f, u - 0.3, u + 0.3, ctx.foot + (top - ctx.foot) * 0.55, top - 0.6, 0, 0.5, colour);
       }
     }
     if (!first || profile.windowKit !== 'classical') return;
     const cb = zones.corniceBottom;
     // Pilaster strips mark frontage-unit boundaries (individual buildings within one OSM block).
-    if (unit.index > 0) box(trim, f, unit.u0 - 0.25, unit.u0 + 0.25, first.y0 + 0.2, cb, 0, 0.08, ctx.trim, JAMB);
+    if (unit.index > 0 && unit.start && unit.u0 > 0.25) box(trim, f, unit.u0 - 0.25, unit.u0 + 0.25, first.y0 + 0.2, cb, 0, 0.08, ctx.trim, JAMB);
     if (!unit.pilasters) return;
     const centres = layout.bayCentres.filter((c) => c > unit.u0 && c < unit.u1);
     for (let i = 0; i + 1 < centres.length; i++) {
@@ -359,10 +489,19 @@ export class ProceduralBuildingGenerator {
           box(t, f, o.u0 - a, o.u1 + a, o.y1, o.y1 + 0.22, 0, 0.08, ctx.trim, FRONT);
           box(t, f, o.u0 - a - 0.12, o.u1 + a + 0.12, o.y1 + 0.22, o.y1 + 0.36, 0, 0.24, ctx.trim);
         } else box(t, f, o.u0 - 0.12, o.u1 + 0.12, o.y1, o.y1 + 0.2, 0, 0.035, ctx.trim, FRONT);
-        box(t, f, o.u0 - 0.15, o.u1 + 0.15, unit.groundY - 0.3, o.y0, 0, 0.4, ctx.trim);
+        box(t, f, o.u0 - 0.15, o.u1 + 0.15, o.y0 - 0.6, o.y0, 0, 0.4, ctx.trim);
         return;
       }
       case 'shop': this.shopfront(ctx, f, o, unit, wall); ctx.info.shopfronts++; return;
+      case 'passage': { // street or path through the building: a deep arch, closed in the dark
+        const t = this.on(Layer.Trim), deep = 1.6;
+        if (near) reveals(ctx.wall, f, o, deep, wall, false);
+        this.sprite(Layer.Plain, f, o, near ? -deep : 0.05, ARCH_DARK);
+        box(t, f, o.u0 - 0.22, o.u0, o.y0, o.y1, 0, 0.1, ctx.trim, JAMB);
+        box(t, f, o.u1, o.u1 + 0.22, o.y0, o.y1, 0, 0.1, ctx.trim, JAMB);
+        box(t, f, o.u0 - 0.3, o.u1 + 0.3, o.y1, o.y1 + 0.32, 0, 0.16, ctx.trim, FRONT);
+        return;
+      }
       case 'shutter':
         ctx.info.doors++;
         if (near) reveals(ctx.wall, f, o, 0.15, wall);
@@ -444,13 +583,13 @@ export class ProceduralBuildingGenerator {
     const retail = ctx.profile.id === 'retail_shopfront';
     const plain = this.on(Layer.Plain), trim = this.on(Layer.Trim);
     const span = o.u1 - o.u0, back = near ? -depth : 0.05;
-    const a = o.u0 - PILASTER_W, b = o.u1 + PILASTER_W, h = FASCIA_H - 0.12;
+    const ends = o.ends ?? [true, true], a = o.u0 - (ends[0] ? PILASTER_W : 0), b = o.u1 + (ends[1] ? PILASTER_W : 0), h = FASCIA_H - 0.12;
     if (near) reveals(ctx.wall, f, o, depth, wall, false);
     box(plain, f, a, b, top, top + h, 0, 0.16, fascia, near ? undefined : FRONT);
     // One invented trading name per frontage, centred on the fascia.
     const row = Math.floor(hash01(`${ctx.r.id}:sign:${unit.index}:${o.u0.toFixed(0)}`) * SIGN_ROWS), sw = Math.min(span * 0.8, 5.4) / 2, mid = (a + b) / 2;
     const v0 = 1 - (row + 1) / SIGN_ROWS, v1 = 1 - row / SIGN_ROWS, sh = Math.min(h * 0.72, (sw * 2) / 8) / 2, my = top + h / 2;
-    this.on(Layer.Signs).quad(f.at(mid - sw, my - sh, 0.175), f.at(mid + sw, my - sh, 0.175), f.at(mid + sw, my + sh, 0.175), f.at(mid - sw, my + sh, 0.175), [0, v0], [1, v0], [1, v1], [0, v1], fascia, f.n);
+    if (o.door) this.on(Layer.Signs).quad(f.at(mid - sw, my - sh, 0.175), f.at(mid + sw, my - sh, 0.175), f.at(mid + sw, my + sh, 0.175), f.at(mid - sw, my + sh, 0.175), [0, v0], [1, v0], [1, v1], [0, v1], fascia, f.n);
     const segments = segmentsExcluding(o.u0, o.u1, o.door ? [[o.door.u0, o.door.u1]] : []);
     for (const [p, q] of segments) {
       this.sprite(Layer.ShopWindow, f, { u0: p, u1: q, y0: o.y0 + riser, y1: top }, back, SHOP_GLASS, Math.max(1, Math.round((q - p) / 3.4)));

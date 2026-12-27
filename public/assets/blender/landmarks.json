@@ -78,6 +78,28 @@
     "way/831360977",
     "way/560206592",
     "way/560206593"
+   ],
+   "gates": [
+    [
+     824.74,
+     389.41,
+     811.83,
+     385.46,
+     814.16,
+     377.81,
+     827.07,
+     381.76
+    ],
+    [
+     871.84,
+     490.85,
+     854.26,
+     507.47,
+     859.75,
+     513.28,
+     877.34,
+     496.66
+    ]
    ]
   },
   {
@@ -386,10 +408,10 @@
    "version": "2.0.0",
    "blender": "4.5.10 LTS",
    "file": "millennium_bridge.glb",
-   "bytes": 468628,
-   "sha256": "e1ecd8e54b134a76e12a891da6900369d7b639bce40c403e94eb26e1aff089c6",
-   "triangles": 7962,
-   "vertices": 7705,
+   "bytes": 483908,
+   "sha256": "4d9fd6ee80b6ab871bfe87b080c3d6e54e043f7e0e8d227d243856d4150a337a",
+   "triangles": 8180,
+   "vertices": 7939,
    "materials": 7,
    "degenerate_faces": 0,
    "bbox_min_m": [
@@ -403,45 +425,45 @@
     50.491
    ],
    "transform_problems": [],
-   "seconds": 0.2
+   "seconds": 0.8
   },
   {
    "asset": "props",
    "version": "2.0.0",
    "blender": "4.5.10 LTS",
    "file": "props.glb",
-   "bytes": 261796,
-   "sha256": "3a4c9a3cc07f060da2d22c5c8d8dbda74bc5439fcc23676a469cee45bd02105b",
-   "triangles": 4066,
-   "vertices": 3784,
+   "bytes": 1017732,
+   "sha256": "29e5fa27cfbe07f2651302a06ac31ec5766ee2b31b85fbd171ecc813745a2d38",
+   "triangles": 12028,
+   "vertices": 15529,
    "materials": 1,
    "degenerate_faces": 0,
    "bbox_min_m": [
-    -3.919,
-    -3.91,
-    -0.2
+    -5.969,
+    -5.812,
+    -0.25
    ],
    "bbox_max_m": [
-    4.025,
-    4.417,
-    10.255
+    5.605,
+    5.214,
+    13.631
    ],
    "transform_problems": [],
-   "seconds": 0.6
+   "seconds": 0.8
   },
   {
    "asset": "swing_bridge",
    "version": "2.0.0",
    "blender": "4.5.10 LTS",
    "file": "swing_bridge.glb",
-   "bytes": 1423024,
-   "sha256": "a987e3ef1a8a19f5147133a3159cc66571440fb3acadc8d7bb3a8a5d1f656a35",
-   "triangles": 24546,
-   "vertices": 19971,
-   "materials": 18,
+   "bytes": 1424660,
+   "sha256": "5393d6189d89e97c2b68a8596f0641c08273797e694c6f59af68f1547c54d2de",
+   "triangles": 24554,
+   "vertices": 19987,
+   "materials": 19,
    "degenerate_faces": 0,
    "bbox_min_m": [
-    -88.05,
+    -93.0,
     -68.879,
     -3.0
    ],
@@ -451,7 +473,7 @@
     22.5
    ],
    "transform_problems": [],
-   "seconds": 0.3
+   "seconds": 0.7
   },
   {
    "asset": "theatre_royal",

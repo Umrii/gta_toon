@@ -1,64 +1,80 @@
 import * as THREE from 'three';
 import { insideFootprint } from '../buildings/neighbours';
 import type { Heightfield } from '../Heightfield';
-import { densify } from '../geometry/ribbon';
 import type { CompactBuffer, FaceSink } from '../render/CompactBuffer';
 import { Layer } from '../render/layers';
 import type { WaterRecord, WayRecord } from '../types';
+import { DeckIndex } from './bridges';
+import { SURFACES, gridSplits } from './drape';
 
-const STEP = 4, COPING = 0.55, RAIL_TOP = 1.15, BED = 1.6, TIDE = 1.5;
+const POST = 4, FINE = 0.5, RAIL_TOP = 1.15, BED = 1.6, TIDE = 1.5;
 const UP = { x: 0, y: 1, z: 0 };
 
-/** Bridge decks meeting the bank at street level, where a railing would block the way across. */
-export function deckNear(ways: readonly WayRecord[], x: number, y: number, z: number): boolean {
-  for (const w of ways) {
-    if (!w.b || !w.y) continue;
-    for (let i = 0; i + 1 < w.y.length; i++) {
-      if (Math.min(Math.abs(w.y[i]! - y), Math.abs(w.y[i + 1]! - y)) > 3) continue;
-      const x0 = w.p[2 * i]!, z0 = w.p[2 * i + 1]!, dx = w.p[2 * i + 2]! - x0, dz = w.p[2 * i + 3]! - z0;
-      const t = Math.min(1, Math.max(0, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1)));
-      if (Math.hypot(x - x0 - dx * t, z - z0 - dz * t) < w.w / 2 + STEP) return true;
-    }
-  }
-  return false;
+/** Openings where a deck meets the bank at walking level, so a railing never blocks the way across. */
+export class Gates {
+  private readonly decks: DeckIndex;
+  /** `shapes` are flat rings from the landmark models, whose decks differ from the mapped centrelines. */
+  constructor(ways: readonly WayRecord[], private readonly shapes: readonly (readonly number[])[] = []) { this.decks = new DeckIndex(ways); }
+  open(x: number, y: number, z: number): boolean { return this.shapes.some((s) => insideFootprint([s], x, z)) || this.decks.covers(x, y, z, 1.3, 0.1, undefined, 2); }
 }
 
-/** Stone walls and coping along every mapped water edge, with railings beside rivers (inferred). Islands are bridge piers, so they get none. */
-export function buildQuays(buf: CompactBuffer, water: readonly WaterRecord[], field: Heightfield, ways: readonly WayRecord[]): void {
-  const stone = new THREE.Color(0xa39c8d), cap = new THREE.Color(0xc2bbab), iron = new THREE.Color(0x3a4246), weed = new THREE.Color(0x4f5344);
-  const wall = buf.layer(Layer.Ashlar), top = buf.layer(Layer.Kerb), metal = buf.layer(Layer.Plain), bridges = ways.filter((w) => w.b && w.y);
+/**
+ * Stone walls along every mapped water edge, with railings beside rivers (inferred). The wall top follows the terrain mesh
+ * exactly, and meets the coping stones that the pipeline lays as a street surface. Islands are bridge piers: no railings.
+ */
+export function buildQuays(buf: CompactBuffer, water: readonly WaterRecord[], field: Heightfield, gates: Gates): void {
+  const stone = new THREE.Color(0xa39c8d), iron = new THREE.Color(0x3a4246), weed = new THREE.Color(0x4f5344);
+  const wall = buf.layer(Layer.Ashlar), metal = buf.layer(Layer.Plain);
   const { nx, nz, spacing, x0, z0 } = field.meta, x1 = x0 + (nx - 1) * spacing, z1 = z0 + (nz - 1) * spacing;
   const rail = (sink: FaceSink, a: THREE.Vector3Like, b: THREE.Vector3Like, o: { x: number; z: number }, h: number, half: number): void => {
     for (const s of [1, -1]) sink.quad({ x: a.x, y: a.y + h - half, z: a.z }, { x: b.x, y: b.y + h - half, z: b.z }, { x: b.x, y: b.y + h + half, z: b.z }, { x: a.x, y: a.y + h + half, z: a.z }, [0, 0], [1, 0], [1, 1], [0, 1], iron, { x: o.x * s, y: 0, z: o.z * s });
     sink.quad({ x: a.x - o.x * half, y: a.y + h + half, z: a.z - o.z * half }, { x: b.x - o.x * half, y: b.y + h + half, z: b.z - o.z * half }, { x: b.x + o.x * half, y: b.y + h + half, z: b.z + o.z * half }, { x: a.x + o.x * half, y: a.y + h + half, z: a.z + o.z * half }, [0, 0], [1, 0], [1, 1], [0, 1], iron, UP);
   };
   for (const w of water) for (const [r, ring] of w.p.entries()) {
-    const pts = densify([...ring, ring[0]!, ring[1]!], STEP);
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const [ax, az] = pts[i]!, [bx, bz] = pts[i + 1]!, l = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      if (l < 0.05) continue;
-      let nxv = (bz - az) / l, nzv = -(bx - ax) / l; // towards land
-      if (insideFootprint(w.p, mx + nxv * 0.3, mz + nzv * 0.3)) { nxv = -nxv; nzv = -nzv; }
-      const lx = mx + nxv * 3, lz = mz + nzv * 3;
-      if (lx < x0 + 4 || lx > x1 - 4 || lz < z0 + 4 || lz > z1 - 4) continue; // the map's own edge
-      if (water.some((q) => q !== w && insideFootprint(q.p, lx, lz))) continue; // two mapped reaches of one river
-      const h = (x: number, z: number): number => Math.max(w.y + 0.25, field.sample(x + nxv * 1.2, z + nzv * 1.2)) + 0.08;
-      const ya = h(ax, az), yb = h(bx, bz), y0 = w.y - BED, out = { x: -nxv, y: 0, z: -nzv }, land = { x: nxv, y: 0, z: nzv };
-      const A = { x: ax, y: ya, z: az }, B = { x: bx, y: yb, z: bz };
-      const u = i * STEP;
-      // Below high water the stone is dark with weed and silt.
-      const tide = Math.min(w.y + (w.k === 'river' ? TIDE : 0.2), ya - 0.1, yb - 0.1);
-      wall.quad({ ...A, y: y0 }, { ...B, y: y0 }, { ...B, y: tide }, { ...A, y: tide }, [u, y0], [u + l, y0], [u + l, tide], [u, tide], weed, out);
-      wall.quad({ ...A, y: tide }, { ...B, y: tide }, B, A, [u, tide], [u + l, tide], [u + l, yb], [u, ya], stone, out);
-      const Ai = { x: ax + nxv * COPING, y: ya, z: az + nzv * COPING }, Bi = { x: bx + nxv * COPING, y: yb, z: bz + nzv * COPING };
-      top.quad(A, B, Bi, Ai, [u, 0], [u + l, 0], [u + l, COPING], [u, COPING], cap, UP);
-      top.quad({ ...Ai, y: ya - 0.6 }, { ...Bi, y: yb - 0.6 }, Bi, Ai, [u, 0], [u + l, 0], [u + l, 0.6], [u, 0.6], cap, land);
-      if (r > 0 || w.k !== 'river' || deckNear(bridges, mx, ya, mz)) continue;
-      const P = { x: ax + nxv * 0.25, y: ya, z: az + nzv * 0.25 }, Q = { x: bx + nxv * 0.25, y: yb, z: bz + nzv * 0.25 };
-      rail(metal, P, Q, out, RAIL_TOP, 0.035);
-      rail(metal, P, Q, out, 0.62, 0.02);
-      const t = { x: (bx - ax) / l * 0.04, z: (bz - az) / l * 0.04 };
-      for (const s of [1, -1]) metal.quad({ x: P.x - t.x, y: ya, z: P.z - t.z }, { x: P.x + t.x, y: ya, z: P.z + t.z }, { x: P.x + t.x, y: ya + RAIL_TOP, z: P.z + t.z }, { x: P.x - t.x, y: ya + RAIL_TOP, z: P.z - t.z }, [0, 0], [1, 0], [1, 1], [0, 1], iron, { x: out.x * s, y: 0, z: out.z * s });
+    let walked = 0, nextPost = 0;
+    for (let e = 0; e < ring.length; e += 2) {
+      const ex = ring[e]!, ez = ring[e + 1]!, fx = ring[(e + 2) % ring.length]!, fz = ring[(e + 3) % ring.length]!, L = Math.hypot(fx - ex, fz - ez);
+      if (L < 0.02) continue;
+      const mx = (ex + fx) / 2, mz = (ez + fz) / 2, tx = (fx - ex) / L, tz = (fz - ez) / L;
+      let nxv = tz, nzv = -tx; // towards land
+      if (insideFootprint(w.p, mx + nxv * 0.05, mz + nzv * 0.05)) { nxv = -nxv; nzv = -nzv; }
+      const out = { x: -nxv, y: 0, z: -nzv }, lift = SURFACES.c.lift;
+      const height = (x: number, z: number): number => Math.max(w.y + 0.1, field.sample(x, z));
+      const splits = gridSplits(field, ex, ez, fx, fz);
+      for (let i = 0; i + 1 < splits.length; i++) {
+        const s0 = splits[i]! * L, s1 = splits[i + 1]! * L, l = s1 - s0;
+        if (l < 1e-3) continue;
+        const ax = ex + tx * s0, az = ez + tz * s0, bx = ex + tx * s1, bz = ez + tz * s1, lx = (ax + bx) / 2 + nxv * 0.4, lz = (az + bz) / 2 + nzv * 0.4;
+        if (lx < x0 + 0.5 || lx > x1 - 0.5 || lz < z0 + 0.5 || lz > z1 - 0.5) continue; // the map's own edge
+        if (water.some((q) => q !== w && insideFootprint(q.p, lx, lz))) continue; // two mapped reaches of one river
+        const ga = height(ax, az), gb = height(bx, bz), open = gates.open(ax, ga, az) || gates.open(bx, gb, bz) || gates.open((ax + bx) / 2, (ga + gb) / 2, (az + bz) / 2);
+        const cap = open ? 0.1 : lift, ya = ga + cap, yb = gb + cap, y0 = w.y - BED, u = walked + s0;
+        const A = { x: ax, y: ya, z: az }, B = { x: bx, y: yb, z: bz };
+        // Below high water the stone is dark with weed and silt.
+        const tide = Math.min(w.y + (w.k === 'river' ? TIDE : 0.2), ya - 0.1, yb - 0.1);
+        wall.quad({ ...A, y: y0 }, { ...B, y: y0 }, { ...B, y: tide }, { ...A, y: tide }, [u, y0], [u + l, y0], [u + l, tide], [u, tide], weed, out);
+        wall.quad({ ...A, y: tide }, { ...B, y: tide }, B, A, [u, tide], [u + l, tide], [u + l, yb], [u, ya], stone, out);
+        if (r > 0 || w.k !== 'river') continue;
+        const parts = open ? Math.max(1, Math.ceil(l / FINE)) : 1, at = (t: number) => ({ x: ax + (bx - ax) * t + nxv * 0.25, y: ga + (gb - ga) * t + lift, z: az + (bz - az) * t + nzv * 0.25 });
+        let run: number | null = null;
+        for (let k = 0; k <= parts; k++) {
+          const m = at((k + 0.5) / parts), shut = k < parts && !gates.open(m.x, m.y - lift, m.z);
+          if (shut && run === null) run = k;
+          if (shut || run === null) continue;
+          const P = at(run / parts), Q = at(k / parts);
+          rail(metal, P, Q, out, RAIL_TOP, 0.035);
+          rail(metal, P, Q, out, 0.62, 0.02);
+          run = null;
+        }
+        for (; nextPost < u + l; nextPost += POST) {
+          if (nextPost < u) continue;
+          const c = at((nextPost - u) / l);
+          if (gates.open(c.x, c.y - lift, c.z)) continue;
+          const px = tx * 0.04, pz = tz * 0.04;
+          for (const s of [1, -1]) metal.quad({ x: c.x - px, y: c.y, z: c.z - pz }, { x: c.x + px, y: c.y, z: c.z + pz }, { x: c.x + px, y: c.y + RAIL_TOP, z: c.z + pz }, { x: c.x - px, y: c.y + RAIL_TOP, z: c.z - pz }, [0, 0], [1, 0], [1, 1], [0, 1], iron, { x: out.x * s, y: 0, z: out.z * s });
+        }
+      }
+      walked += L;
     }
   }
 }

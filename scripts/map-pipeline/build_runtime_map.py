@@ -41,11 +41,14 @@ from rasterio import features as rfeatures
 from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.warp import reproject
-from shapely.geometry import LineString, MultiPolygon, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.strtree import STRtree
 
+import approaches as approach_stage
 import buildings as building_stage
+import decks as deck_stage
+import portals as portal_stage
 import streets as street_stage
 from heights import parse_length_m, parse_levels
 
@@ -200,34 +203,66 @@ def build_terrain(cfg: dict[str, Any], dtm_path: Path, local: Local, envelope: d
     return dst, meta
 
 
-def settle_banks(terrain: np.ndarray, meta: dict[str, Any], local: Local, water: list[tuple[Polygon, float]],
-                 roads: list[dict[str, Any]]) -> int:
-    """Correct the carried-over bank heights: pier islands stand low, and no ground rises through a bridge deck."""
+def settle_banks(terrain: np.ndarray, meta: dict[str, Any], local: Local, water: list[tuple[Polygon, float]]) -> int:
+    """Correct bank heights near water: pier islands stand low, and no bank lies below its own water level.
+
+    Land is never lowered to suit a bridge. An earlier version did that, and sank the quays beside every low deck."""
     s, x0, z0 = meta["spacing"], meta["x0"], meta["z0"]
-    wet = shapely.union_all([p.buffer(s * 0.8) for p, _ in water])
     jj, ii = np.mgrid[0:meta["nz"], 0:meta["nx"]]
-    X, Z = x0 + ii * s, z0 + jj * s
-    E, N = X + local.e0, local.n0 - Z
-    near = shapely.contains_xy(wet, E, N)
+    E, N = x0 + ii * s + local.e0, local.n0 - (z0 + jj * s)
     changed = 0
     for poly, level in water:
         for hole in poly.interiors:
-            m = near & shapely.contains_xy(Polygon(hole).buffer(s * 1.5), E, N) & (terrain > level + 2.0)
+            m = shapely.contains_xy(Polygon(hole).buffer(s * 1.5), E, N) & (terrain > level + 2.0)
             if Polygon(hole).area < 6000:
                 terrain[m] = level + 2.0
                 changed += int(m.sum())
-    for w in roads:
-        if not w["b"] or not w.get("y"):
-            continue
-        p, y = np.array(w["p"]).reshape(-1, 2), w["y"]
-        for a, b, ya, yb in zip(p[:-1], p[1:], y[:-1], y[1:]):
-            d = b - a
-            t = np.clip(((X - a[0]) * d[0] + (Z - a[1]) * d[1]) / max(float(d @ d), 1e-6), 0, 1)
-            deck = ya + (yb - ya) * t - 0.35
-            m = near & (np.hypot(X - a[0] - d[0] * t, Z - a[1] - d[1] * t) < w["w"] / 2 + s * 1.5) & (terrain > deck)
-            terrain[m] = deck[m]
-            changed += int(m.sum())
+        low = shapely.contains_xy(poly.buffer(s * 1.5), E, N) & (terrain < level + 0.25)
+        terrain[low] = level + 0.25
+        changed += int(low.sum())
     return changed
+
+
+def clear_roofs(terrain: np.ndarray, meta: dict[str, Any], buildings: list[dict[str, Any]], ways: list[LineString], clearance: float = 0.5) -> int:
+    """Keep the ground mesh under the roofs of buildings cut into a slope.
+
+    Grid nodes strictly inside such a footprint drop to just below its lowest roof. Nodes outside, which the visible
+    ground is made of, keep their LiDAR height, and so does ground that a mapped way crosses (a podium people walk on).
+    `ways` are in local metres."""
+    s = meta["spacing"]
+    tree = shapely.STRtree(ways)
+    changed = 0
+    for r in buildings:
+        if r["mh"] > 0.5:
+            continue
+        outer = Polygon(np.reshape(r["p"][0], (-1, 2)))
+        shape = outer.buffer(0).difference(shapely.union_all([Polygon(np.reshape(h, (-1, 2))).buffer(0) for h in r["p"][1:] if len(h) >= 6] or [Polygon()])).buffer(-0.3)
+        if shape.is_empty:
+            continue
+        x0, z0, x1, z1 = shape.bounds
+        i0, i1, j0, j1 = math.ceil((x0 - meta["x0"]) / s), math.floor((x1 - meta["x0"]) / s), math.ceil((z0 - meta["z0"]) / s), math.floor((z1 - meta["z0"]) / s)
+        top = r["b"] + min(r["h"], r.get("ea") or r["h"]) - clearance
+        for j in range(max(0, j0), min(meta["nz"] - 1, j1) + 1):
+            for i in range(max(0, i0), min(meta["nx"] - 1, i1) + 1):
+                p = Point(meta["x0"] + i * s, meta["z0"] + j * s)
+                if terrain[j, i] > top and shape.contains(p) and not len(tree.query(p, predicate="dwithin", distance=6)):
+                    terrain[j, i] = top
+                    changed += 1
+    return changed
+
+
+def grid_sampler(terrain: np.ndarray, meta: dict[str, Any], local: Local):
+    """Height of the terrain mesh at an easting and northing, on the same triangles the game draws."""
+    s, x0, z0, nx_, nz_ = meta["spacing"], meta["x0"], meta["z0"], meta["nx"], meta["nz"]
+
+    def at(e: float, n: float) -> float:
+        u, v = (e - local.e0 - x0) / s, (local.n0 - n - z0) / s
+        i, j = min(max(int(u), 0), nx_ - 2), min(max(int(v), 0), nz_ - 2)
+        fx, fz = min(max(u - i, 0), 1), min(max(v - j, 0), 1)
+        a, b, c, d = terrain[j, i], terrain[j, i + 1], terrain[j + 1, i], terrain[j + 1, i + 1]
+        return float(a + (d - c) * fx + (c - a) * fz if fz >= fx else a + (b - a) * fx + (d - b) * fz)
+
+    return at
 
 
 def unmapped_ground(w: int, h: int, mpp: float, local: Local, terrain_meta: dict[str, Any], roads: list[dict[str, Any]],
@@ -355,9 +390,8 @@ def road_width(tags: dict[str, Any], cls: str, cfg: dict[str, Any]) -> tuple[flo
 def bridge_elevations(ways: list[dict[str, Any]], dtm: Raster, dsm: Raster) -> dict[str, int]:
     """Assign per-vertex elevations to bridge ways.
 
-    Connected bridge ways form chains. Chain-end heights come from the DTM, unless the
-    DSM shows a structure there (DSM 4-15 m above DTM: the OSM bridge way ends on a
-    viaduct over lower ground), in which case the 3x3-median DSM deck surface is used.
+    Connected bridge ways form chains. Chain-end heights come from the measured surface where the
+    ways beyond continue it, else from the ground beyond the end (see approaches.end_height).
     Interior nodes are interpolated by inverse graph distance to the ends, and
     vertices inside a way by distance along it. DSM is deliberately not used for
     interior points (arches, upper decks of double-deck bridges, vehicles).
@@ -365,11 +399,11 @@ def bridge_elevations(ways: list[dict[str, Any]], dtm: Raster, dsm: Raster) -> d
     graph = nx.Graph()
     key = lambda e, n: (round(e, 1), round(n, 1))  # noqa: E731
     bridge = [w for w in ways if w["_bridge"]]
-    ground_nodes: set[tuple[float, float]] = set()
+    ground_nodes: dict[tuple[float, float], list[LineString]] = {}
     for w in ways:
         if not w["_bridge"]:
-            for c in (w["_coords"][0], w["_coords"][-1]):
-                ground_nodes.add(key(*c))
+            for c, line in ((w["_coords"][0], w["_coords"]), (w["_coords"][-1], w["_coords"][::-1])):
+                ground_nodes.setdefault(key(*c), []).append(LineString(line))
     for w in bridge:
         a, b = key(*w["_coords"][0]), key(*w["_coords"][-1])
         graph.add_edge(a, b, weight=LineString(w["_coords"]).length)
@@ -382,14 +416,10 @@ def bridge_elevations(ways: list[dict[str, Any]], dtm: Raster, dsm: Raster) -> d
             ends = list(component)
         end_h: dict[tuple[float, float], float] = {}
         for n in ends:
-            ground = dtm.sample(*n)
-            surface = float(np.nanmedian([dsm.sample(n[0] + dx, n[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]))
-            if math.isfinite(surface) and math.isfinite(ground) and 4.0 <= surface - ground <= 15.0:
-                end_h[n] = surface
-                counts["chain_ends_from_dsm"] += 1
-            elif math.isfinite(ground):
-                end_h[n] = ground
-                counts["chain_ends_from_dtm"] += 1
+            height, source = approach_stage.end_height(n, ground_nodes.get(n, []), dtm.sample, dsm.sample)
+            if math.isfinite(height):
+                end_h[n] = height
+                counts[f"chain_ends_from_{source}"] += 1
         dists = {n: nx.single_source_dijkstra_path_length(sub, n, weight="weight") for n in end_h}
         for n in component:
             if n in end_h:
@@ -415,7 +445,18 @@ def bridge_elevations(ways: list[dict[str, Any]], dtm: Raster, dsm: Raster) -> d
     return dict(counts)
 
 
-def build_roads(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def add_deck_pavements(ways: list[dict[str, Any]], cfg: dict[str, Any]) -> None:
+    """Give road decks the pavement width of their street class, unless OSM maps a separate path alongside."""
+    pave = cfg["streets"]["pavement_width_m"]
+    paths = [LineString(w["_coords"]) for w in ways if w["_bridge"] and w["kind"] == "road" and w["c"] in street_stage.FOOT]
+    tree = STRtree(paths or [LineString([(0, 0), (1, 0)])])
+    for w in ways:
+        width = pave.get(w["c"], 0) if w["_bridge"] and w["kind"] == "road" else 0
+        if width and not len(tree.query(LineString(w["_coords"]).interpolate(0.5, normalized=True), predicate="dwithin", distance=w["w"] / 2 + 5)):
+            w["pw"] = width
+
+
+def build_roads(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster, mesh: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     highways = read_layer("highways")
     railways = read_layer("railways")
     skip = set(cfg["skip_highways"])
@@ -446,7 +487,7 @@ def build_roads(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster) -> 
             coords = [c[:2] for c in line.coords]
             if len(coords) < 2:
                 continue
-            ways.append({"_coords": coords, "_bridge": is_true(tags.get("bridge")), "kind": "road",
+            ways.append({"_coords": coords, "_bridge": is_true(tags.get("bridge")), "kind": "road", **({"_pier": True} if clean(tags.get("man_made")) == "pier" and is_true(tags.get("mooring")) else {}),
                          "id": str(tags.get("osm_key")), "c": cls, "w": width, "ws": width_src,
                          "n": clean(tags.get("name")), "o": clean(tags.get("oneway")) in ("yes", "-1"),
                          "ly": layer or 0})
@@ -468,10 +509,20 @@ def build_roads(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster) -> 
                              "id": str(tags.get("osm_key")), "c": cls, "w": cfg["rail_width_m"],
                              "ws": "class_estimate", "n": clean(tags.get("name")), "o": False,
                              "ly": parse_levels(tags.get("layer")) or 0})
+    # Mooring pontoons are mapped as footways on the water. They float just above it and join nothing else.
+    pontoons = [w for w in ways if w.get("_pier")]
+    for w in pontoons:
+        level = min(dtm.sample(*c) for c in w["_coords"]) + cfg["pontoon_freeboard_m"]
+        w["_bridge"], w["y"] = True, [round(level, 2)] * len(w["_coords"])
+    ways = [w for w in ways if not w.get("_pier")]
+    qa["pontoons"] = len(pontoons)
     road_ways = [w for w in ways if w["kind"] == "road"]
     rail_ways = [w for w in ways if w["kind"] == "rail"]
     road_bridges = bridge_elevations(road_ways, dtm, dsm)
     rail_bridges = bridge_elevations(rail_ways, dtm, dsm)
+    ways, approach_qa = approach_stage.raise_approaches(road_ways + rail_ways, mesh, dtm.sample, dsm.sample)
+    ways += pontoons
+    add_deck_pavements(ways, cfg)
     out = []
     for w in ways:
         rec = {k: v for k, v in w.items() if not k.startswith("_") and v is not None}
@@ -480,7 +531,7 @@ def build_roads(cfg: dict[str, Any], local: Local, dtm: Raster, dsm: Raster) -> 
         out.append(rec)
     qa["road_ways"] = len(road_ways)
     qa["rail_ways"] = len(rail_ways)
-    return out, {**dict(qa), "road_bridges": road_bridges, "rail_bridges": rail_bridges}
+    return out, {**dict(qa), "road_bridges": road_bridges, "rail_bridges": rail_bridges, "approaches": approach_qa}
 
 
 # ----------------------------------------------------------------------------- water + landmarks
@@ -591,7 +642,25 @@ def build_landmarks(cfg: dict[str, Any], local: Local, dtm: Raster, roads: list[
     return {"landmarks": items[:200], "heroes": heroes}, qa
 
 
-def build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers):
+def build_mouths(local: Local, roads: list[dict[str, Any]], buildings: list[dict[str, Any]], ground: Any, cfg: dict[str, Any]) -> tuple[list[Any], dict[str, Any], dict[str, Any]]:
+    """Portals and archways where drawn ways disappear underground or into buildings."""
+    drawn = [{"id": w["id"], "c": w["c"], "w": w["w"], "line": LineString(np.reshape(w["p"], (-1, 2)))} for w in roads if w["kind"] == "road" and not w.get("b") and len(w["p"]) >= 4]
+    known = {w["id"].split("~")[0] for w in drawn}
+    tunnels = []
+    for _, row in read_layer("highways").iterrows():
+        tags = row.drop(labels="geometry").to_dict()
+        covered, cls = clean(tags.get("tunnel")), clean(tags.get("highway")) or "road"
+        if (covered in (None, "no") and not str(tags.get("layer", "")).startswith("-")) or cls in ("corridor", "elevator", "platform") or clean(tags.get("indoor")) == "yes" or str(tags.get("osm_key")) in known:
+            continue
+        width, _src = road_width(tags, cls, cfg)
+        for line in iter_lines(row.geometry):
+            tunnels.append({"id": str(tags.get("osm_key")), "c": cls, "w": width or 2.0, "line": LineString([local.xz(*c[:2]) for c in line.coords])})
+    through, arches = portal_stage.passages(drawn + tunnels, buildings)
+    mouths, counts = portal_stage.portals(drawn, tunnels, buildings, ground)
+    return mouths, through, {"tunnel_ways": len(tunnels), "building_passage_mouths": arches, "buildings_with_passages": len(through), **dict(counts)}
+
+
+def build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers, mesh, deck_low):
     """Adapt pipeline layers to the local frame streets.py works in."""
     def loc(geom):
         return shapely.transform(geom, lambda c: np.column_stack([c[:, 0] - local.e0, local.n0 - c[:, 1]]))
@@ -606,7 +675,8 @@ def build_streets(cfg, local, terrain_meta, roads, buildings, water_records, lay
     landuse = parks["landuse"] if "landuse" in parks else pd.Series(None, index=parks.index, dtype=object)
     wood = natural.isin(["wood", "scrub"]) | landuse.isin(["forest"])
     return street_stage.build(cfg, (local.e0, local.n0), terrain_meta, roads, [rings(b).buffer(0) for b in buildings if b["mh"] < 2.2],
-                              [rings(w).buffer(0) for w in water_records], union(parks, ~landuse.isin(["railway"])), union(layers["highway_areas"]), union(parks, wood))
+                              [rings(w).buffer(0) for w in water_records], union(parks, ~landuse.isin(["railway"])), union(layers["highway_areas"]), union(parks, wood),
+                              lambda x, z: mesh(local.e0 + x, local.n0 - z), deck_low)
 
 
 # ----------------------------------------------------------------------------- main
@@ -652,20 +722,33 @@ def main() -> int:
         (processed / "overlap_audit.json").write_text(json.dumps(overlaps, indent=1, default=str), encoding="utf-8")
         sizes["buildings.json"] = write_json(out_dir / "buildings.json", buildings)
 
-    roads, road_qa = build_roads(cfg, local, dtm, dsm)
+    terrain_meta["bank_nodes_settled"] = settle_banks(terrain, terrain_meta, local, water_polys)
+    crossing = [shapely.transform(l, lambda c: np.column_stack([c[:, 0] - local.e0, local.n0 - c[:, 1]]))
+                for g in read_layer("highways").geometry for l in iter_lines(g)]
+    terrain_meta["roof_nodes_cleared"] = clear_roofs(terrain, terrain_meta, buildings, crossing)
+    roads, road_qa = build_roads(cfg, local, dtm, dsm, grid_sampler(terrain, terrain_meta, local))
     sizes["roads.json"] = write_json(out_dir / "roads.json", roads)
-    terrain_meta["bank_nodes_settled"] = settle_banks(terrain, terrain_meta, local, water_polys, roads)
     (out_dir / "terrain.bin").write_bytes(terrain.astype("<f4").tobytes())
     sizes["terrain.bin"] = (out_dir / "terrain.bin").stat().st_size
     layers = {name: read_layer(name) for name in ("parks", "highway_areas", "railways", "water")}
     ground_meta = draw_ground(cfg, local, terrain_meta, layers, out_dir / "ground.png", roads, water_polys, buildings)
     sizes["ground.png"] = (out_dir / "ground.png").stat().st_size
 
+    # Bridges drawn by a landmark model bring their own decks.
+    refs = processed / "landmark_refs.json"
+    modelled = {i for r in json.loads(refs.read_text(encoding="utf-8")).values() for i in r["replaces"]} if refs.exists() else set()
+    mesh_at = grid_sampler(terrain, terrain_meta, local)
+    decks, deck_low, deck_qa = deck_stage.build(roads, modelled, lambda x, z: mesh_at(local.e0 + x, local.n0 - z), cfg["streets"]["junction_radius_m"])
+    road_qa["decks"] = deck_qa
+    decks["portals"], decks["passages"], road_qa["mouths"] = build_mouths(local, roads, buildings, lambda x, z: mesh_at(local.e0 + x, local.n0 - z), cfg)
+    sizes["decks.json"] = write_json(out_dir / "decks.json", decks)
     if reuse_streets:
         street_data, props = (json.loads((out_dir / f).read_text(encoding="utf-8")) for f in ("streets.json", "props.json"))
         street_qa = json.loads((processed / "runtime_qa.json").read_text(encoding="utf-8"))["streets"]
     else:
-        street_data, props, street_qa = build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers)
+        street_data, props, street_qa = build_streets(cfg, local, terrain_meta, roads, buildings, water_records, layers, mesh_at, deck_low)
+    shore = street_stage.shoreline(terrain_meta, float(cfg["streets"]["chunk_m"]), water_records)
+    sizes["shore.json"] = write_json(out_dir / "shore.json", shore)
     sizes["streets.json"] = write_json(out_dir / "streets.json", street_data)
     sizes["props.json"] = write_json(out_dir / "props.json", props)
     sizes["water.json"] = write_json(out_dir / "water.json", water_records)
@@ -690,7 +773,7 @@ def main() -> int:
         "ground": {"file": "ground.png", **ground_meta},
         "files": {"terrain": "terrain.bin", "ground": "ground.png", "buildings": "buildings.json",
                   "roads": "roads.json", "water": "water.json", "landmarks": "landmarks.json",
-                  "streets": "streets.json", "props": "props.json"},
+                  "streets": "streets.json", "shore": "shore.json", "decks": "decks.json", "props": "props.json"},
         "counts": {"buildings": len(buildings), "roads": road_qa.get("road_ways", 0),
                    "rail": road_qa.get("rail_ways", 0), "water": len(water_records),
                    "landmarks": len(landmarks["landmarks"])},

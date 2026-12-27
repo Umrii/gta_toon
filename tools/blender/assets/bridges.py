@@ -44,7 +44,7 @@ def millennium_bridge(k: SteelKit, ref) -> None:
     c = np.c_[np.interp(t, seg, line[:, 0]), np.interp(t, seg, line[:, 1])]
     for _ in range(6):
         c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
-    lift = lambda u: 5.0 + 3.7 * max(0.0, 1 - (u / 63.0) ** 2)  # noqa: E731
+    lift = lambda u: 4.70 + 4.25 * max(0.0, 1 - (u / 63.0) ** 2)  # noqa: E731  LiDAR deck: 4.7 m at the quays, 9.0 m midway
     tan = np.gradient(c, axis=0)
     tan /= np.hypot(*tan.T)[:, None]
     nrm = np.c_[-tan[:, 1], tan[:, 0]]
@@ -80,7 +80,20 @@ def millennium_bridge(k: SteelKit, ref) -> None:
             mix = lambda o, z: tuple(np.array(E(i, o, z)) * (1 - f) + np.array(E(j, o, z)) * f)  # noqa: E731
             k.strip(white, mix(3.85, -0.05), mix(4.25, 1.25), 0.28, (*n3, 0.2), (*tan[i], 0))
         k.strut(soft, E(i, 4.25, 1.28), E(j, 4.25, 1.28), 0.09, 0.07, (*n3, 0))
-    k.railing(soft, [E(i, -3.55, foot(i)) for i in range(N + 1)], 1.15, 0.45, 0.025, 0.055, 1.8, 0.05)
+    # Landings. The bank crosses each deck end at an angle, so the inner edge stops short of the quay by `gap` metres
+    # and the outer edge lies over land by `over` (measured against the mapped water edge).
+    k.gates, ends = [], []
+    for i, s, gap, over in ((0, -1, 4.7, 4.8), (N, 1, 10.2, 10.0)):
+        at = lambda o, d, i=i, s=s: (c[i, 0] + nrm[i, 0] * o + tan[i, 0] * s * d, c[i, 1] + nrm[i, 1] * o + tan[i, 1] * s * d)  # noqa: E731
+        z = lift(c[i, 0])
+        section = [E(i, o, h if h < 0.2 else 0.0) for o, h in prof]
+        for a, b in zip(section[1:-1], section[2:]):
+            k.face(white, [section[0], a, b], (*(tan[i] * s), 0))         # closes the hull
+        k.slab(mat('Concrete', 'aaa59a'), [at(-4.25, -2.5), at(-4.25, gap), at(4.25, 0.1), at(4.25, -over - 2.5)], -3.0, z - 0.08)
+        k.slab(mat('Concrete', 'aaa59a'), [at(-4.25, 0), at(-4.25, gap), at(0, 0)], z - 0.6, z, FLAGS)
+        ends.append((*at(-3.55, gap * 3.55 / 4.25), z))
+        k.gates.append([at(-3.7, -over - 2), at(-3.7, gap + 2), at(4.3, gap + 2), at(4.3, -over - 2)])
+    k.railing(soft, [ends[0], *[E(i, -3.55, foot(i)) for i in range(N + 1)], ends[1]], 1.15, 0.45, 0.025, 0.055, 1.8, 0.05)
     # Arch: kite-shaped section, about 2.6 m deep at the springings and 1.1 m at the crown.
     arch = lambda u: np.array((u, -15.0 * (1 - (u / 56.0) ** 2), 2.6 + 47.3 * (1 - (u / 56.0) ** 2)))  # noqa: E731
     M = 72
@@ -112,9 +125,9 @@ def millennium_bridge(k: SteelKit, ref) -> None:
     # Springing: tapered hubs on the tilting axis, tied into the deck ends; caissons with glazed plant rooms.
     stone, teal = mat('Concrete', 'aaa59a'), mat('Glass', '7fc4b8')
     for q, (va, vb) in ((-1, (-31.0, -3.0)), (1, (-27.0, -3.0))):
-        k.beam(white, (q * 54.6, -1.2, 3.6), (q * 61.5, 1.6, 3.6), 1.55, 16, 1.25, caps=True)
-        k.beam(dark, (q * 58.0, -0.2, 3.6), (q * 59.0, 0.2, 3.6), 1.75, 16, caps=True)
-        k.beam(white, (q * 57.0, 0.0, 3.6), (q * 60.3, 4.6, 4.3), 1.2, 10, 0.9)
+        k.beam(white, (q * 54.6, -1.2, 3.2), (q * 61.5, 1.6, 2.4), 1.55, 16, 1.1, caps=True)
+        k.beam(dark, (q * 58.0, -0.2, 2.75), (q * 59.0, 0.2, 2.65), 1.6, 16, caps=True)
+        k.beam(white, (q * 57.0, 0.0, 2.8), (q * 60.3, 4.6, 3.2), 1.2, 10, 0.9)
         x0, x1 = (q * 49.0, q * 57.5) if q > 0 else (-57.5, -49.0)
         xm = (x0 + x1) / 2
         plan = [(x0, vb), (x1, vb), (x1, va + 7), (xm, va), (x0, va + 7)]
@@ -150,6 +163,12 @@ def swing_bridge(k: SteelKit, ref) -> None:
         k.extrude(KERB, xs, lambda x: [(q * 3.6, z(x)), (q * 3.6, z(x) + 0.12), (q * 4.6, z(x) + 0.12)] if q > 0 else [(-4.6, z(x) + 0.12), (-3.6, z(x) + 0.12), (-3.6, z(x))], closed=False)
         # Footway brackets, edge beam and white lattice railing.
         k.extrude(red, xs, lambda x: [(hi - 0.18, z(x) - 0.42), (hi - 0.18, z(x) + 0.13), (hi, z(x) + 0.13), (hi, z(x) - 0.42)] if q > 0 else [(lo, z(x) - 0.42), (lo, z(x) + 0.13), (lo + 0.18, z(x) + 0.13), (lo + 0.18, z(x) - 0.42)])
+        # The raised footways run out beyond the south end as short ramps, down into the street.
+        a, b, top = (-88.0, q * 4.6), (-88.0, q * W), z(-88) + 0.12
+        A, B = (-93.0, q * 4.6, 5.7), (-93.0, q * W, 5.7)
+        k.face(FLAGS, [(*a, top), (*b, top), B, A], (0, 0, 1))
+        for u, U, o in ((a, A, -q), (b, B, q)):
+            k.face(mat('Concrete', 'aaa59a'), [(*u, top), U, (*u, 5.7)], (0, o, 0))
         k.railing(white, [(x, q * (W - 0.12), z(x) + 0.12) for x in steps(-88, 66, 5)], 1.25, 0.5, 0.045, 0.07, 2.5, 0.1, lattice=True)
     # Swinging span: two girders with a straight bottom boom and a curved top boom (LiDAR 0.8 m high at the ends, 6.4 m at the pivot).
     n = 28

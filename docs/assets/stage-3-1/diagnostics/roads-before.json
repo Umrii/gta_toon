@@ -1,0 +1,2834 @@
+{
+ "label": "before",
+ "osm_ways": 5884,
+ "drawn_ways": 5667,
+ "invalid_geometry": 0,
+ "duplicate_ways": 2,
+ "network_components": 41,
+ "largest_component_ways": 5801,
+ "node_degree": {
+  "1": 1236,
+  "2": 1718,
+  "3": 3950,
+  "4": 980,
+  "5": 31,
+  "6": 4
+ },
+ "way_ends": {
+  "junction": 9730,
+  "cul_de_sac": 509,
+  "tunnel_portal": 282,
+  "building": 247,
+  "meets_paving": 123,
+  "path_end": 123,
+  "meets_surface": 85,
+  "map_edge": 75,
+  "stops_short": 37,
+  "area_or_platform": 23
+ },
+ "crossings_on_different_levels": 196,
+ "crossings_without_node_same_level": 0,
+ "centreline_walked_km": 348.8,
+ "bare_metres": 526.5,
+ "surface_gaps": 8,
+ "surface_gaps_middle": 6,
+ "surface_gaps_on_decks": 0,
+ "surface_gaps_over_water": 2,
+ "seams": {
+  "checked": 10392,
+  "mismatched": 379
+ },
+ "stops_short": [
+  {
+   "way": "way/1414613386",
+   "class": "service",
+   "to": "way/1414612584",
+   "bare_m": 0.6,
+   "gap_m": 0.51,
+   "x": -1112.58,
+   "z": 582.04,
+   "wall_between": false
+  },
+  {
+   "way": "way/928436154",
+   "class": "service",
+   "to": "way/928436149",
+   "bare_m": 0.8,
+   "gap_m": 0.62,
+   "x": 307.11,
+   "z": 451.91,
+   "wall_between": false
+  },
+  {
+   "way": "way/176990448",
+   "class": "service",
+   "to": "way/834663918",
+   "bare_m": 0.7,
+   "gap_m": 0.71,
+   "x": 1378.18,
+   "z": -126.78,
+   "wall_between": false
+  },
+  {
+   "way": "way/997783888",
+   "class": "footway",
+   "to": "way/256920056",
+   "bare_m": 1.0,
+   "gap_m": 0.85,
+   "x": -908.88,
+   "z": 869.63,
+   "wall_between": false
+  },
+  {
+   "way": "way/1018795434",
+   "class": "service",
+   "to": "way/172351569",
+   "bare_m": 1.0,
+   "gap_m": 1.02,
+   "x": 488.08,
+   "z": -56.3,
+   "wall_between": false
+  },
+  {
+   "way": "way/521826270",
+   "class": "footway",
+   "to": "way/166624393",
+   "bare_m": 1.3,
+   "gap_m": 1.25,
+   "x": 19.46,
+   "z": -1098.16,
+   "wall_between": false
+  },
+  {
+   "way": "way/176990449",
+   "class": "service",
+   "to": "way/834663918",
+   "bare_m": 1.4,
+   "gap_m": 1.31,
+   "x": 1397.03,
+   "z": -134.61,
+   "wall_between": false
+  },
+  {
+   "way": "way/1390747142",
+   "class": "service",
+   "to": "way/1419036276",
+   "bare_m": 1.4,
+   "gap_m": 1.34,
+   "x": -290.97,
+   "z": 805.98,
+   "wall_between": false
+  },
+  {
+   "way": "way/30153059",
+   "class": "service",
+   "to": "way/30153060",
+   "bare_m": 1.3,
+   "gap_m": 1.35,
+   "x": 781.35,
+   "z": -2156.96,
+   "wall_between": false
+  },
+  {
+   "way": "way/1470392244",
+   "class": "footway",
+   "to": "way/1470392248",
+   "bare_m": 1.4,
+   "gap_m": 1.36,
+   "x": 595.27,
+   "z": -298.87,
+   "wall_between": false
+  },
+  {
+   "way": "way/651640161",
+   "class": "footway",
+   "to": "way/651640159",
+   "bare_m": 1.6,
+   "gap_m": 1.55,
+   "x": 671.54,
+   "z": -263.4,
+   "wall_between": false
+  },
+  {
+   "way": "way/651640159",
+   "class": "footway",
+   "to": "way/651640161",
+   "bare_m": 1.6,
+   "gap_m": 1.55,
+   "x": 675.24,
+   "z": -262.78,
+   "wall_between": false
+  },
+  {
+   "way": "way/172351508",
+   "class": "service",
+   "to": "way/172351524",
+   "bare_m": 2.0,
+   "gap_m": 1.89,
+   "x": 1273.46,
+   "z": 254.96,
+   "wall_between": false
+  },
+  {
+   "way": "way/245343336",
+   "class": "footway",
+   "to": "way/245210184",
+   "bare_m": 2.0,
+   "gap_m": 1.96,
+   "x": 1778.51,
+   "z": -1044.89,
+   "wall_between": false
+  },
+  {
+   "way": "way/172351560",
+   "class": "service",
+   "to": "way/172351559",
+   "bare_m": 2.4,
+   "gap_m": 2.32,
+   "x": 565.56,
+   "z": -48.11,
+   "wall_between": false
+  },
+  {
+   "way": "way/238976473",
+   "class": "footway",
+   "to": "way/2534379",
+   "bare_m": 2.0,
+   "gap_m": 2.36,
+   "x": 141.22,
+   "z": 965.99,
+   "wall_between": false
+  },
+  {
+   "way": "way/1064938395",
+   "class": "footway",
+   "to": "way/453750063",
+   "bare_m": 2.8,
+   "gap_m": 2.84,
+   "x": -37.72,
+   "z": 717.08,
+   "wall_between": false
+  },
+  {
+   "way": "way/176990450",
+   "class": "service",
+   "to": "way/834663918",
+   "bare_m": 2.9,
+   "gap_m": 2.88,
+   "x": 1363.52,
+   "z": -98.38,
+   "wall_between": false
+  },
+  {
+   "way": "way/43250510",
+   "class": "residential",
+   "to": "way/1113479541",
+   "bare_m": 0.9,
+   "gap_m": 2.95,
+   "x": 1507.19,
+   "z": -183.47,
+   "wall_between": false
+  },
+  {
+   "way": "way/400024748",
+   "class": "service",
+   "to": "way/481269526",
+   "bare_m": 3.0,
+   "gap_m": 2.96,
+   "x": 884.96,
+   "z": -438.5,
+   "wall_between": false
+  },
+  {
+   "way": "way/172351497",
+   "class": "steps",
+   "to": "way/1204036662",
+   "bare_m": 0.4,
+   "gap_m": 3.12,
+   "x": 1482.35,
+   "z": 122.89,
+   "wall_between": false
+  },
+  {
+   "way": "way/1117630165",
+   "class": "footway",
+   "to": "way/540275682",
+   "bare_m": 1.8,
+   "gap_m": 3.3,
+   "x": -225.85,
+   "z": 509.66,
+   "wall_between": false
+  },
+  {
+   "way": "way/1451386834",
+   "class": "steps",
+   "to": "way/501353897",
+   "bare_m": 2.7,
+   "gap_m": 3.44,
+   "x": -495.98,
+   "z": 90.17,
+   "wall_between": false
+  },
+  {
+   "way": "way/539054207",
+   "class": "service",
+   "to": "way/1056030169",
+   "bare_m": 3.5,
+   "gap_m": 3.45,
+   "x": -205.9,
+   "z": -523.85,
+   "wall_between": false
+  },
+  {
+   "way": "way/68876136",
+   "class": "residential",
+   "to": "way/1337791037",
+   "bare_m": 1.5,
+   "gap_m": 3.49,
+   "x": -1316.79,
+   "z": -102.66,
+   "wall_between": false
+  },
+  {
+   "way": "way/38101985",
+   "class": "cycleway",
+   "to": "way/703492734",
+   "bare_m": 1.5,
+   "gap_m": 3.53,
+   "x": 1552.92,
+   "z": 259.53,
+   "wall_between": false
+  },
+  {
+   "way": "way/172351490",
+   "class": "service",
+   "to": "way/172351524",
+   "bare_m": 3.8,
+   "gap_m": 3.73,
+   "x": 1261.11,
+   "z": 255.65,
+   "wall_between": false
+  },
+  {
+   "way": "way/850520771",
+   "class": "track",
+   "to": "way/59616811",
+   "bare_m": 3.7,
+   "gap_m": 3.76,
+   "x": 1026.12,
+   "z": 961.06,
+   "wall_between": false
+  },
+  {
+   "way": "way/59616811",
+   "class": "cycleway",
+   "to": "way/850520771",
+   "bare_m": 3.8,
+   "gap_m": 3.76,
+   "x": 1032.63,
+   "z": 961.03,
+   "wall_between": false
+  },
+  {
+   "way": "way/161182861",
+   "class": "service",
+   "to": "way/690938775",
+   "bare_m": 4.0,
+   "gap_m": 3.8,
+   "x": -84.21,
+   "z": -235.78,
+   "wall_between": true
+  },
+  {
+   "way": "way/36529623",
+   "class": "service",
+   "to": "way/539054183",
+   "bare_m": 3.8,
+   "gap_m": 3.8,
+   "x": -665.61,
+   "z": -924.55,
+   "wall_between": false
+  },
+  {
+   "way": "way/1315572496",
+   "class": "footway",
+   "to": "way/892480163",
+   "bare_m": 3.7,
+   "gap_m": 3.83,
+   "x": 92.87,
+   "z": -490.18,
+   "wall_between": false
+  },
+  {
+   "way": "way/539054205",
+   "class": "service",
+   "to": "way/1056030169",
+   "bare_m": 3.9,
+   "gap_m": 3.85,
+   "x": -196.07,
+   "z": -516.19,
+   "wall_between": false
+  },
+  {
+   "way": "way/1414145353",
+   "class": "footway",
+   "to": "way/160507158",
+   "bare_m": 3.9,
+   "gap_m": 3.88,
+   "x": -1177.02,
+   "z": 491.8,
+   "wall_between": false
+  },
+  {
+   "way": "way/837859807",
+   "class": "service",
+   "to": "way/851912863",
+   "bare_m": 3.9,
+   "gap_m": 3.91,
+   "x": 597.75,
+   "z": 938.57,
+   "wall_between": false
+  },
+  {
+   "way": "way/400024749",
+   "class": "steps",
+   "to": "way/400024750",
+   "bare_m": 2.7,
+   "gap_m": 3.91,
+   "x": 858.24,
+   "z": -529.73,
+   "wall_between": false
+  },
+  {
+   "way": "way/1293133051",
+   "class": "service",
+   "to": "way/143489180",
+   "bare_m": 3.8,
+   "gap_m": 3.92,
+   "x": 1240.64,
+   "z": -1952.94,
+   "wall_between": false
+  }
+ ],
+ "tunnel_portals": [
+  {
+   "way": "way/1033101055",
+   "class": "service",
+   "kind": "covered",
+   "x": -521.66,
+   "z": 879.13
+  },
+  {
+   "way": "way/1348736970",
+   "class": "footway",
+   "kind": "yes",
+   "x": -579.75,
+   "z": 858.62
+  },
+  {
+   "way": "way/453765955",
+   "class": "footway",
+   "kind": "yes",
+   "x": -593.17,
+   "z": 848.81
+  },
+  {
+   "way": "way/453765955",
+   "class": "footway",
+   "kind": "yes",
+   "x": -575.21,
+   "z": 774.63
+  },
+  {
+   "way": "way/453771959",
+   "class": "footway",
+   "kind": "yes",
+   "x": -567.5,
+   "z": 765.1
+  },
+  {
+   "way": "way/453765951",
+   "class": "service",
+   "kind": "covered",
+   "x": -486.34,
+   "z": 827.26
+  },
+  {
+   "way": "way/951247057",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -1017.28,
+   "z": 798.91
+  },
+  {
+   "way": "way/1007460411",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -995.65,
+   "z": 783.23
+  },
+  {
+   "way": "way/540275668",
+   "class": "footway",
+   "kind": "yes",
+   "x": -232.59,
+   "z": 607.65
+  },
+  {
+   "way": "way/540275671",
+   "class": "footway",
+   "kind": "yes",
+   "x": -253.81,
+   "z": 570.17
+  },
+  {
+   "way": "way/735299067",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -190.37,
+   "z": 520.17
+  },
+  {
+   "way": "way/44394786",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -140.65,
+   "z": 513.47
+  },
+  {
+   "way": "way/735299070",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -138.02,
+   "z": 508.35
+  },
+  {
+   "way": "way/44394826",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -192.37,
+   "z": 513.65
+  },
+  {
+   "way": "way/454893656",
+   "class": "service",
+   "kind": "yes",
+   "x": -281.25,
+   "z": 484.81
+  },
+  {
+   "way": "way/165456834",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -190.12,
+   "z": 470.57
+  },
+  {
+   "way": "way/454893658",
+   "class": "service",
+   "kind": "yes",
+   "x": -281.89,
+   "z": 467.57
+  },
+  {
+   "way": "way/1149713181",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -588.4,
+   "z": 572.41
+  },
+  {
+   "way": "way/1035378539",
+   "class": "service",
+   "kind": "yes",
+   "x": -571.39,
+   "z": 501.55
+  },
+  {
+   "way": "way/41221418",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -592.74,
+   "z": 555.82
+  },
+  {
+   "way": "way/1182756512",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -703.52,
+   "z": 356.61
+  },
+  {
+   "way": "way/1182756515",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -709.16,
+   "z": 355.49
+  },
+  {
+   "way": "way/1182756516",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -700.07,
+   "z": 339.81
+  },
+  {
+   "way": "way/1182756518",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -708.24,
+   "z": 338.22
+  },
+  {
+   "way": "way/1470092294",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -397.44,
+   "z": 322.42
+  },
+  {
+   "way": "way/230845565",
+   "class": "residential",
+   "kind": "yes",
+   "x": -850.75,
+   "z": 312.27
+  },
+  {
+   "way": "way/460756026",
+   "class": "residential",
+   "kind": "yes",
+   "x": -847.37,
+   "z": 298.61
+  },
+  {
+   "way": "way/455100820",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -441.28,
+   "z": 269.44
+  },
+  {
+   "way": "way/1241283213",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -402.38,
+   "z": 270.89
+  },
+  {
+   "way": "way/232761384",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -438.27,
+   "z": 262.37
+  },
+  {
+   "way": "way/1258957906",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -421.55,
+   "z": 231.61
+  },
+  {
+   "way": "way/232563665",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -421.8,
+   "z": 222.93
+  },
+  {
+   "way": "way/1241283207",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -352.78,
+   "z": 247.02
+  },
+  {
+   "way": "way/497561508",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -366.38,
+   "z": 245.71
+  },
+  {
+   "way": "way/137378065",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -363.37,
+   "z": 243.13
+  },
+  {
+   "way": "way/137354725",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -465.08,
+   "z": 171.35
+  },
+  {
+   "way": "way/137354722",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -470.44,
+   "z": 168.56
+  },
+  {
+   "way": "way/455105390",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -453.83,
+   "z": 149.3
+  },
+  {
+   "way": "way/455105388",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -459.12,
+   "z": 146.51
+  },
+  {
+   "way": "way/498851853",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -407.36,
+   "z": 146.64
+  },
+  {
+   "way": "way/498851853",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -422.11,
+   "z": 137.64
+  },
+  {
+   "way": "way/909189287",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -396.48,
+   "z": 154.9
+  },
+  {
+   "way": "way/455107333",
+   "class": "service",
+   "kind": "yes",
+   "x": -389.1,
+   "z": 62.52
+  },
+  {
+   "way": "way/738154266",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -749.61,
+   "z": 60.3
+  },
+  {
+   "way": "way/1258966459",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -446.26,
+   "z": 124.23
+  },
+  {
+   "way": "way/455107329",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -435.32,
+   "z": 104.96
+  },
+  {
+   "way": "way/455107331",
+   "class": "service",
+   "kind": "yes",
+   "x": -421.13,
+   "z": 75.1
+  },
+  {
+   "way": "way/400848859",
+   "class": "service",
+   "kind": "yes",
+   "x": -409.53,
+   "z": 53.18
+  },
+  {
+   "way": "way/1209971321",
+   "class": "footway",
+   "kind": "yes",
+   "x": 505.17,
+   "z": 911.61
+  },
+  {
+   "way": "way/277926941",
+   "class": "footway",
+   "kind": "yes",
+   "x": 515.92,
+   "z": 900.25
+  },
+  {
+   "way": "way/277926941",
+   "class": "footway",
+   "kind": "yes",
+   "x": 535.32,
+   "z": 880.75
+  },
+  {
+   "way": "way/851903295",
+   "class": "footway",
+   "kind": "yes",
+   "x": 462.14,
+   "z": 927.81
+  },
+  {
+   "way": "way/694136631",
+   "class": "path",
+   "kind": "yes",
+   "x": 378.13,
+   "z": 953.02
+  },
+  {
+   "way": "way/352145161",
+   "class": "footway",
+   "kind": "below ground",
+   "x": 360.73,
+   "z": 880.25
+  },
+  {
+   "way": "way/1165455567",
+   "class": "footway",
+   "kind": "yes",
+   "x": 465.57,
+   "z": 917.14
+  },
+  {
+   "way": "way/352146605",
+   "class": "steps",
+   "kind": "below ground",
+   "x": 376.27,
+   "z": 862.82
+  },
+  {
+   "way": "way/135706987",
+   "class": "tertiary",
+   "kind": "yes",
+   "x": 43.9,
+   "z": 530.75
+  },
+  {
+   "way": "way/30198376",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 139.41,
+   "z": 483.08
+  },
+  {
+   "way": "way/11018611",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 493.5,
+   "z": 522.64
+  },
+  {
+   "way": "way/171963790",
+   "class": "footway",
+   "kind": "yes",
+   "x": 519.45,
+   "z": 507.49
+  },
+  {
+   "way": "way/171963793",
+   "class": "footway",
+   "kind": "yes",
+   "x": 516.86,
+   "z": 503.98
+  },
+  {
+   "way": "way/453728055",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 303.97,
+   "z": 498.31
+  },
+  {
+   "way": "way/1117924411",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": 490.64,
+   "z": 518.14
+  },
+  {
+   "way": "way/1183470463",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 450.94,
+   "z": 467.91
+  },
+  {
+   "way": "way/193231982",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 458.24,
+   "z": 462.7
+  },
+  {
+   "way": "way/353928751",
+   "class": "service",
+   "kind": "yes",
+   "x": 204.42,
+   "z": 383.74
+  },
+  {
+   "way": "way/353928753",
+   "class": "service",
+   "kind": "yes",
+   "x": 215.26,
+   "z": 380.31
+  },
+  {
+   "way": "way/353928748",
+   "class": "footway",
+   "kind": "below ground",
+   "x": 221.58,
+   "z": 367.21
+  },
+  {
+   "way": "way/647424339",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": 254.37,
+   "z": 353.11
+  },
+  {
+   "way": "way/2570541",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 273.22,
+   "z": 305.74
+  },
+  {
+   "way": "way/647424336",
+   "class": "steps",
+   "kind": "below ground",
+   "x": 242.49,
+   "z": 359.4
+  },
+  {
+   "way": "way/46782211",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 282.6,
+   "z": 303.59
+  },
+  {
+   "way": "way/353928750",
+   "class": "footway",
+   "kind": "below ground",
+   "x": 239.63,
+   "z": 354.51
+  },
+  {
+   "way": "way/1043381502",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": 307.33,
+   "z": 340.88
+  },
+  {
+   "way": "way/171991159",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 332.49,
+   "z": 287.72
+  },
+  {
+   "way": "way/837865887",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 333.33,
+   "z": 270.58
+  },
+  {
+   "way": "way/837865887",
+   "class": "footway",
+   "kind": "yes",
+   "x": 331.44,
+   "z": 267.03
+  },
+  {
+   "way": "way/171959854",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 460.59,
+   "z": 299.24
+  },
+  {
+   "way": "way/1436923520",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 299.15,
+   "z": 262.79
+  },
+  {
+   "way": "way/1198129808",
+   "class": "steps",
+   "kind": "yes",
+   "x": 305.44,
+   "z": 259.93
+  },
+  {
+   "way": "way/1198129806",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": 303.16,
+   "z": 259.49
+  },
+  {
+   "way": "way/397273459",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 308.22,
+   "z": 219.8
+  },
+  {
+   "way": "way/397273459",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 318.82,
+   "z": 202.67
+  },
+  {
+   "way": "way/717611302",
+   "class": "primary",
+   "kind": "building_passage",
+   "x": 238.95,
+   "z": 195.32
+  },
+  {
+   "way": "way/1043381501",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 128.38,
+   "z": 487.55
+  },
+  {
+   "way": "way/702208935",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -0.72,
+   "z": 486.66
+  },
+  {
+   "way": "way/702208936",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 7.75,
+   "z": 479.88
+  },
+  {
+   "way": "way/656185759",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 32.01,
+   "z": 421.15
+  },
+  {
+   "way": "way/1424669786",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 70.78,
+   "z": 340.35
+  },
+  {
+   "way": "way/741087965",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 80.77,
+   "z": 333.31
+  },
+  {
+   "way": "way/741087957",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 59.44,
+   "z": 317.81
+  },
+  {
+   "way": "way/656185760",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 47.42,
+   "z": 412.16
+  },
+  {
+   "way": "way/303342184",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 3.5,
+   "z": 364.6
+  },
+  {
+   "way": "way/1267943347",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 11.51,
+   "z": 359.41
+  },
+  {
+   "way": "way/742719417",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 54.72,
+   "z": 323.1
+  },
+  {
+   "way": "way/303343204",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -9.76,
+   "z": 283.76
+  },
+  {
+   "way": "way/313991776",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -4.57,
+   "z": 277.22
+  },
+  {
+   "way": "way/313991776",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 10.89,
+   "z": 258.11
+  },
+  {
+   "way": "way/313991773",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 16.52,
+   "z": 250.83
+  },
+  {
+   "way": "way/313991773",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 31.19,
+   "z": 232.18
+  },
+  {
+   "way": "way/313991779",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 27.29,
+   "z": 227.36
+  },
+  {
+   "way": "way/1267939949",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 17.66,
+   "z": 199.25
+  },
+  {
+   "way": "way/741087962",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 100.98,
+   "z": 286.94
+  },
+  {
+   "way": "way/741087963",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 109.99,
+   "z": 279.1
+  },
+  {
+   "way": "way/455087796",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -76.39,
+   "z": 258.89
+  },
+  {
+   "way": "way/1340163939",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -56.75,
+   "z": 254.11
+  },
+  {
+   "way": "way/455087797",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -69.54,
+   "z": 245.94
+  },
+  {
+   "way": "way/1267939951",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 9.18,
+   "z": 190.74
+  },
+  {
+   "way": "way/31866148",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -330.78,
+   "z": 423.28
+  },
+  {
+   "way": "way/1182779733",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -347.49,
+   "z": 404.81
+  },
+  {
+   "way": "way/454893648",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -316.18,
+   "z": 406.73
+  },
+  {
+   "way": "way/1182779731",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -341.97,
+   "z": 397.05
+  },
+  {
+   "way": "way/454893651",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -191.73,
+   "z": 455.56
+  },
+  {
+   "way": "way/1340163937",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -61.34,
+   "z": 263.79
+  },
+  {
+   "way": "way/498349018",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -393.79,
+   "z": 316.83
+  },
+  {
+   "way": "way/498527570",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -382.29,
+   "z": 296.37
+  },
+  {
+   "way": "way/1241283214",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -395.44,
+   "z": 275.42
+  },
+  {
+   "way": "way/497561509",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -389.41,
+   "z": 291.71
+  },
+  {
+   "way": "way/497561511",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -386.27,
+   "z": 260.7
+  },
+  {
+   "way": "way/1241283208",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -369.89,
+   "z": 252.33
+  },
+  {
+   "way": "way/230834258",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -164.13,
+   "z": 183.68
+  },
+  {
+   "way": "way/455481983",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -159.2,
+   "z": 169.73
+  },
+  {
+   "way": "way/1159690583",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 354.72,
+   "z": 258.91
+  },
+  {
+   "way": "way/171991157",
+   "class": "footway",
+   "kind": "yes",
+   "x": 322.82,
+   "z": 249.61
+  },
+  {
+   "way": "way/830416769",
+   "class": "primary",
+   "kind": "building_passage",
+   "x": 258.54,
+   "z": 188.01
+  },
+  {
+   "way": "way/1203053666",
+   "class": "steps",
+   "kind": "yes",
+   "x": 231.39,
+   "z": 191.17
+  },
+  {
+   "way": "way/1159690580",
+   "class": "footway",
+   "kind": "yes",
+   "x": 435.07,
+   "z": 156.32
+  },
+  {
+   "way": "way/1159690581",
+   "class": "footway",
+   "kind": "yes",
+   "x": 441.08,
+   "z": 146.19
+  },
+  {
+   "way": "way/772241392",
+   "class": "unclassified",
+   "kind": "yes",
+   "x": 438.07,
+   "z": 151.47
+  },
+  {
+   "way": "way/46782161",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 329.87,
+   "z": 184.75
+  },
+  {
+   "way": "way/46783700",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 341.02,
+   "z": 184.14
+  },
+  {
+   "way": "way/772241389",
+   "class": "footway",
+   "kind": "yes",
+   "x": 410.92,
+   "z": 106.43
+  },
+  {
+   "way": "way/1313962928",
+   "class": "unclassified",
+   "kind": "yes",
+   "x": 416.27,
+   "z": 104.37
+  },
+  {
+   "way": "way/171959852",
+   "class": "footway",
+   "kind": "yes",
+   "x": 418.77,
+   "z": 96.89
+  },
+  {
+   "way": "way/939067975",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": -212.19,
+   "z": -48.2
+  },
+  {
+   "way": "way/4725794",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": -257.75,
+   "z": -51.61
+  },
+  {
+   "way": "way/1361717401",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -237.97,
+   "z": -172.26
+  },
+  {
+   "way": "way/172351563",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 1096.27,
+   "z": 164.54
+  },
+  {
+   "way": "way/403098722",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 491.95,
+   "z": 271.39
+  },
+  {
+   "way": "way/822231388",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 576.94,
+   "z": 81.2
+  },
+  {
+   "way": "way/599373246",
+   "class": "path",
+   "kind": "yes",
+   "x": 1429.71,
+   "z": 149.56
+  },
+  {
+   "way": "way/734283173",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 1100.92,
+   "z": 160.59
+  },
+  {
+   "way": "way/865978861",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 1278.06,
+   "z": 97.54
+  },
+  {
+   "way": "way/865978860",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 1285.67,
+   "z": 96.98
+  },
+  {
+   "way": "way/1198803954",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 1312.04,
+   "z": 68.59
+  },
+  {
+   "way": "way/1198803950",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 1313.21,
+   "z": 78.02
+  },
+  {
+   "way": "way/1198803947",
+   "class": "service",
+   "kind": "below ground",
+   "x": 1316.53,
+   "z": 62.95
+  },
+  {
+   "way": "way/410870389",
+   "class": "residential",
+   "kind": "building_passage",
+   "x": 1731.53,
+   "z": -143.92
+  },
+  {
+   "way": "way/84980881",
+   "class": "residential",
+   "kind": "building_passage",
+   "x": 1733.77,
+   "z": -150.3
+  },
+  {
+   "way": "way/850049017",
+   "class": "service",
+   "kind": "yes",
+   "x": 1118.97,
+   "z": -202.43
+  },
+  {
+   "way": "way/12127167",
+   "class": "unclassified",
+   "kind": "yes",
+   "x": 1102.3,
+   "z": -240.02
+  },
+  {
+   "way": "way/721915337",
+   "class": "service",
+   "kind": "yes",
+   "x": 1116.62,
+   "z": -298.58
+  },
+  {
+   "way": "way/651607329",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 878.1,
+   "z": -364.97
+  },
+  {
+   "way": "way/558339160",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 889.63,
+   "z": -365.9
+  },
+  {
+   "way": "way/145626516",
+   "class": "service",
+   "kind": "yes",
+   "x": 1125.66,
+   "z": -307.82
+  },
+  {
+   "way": "way/48837332",
+   "class": "steps",
+   "kind": "yes",
+   "x": -2.51,
+   "z": 1.0
+  },
+  {
+   "way": "way/1462456345",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 99.28,
+   "z": -161.56
+  },
+  {
+   "way": "way/1462456344",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": 135.0,
+   "z": -178.7
+  },
+  {
+   "way": "way/736172794",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 188.75,
+   "z": -168.61
+  },
+  {
+   "way": "way/400886690",
+   "class": "cycleway",
+   "kind": "building_passage",
+   "x": 185.7,
+   "z": -167.61
+  },
+  {
+   "way": "way/736218574",
+   "class": "footway",
+   "kind": "yes",
+   "x": 161.81,
+   "z": -176.3
+  },
+  {
+   "way": "way/957357359",
+   "class": "tertiary",
+   "kind": "building_passage",
+   "x": 174.84,
+   "z": -163.85
+  },
+  {
+   "way": "way/400886685",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 168.09,
+   "z": -185.36
+  },
+  {
+   "way": "way/400886685",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 139.76,
+   "z": -175.71
+  },
+  {
+   "way": "way/400886691",
+   "class": "tertiary",
+   "kind": "building_passage",
+   "x": 161.12,
+   "z": -207.98
+  },
+  {
+   "way": "way/692041976",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": 123.81,
+   "z": -209.98
+  },
+  {
+   "way": "way/830416773",
+   "class": "unclassified",
+   "kind": "yes",
+   "x": 345.56,
+   "z": -73.06
+  },
+  {
+   "way": "way/170760191",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 402.47,
+   "z": -115.38
+  },
+  {
+   "way": "way/46783663",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 394.54,
+   "z": -117.27
+  },
+  {
+   "way": "way/170749945",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 269.95,
+   "z": -212.67
+  },
+  {
+   "way": "way/736172786",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 234.31,
+   "z": -200.7
+  },
+  {
+   "way": "way/1255033894",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": 175.84,
+   "z": -205.33
+  },
+  {
+   "way": "way/1462456342",
+   "class": "footway",
+   "kind": "yes",
+   "x": 155.97,
+   "z": -206.55
+  },
+  {
+   "way": "way/1462456343",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 174.26,
+   "z": -210.25
+  },
+  {
+   "way": "way/736172785",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 322.79,
+   "z": -249.8
+  },
+  {
+   "way": "way/60221728",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 418.77,
+   "z": -204.36
+  },
+  {
+   "way": "way/170760188",
+   "class": "motorway",
+   "kind": "yes",
+   "x": 410.5,
+   "z": -206.41
+  },
+  {
+   "way": "way/48837926",
+   "class": "steps",
+   "kind": "below ground",
+   "x": 0.35,
+   "z": -42.39
+  },
+  {
+   "way": "way/1453153566",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -41.28,
+   "z": -340.87
+  },
+  {
+   "way": "way/1453153564",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -28.98,
+   "z": -343.93
+  },
+  {
+   "way": "way/995540125",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 79.85,
+   "z": -538.25
+  },
+  {
+   "way": "way/236455761",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": 68.73,
+   "z": -591.96
+  },
+  {
+   "way": "way/1217083889",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 99.49,
+   "z": -539.42
+  },
+  {
+   "way": "way/539054211",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 77.92,
+   "z": -590.68
+  },
+  {
+   "way": "way/539054217",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 97.5,
+   "z": -591.23
+  },
+  {
+   "way": "way/539054217",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 175.52,
+   "z": -592.98
+  },
+  {
+   "way": "way/145418396",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 319.0,
+   "z": -274.0
+  },
+  {
+   "way": "way/30702048",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": 313.91,
+   "z": -290.9
+  },
+  {
+   "way": "way/736172779",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 296.75,
+   "z": -288.39
+  },
+  {
+   "way": "way/1033369175",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": 297.74,
+   "z": -285.14
+  },
+  {
+   "way": "way/383327666",
+   "class": "cycleway",
+   "kind": "building_passage",
+   "x": 170.07,
+   "z": -211.36
+  },
+  {
+   "way": "way/736172789",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 312.97,
+   "z": -294.05
+  },
+  {
+   "way": "way/147020692",
+   "class": "cycleway",
+   "kind": "building_passage",
+   "x": 348.39,
+   "z": -397.22
+  },
+  {
+   "way": "way/401595506",
+   "class": "cycleway",
+   "kind": "building_passage",
+   "x": 338.56,
+   "z": -408.99
+  },
+  {
+   "way": "way/170748478",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 303.62,
+   "z": -481.67
+  },
+  {
+   "way": "way/737438902",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 299.53,
+   "z": -495.3
+  },
+  {
+   "way": "way/145418862",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 265.39,
+   "z": -651.02
+  },
+  {
+   "way": "way/541154446",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -134.43,
+   "z": -556.69
+  },
+  {
+   "way": "way/1194967213",
+   "class": "service",
+   "kind": "yes",
+   "x": -81.6,
+   "z": -590.78
+  },
+  {
+   "way": "way/479524567",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -109.08,
+   "z": -661.74
+  },
+  {
+   "way": "way/146416266",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 58.5,
+   "z": -590.09
+  },
+  {
+   "way": "way/883156214",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": 180.64,
+   "z": -593.06
+  },
+  {
+   "way": "way/236455762",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 65.89,
+   "z": -611.57
+  },
+  {
+   "way": "way/412720174",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 62.58,
+   "z": -612.31
+  },
+  {
+   "way": "way/401595500",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -94.1,
+   "z": -707.13
+  },
+  {
+   "way": "way/401595500",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -116.18,
+   "z": -732.96
+  },
+  {
+   "way": "way/866084772",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -81.46,
+   "z": -770.4
+  },
+  {
+   "way": "way/383611365",
+   "class": "secondary",
+   "kind": "building_passage",
+   "x": -85.42,
+   "z": -766.4
+  },
+  {
+   "way": "way/1091241707",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -95.66,
+   "z": -758.48
+  },
+  {
+   "way": "way/355525040",
+   "class": "footway",
+   "kind": "yes",
+   "x": 727.57,
+   "z": -604.09
+  },
+  {
+   "way": "way/355525037",
+   "class": "footway",
+   "kind": "yes",
+   "x": 716.0,
+   "z": -608.1
+  },
+  {
+   "way": "way/304986310",
+   "class": "footway",
+   "kind": "yes",
+   "x": 537.42,
+   "z": -790.45
+  },
+  {
+   "way": "way/5046581",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 491.28,
+   "z": -835.6
+  },
+  {
+   "way": "way/23396335",
+   "class": "footway",
+   "kind": "yes",
+   "x": 531.44,
+   "z": -818.08
+  },
+  {
+   "way": "way/851512362",
+   "class": "unclassified",
+   "kind": "building_passage",
+   "x": 467.28,
+   "z": -829.85
+  },
+  {
+   "way": "way/865760870",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 431.91,
+   "z": -895.28
+  },
+  {
+   "way": "way/865760870",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 461.37,
+   "z": -840.79
+  },
+  {
+   "way": "way/851512363",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 499.44,
+   "z": -840.04
+  },
+  {
+   "way": "way/1318852518",
+   "class": "footway",
+   "kind": "yes",
+   "x": 500.36,
+   "z": -964.43
+  },
+  {
+   "way": "way/869066070",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -95.13,
+   "z": -787.18
+  },
+  {
+   "way": "way/15721236",
+   "class": "footway",
+   "kind": "yes",
+   "x": -114.52,
+   "z": -773.64
+  },
+  {
+   "way": "way/725779874",
+   "class": "path",
+   "kind": "building_passage",
+   "x": -86.99,
+   "z": -959.58
+  },
+  {
+   "way": "way/447038586",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": 73.44,
+   "z": -991.81
+  },
+  {
+   "way": "way/1122300664",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": 74.8,
+   "z": -1035.8
+  },
+  {
+   "way": "way/521826270",
+   "class": "footway",
+   "kind": "yes",
+   "x": -0.68,
+   "z": -1178.57
+  },
+  {
+   "way": "way/1301138195",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": 16.36,
+   "z": -1182.77
+  },
+  {
+   "way": "way/521826272",
+   "class": "footway",
+   "kind": "yes",
+   "x": -29.17,
+   "z": -1171.82
+  },
+  {
+   "way": "way/401595498",
+   "class": "secondary",
+   "kind": "building_passage",
+   "x": -245.29,
+   "z": -175.64
+  },
+  {
+   "way": "way/1361717396",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -225.97,
+   "z": -194.95
+  },
+  {
+   "way": "way/161182809",
+   "class": "secondary",
+   "kind": "building_passage",
+   "x": -234.5,
+   "z": -198.29
+  },
+  {
+   "way": "way/455518242",
+   "class": "service",
+   "kind": "yes",
+   "x": -463.13,
+   "z": -304.15
+  },
+  {
+   "way": "way/455518246",
+   "class": "service",
+   "kind": "yes",
+   "x": -473.03,
+   "z": -297.63
+  },
+  {
+   "way": "way/455518246",
+   "class": "service",
+   "kind": "yes",
+   "x": -531.05,
+   "z": -380.37
+  },
+  {
+   "way": "way/455518241",
+   "class": "service",
+   "kind": "yes",
+   "x": -521.83,
+   "z": -386.53
+  },
+  {
+   "way": "way/300789393",
+   "class": "footway",
+   "kind": "yes",
+   "x": -278.55,
+   "z": -405.91
+  },
+  {
+   "way": "way/1242174621",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -215.31,
+   "z": -363.87
+  },
+  {
+   "way": "way/1242174620",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -210.41,
+   "z": -372.38
+  },
+  {
+   "way": "way/455526326",
+   "class": "footway",
+   "kind": "yes",
+   "x": -275.13,
+   "z": -411.21
+  },
+  {
+   "way": "way/541154447",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -134.69,
+   "z": -480.94
+  },
+  {
+   "way": "way/541154449",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -127.42,
+   "z": -490.74
+  },
+  {
+   "way": "way/376667419",
+   "class": "service",
+   "kind": "yes",
+   "x": -100.29,
+   "z": -574.45
+  },
+  {
+   "way": "way/541154444",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -157.93,
+   "z": -582.62
+  },
+  {
+   "way": "way/541154444",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -140.13,
+   "z": -562.94
+  },
+  {
+   "way": "way/541154442",
+   "class": "steps",
+   "kind": "building_passage",
+   "x": -163.74,
+   "z": -589.09
+  },
+  {
+   "way": "way/413430827",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -190.26,
+   "z": -617.56
+  },
+  {
+   "way": "way/413430825",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -146.82,
+   "z": -628.07
+  },
+  {
+   "way": "way/1090998223",
+   "class": "footway",
+   "kind": "yes",
+   "x": -144.05,
+   "z": -630.56
+  },
+  {
+   "way": "way/1194967207",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -201.63,
+   "z": -629.65
+  },
+  {
+   "way": "way/1194967211",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -99.28,
+   "z": -670.52
+  },
+  {
+   "way": "way/251485171",
+   "class": "pedestrian",
+   "kind": "building_passage",
+   "x": -78.29,
+   "z": -689.52
+  },
+  {
+   "way": "way/45554022",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -154.8,
+   "z": -636.23
+  },
+  {
+   "way": "way/1090998224",
+   "class": "footway",
+   "kind": "yes",
+   "x": -151.95,
+   "z": -638.79
+  },
+  {
+   "way": "way/479524569",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -137.42,
+   "z": -691.26
+  },
+  {
+   "way": "way/588177114",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -187.65,
+   "z": -784.39
+  },
+  {
+   "way": "way/1091241708",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -93.25,
+   "z": -760.72
+  },
+  {
+   "way": "way/1090966415",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -90.31,
+   "z": -763.47
+  },
+  {
+   "way": "way/1091241706",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -108.47,
+   "z": -773.56
+  },
+  {
+   "way": "way/1090966414",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -102.46,
+   "z": -779.16
+  },
+  {
+   "way": "way/1090998228",
+   "class": "footway",
+   "kind": "yes",
+   "x": -133.42,
+   "z": -756.38
+  },
+  {
+   "way": "way/401595503",
+   "class": "service",
+   "kind": "building_passage",
+   "x": -125.51,
+   "z": -742.93
+  },
+  {
+   "way": "way/588177115",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -201.1,
+   "z": -799.02
+  },
+  {
+   "way": "way/1160285016",
+   "class": "footway",
+   "kind": "below ground",
+   "x": -610.43,
+   "z": -717.87
+  },
+  {
+   "way": "way/162610644",
+   "class": "footway",
+   "kind": "below ground",
+   "x": -658.44,
+   "z": -856.17
+  },
+  {
+   "way": "way/1090998233",
+   "class": "footway",
+   "kind": "yes",
+   "x": -155.02,
+   "z": -821.09
+  },
+  {
+   "way": "way/588177119",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": -165.25,
+   "z": -825.92
+  },
+  {
+   "way": "way/2542429",
+   "class": "secondary",
+   "kind": "building_passage",
+   "x": -98.5,
+   "z": -783.58
+  },
+  {
+   "way": "way/4925996",
+   "class": "service",
+   "kind": "yes",
+   "x": -193.42,
+   "z": -998.47
+  },
+  {
+   "way": "way/438189714",
+   "class": "cycleway",
+   "kind": "yes",
+   "x": -49.47,
+   "z": -1167.13
+  },
+  {
+   "way": "way/1256474736",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 829.62,
+   "z": -427.67
+  },
+  {
+   "way": "way/481269527",
+   "class": "footway",
+   "kind": "building_passage",
+   "x": 840.58,
+   "z": -428.85
+  },
+  {
+   "way": "way/133081818",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 825.86,
+   "z": -1154.54
+  },
+  {
+   "way": "way/692007975",
+   "class": "service",
+   "kind": "building_passage",
+   "x": 824.15,
+   "z": -1157.27
+  },
+  {
+   "way": "way/94017550",
+   "class": "trunk",
+   "kind": "yes",
+   "x": 1350.29,
+   "z": -1616.55
+  },
+  {
+   "way": "way/2543102",
+   "class": "trunk",
+   "kind": "yes",
+   "x": 1346.07,
+   "z": -1622.47
+  },
+  {
+   "way": "way/26395942",
+   "class": "residential",
+   "kind": "building_passage",
+   "x": 1753.2,
+   "z": -1987.46
+  },
+  {
+   "way": "way/891562810",
+   "class": "footway",
+   "kind": "yes",
+   "x": 1324.0,
+   "z": -1946.05
+  },
+  {
+   "way": "way/94017557",
+   "class": "trunk",
+   "kind": "yes",
+   "x": 1265.77,
+   "z": -1549.31
+  },
+  {
+   "way": "way/661916463",
+   "class": "trunk",
+   "kind": "yes",
+   "x": 1259.36,
+   "z": -1556.78
+  },
+  {
+   "way": "way/863034991",
+   "class": "residential",
+   "kind": "building_passage",
+   "x": 1762.15,
+   "z": -1989.25
+  },
+  {
+   "way": "way/143489204",
+   "class": "footway",
+   "kind": "yes",
+   "x": 1314.3,
+   "z": -1946.86
+  },
+  {
+   "way": "way/366302842",
+   "class": "footway",
+   "kind": "yes",
+   "x": 164.49,
+   "z": -2205.0
+  },
+  {
+   "way": "way/366302844",
+   "class": "steps",
+   "kind": "yes",
+   "x": 187.6,
+   "z": -2216.81
+  }
+ ],
+ "same_level_crossings": [],
+ "gaps": [
+  {
+   "way": "way/291246372",
+   "class": "footway",
+   "deck": false,
+   "length_m": 154.5,
+   "x": 514.7,
+   "z": 538.9,
+   "over_water": true,
+   "cause": "cul_de_sac_tip"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 104.0,
+   "x": 1352.1,
+   "z": -1889.3,
+   "over_water": false,
+   "cause": "middle"
+  },
+  {
+   "way": "way/299924337",
+   "class": "footway",
+   "deck": false,
+   "length_m": 97.5,
+   "x": 955.5,
+   "z": 326.9,
+   "over_water": true,
+   "cause": "cul_de_sac_tip"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 95.5,
+   "x": 1312.7,
+   "z": -1982.5,
+   "over_water": false,
+   "cause": "middle"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 38.0,
+   "x": 1314.1,
+   "z": -2079.3,
+   "over_water": false,
+   "cause": "middle"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 25.0,
+   "x": 1308.8,
+   "z": -2044.8,
+   "over_water": false,
+   "cause": "middle"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 7.5,
+   "x": 1385.2,
+   "z": -1841.6,
+   "over_water": false,
+   "cause": "middle"
+  },
+  {
+   "way": "way/32434297",
+   "class": "pedestrian",
+   "deck": false,
+   "length_m": 4.5,
+   "x": 1390.2,
+   "z": -1834.8,
+   "over_water": false,
+   "cause": "middle"
+  }
+ ],
+ "seam_mismatches": [
+  {
+   "chunk": "11_14",
+   "side": "south",
+   "surface": "a",
+   "metres": 42.45
+  },
+  {
+   "chunk": "14_16",
+   "side": "south",
+   "surface": "i",
+   "metres": 18.4
+  },
+  {
+   "chunk": "16_24",
+   "side": "east",
+   "surface": "i",
+   "metres": 10.55
+  },
+  {
+   "chunk": "23_14",
+   "side": "south",
+   "surface": "i",
+   "metres": 9.75
+  },
+  {
+   "chunk": "12_20",
+   "side": "south",
+   "surface": "a",
+   "metres": 7.75
+  },
+  {
+   "chunk": "12_15",
+   "side": "east",
+   "surface": "a",
+   "metres": 7.25
+  },
+  {
+   "chunk": "11_15",
+   "side": "east",
+   "surface": "a",
+   "metres": 6.35
+  },
+  {
+   "chunk": "7_22",
+   "side": "south",
+   "surface": "p",
+   "metres": 5.6
+  },
+  {
+   "chunk": "10_11",
+   "side": "south",
+   "surface": "p",
+   "metres": 5.5
+  },
+  {
+   "chunk": "0_16",
+   "side": "east",
+   "surface": "i",
+   "metres": 5.4
+  },
+  {
+   "chunk": "0_21",
+   "side": "south",
+   "surface": "a",
+   "metres": 5.35
+  },
+  {
+   "chunk": "10_13",
+   "side": "east",
+   "surface": "f",
+   "metres": 5.1
+  },
+  {
+   "chunk": "11_12",
+   "side": "south",
+   "surface": "a",
+   "metres": 4.75
+  },
+  {
+   "chunk": "15_9",
+   "side": "east",
+   "surface": "i",
+   "metres": 4.35
+  },
+  {
+   "chunk": "10_22",
+   "side": "south",
+   "surface": "l",
+   "metres": 4.1
+  },
+  {
+   "chunk": "17_16",
+   "side": "south",
+   "surface": "p",
+   "metres": 3.4
+  },
+  {
+   "chunk": "9_15",
+   "side": "east",
+   "surface": "p",
+   "metres": 3.3
+  },
+  {
+   "chunk": "2_5",
+   "side": "east",
+   "surface": "f",
+   "metres": 2.85
+  },
+  {
+   "chunk": "21_22",
+   "side": "south",
+   "surface": "a",
+   "metres": 2.85
+  },
+  {
+   "chunk": "23_6",
+   "side": "south",
+   "surface": "f",
+   "metres": 2.7
+  },
+  {
+   "chunk": "1_10",
+   "side": "east",
+   "surface": "a",
+   "metres": 2.65
+  },
+  {
+   "chunk": "2_24",
+   "side": "south",
+   "surface": "p",
+   "metres": 2.6
+  },
+  {
+   "chunk": "12_20",
+   "side": "east",
+   "surface": "p",
+   "metres": 2.6
+  },
+  {
+   "chunk": "1_16",
+   "side": "south",
+   "surface": "p",
+   "metres": 2.55
+  },
+  {
+   "chunk": "2_18",
+   "side": "south",
+   "surface": "f",
+   "metres": 2.4
+  },
+  {
+   "chunk": "15_11",
+   "side": "south",
+   "surface": "a",
+   "metres": 2.2
+  },
+  {
+   "chunk": "14_22",
+   "side": "south",
+   "surface": "p",
+   "metres": 2.05
+  },
+  {
+   "chunk": "24_8",
+   "side": "east",
+   "surface": "f",
+   "metres": 2.0
+  },
+  {
+   "chunk": "0_17",
+   "side": "south",
+   "surface": "a",
+   "metres": 1.9
+  },
+  {
+   "chunk": "4_11",
+   "side": "east",
+   "surface": "a",
+   "metres": 1.9
+  },
+  {
+   "chunk": "19_17",
+   "side": "east",
+   "surface": "p",
+   "metres": 1.9
+  },
+  {
+   "chunk": "23_16",
+   "side": "east",
+   "surface": "p",
+   "metres": 1.9
+  },
+  {
+   "chunk": "23_15",
+   "side": "east",
+   "surface": "a",
+   "metres": 1.7
+  },
+  {
+   "chunk": "0_20",
+   "side": "east",
+   "surface": "a",
+   "metres": 1.65
+  },
+  {
+   "chunk": "11_10",
+   "side": "south",
+   "surface": "f",
+   "metres": 1.55
+  },
+  {
+   "chunk": "17_17",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.5
+  },
+  {
+   "chunk": "2_15",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.45
+  },
+  {
+   "chunk": "23_15",
+   "side": "east",
+   "surface": "i",
+   "metres": 1.45
+  },
+  {
+   "chunk": "17_19",
+   "side": "east",
+   "surface": "k",
+   "metres": 1.4
+  },
+  {
+   "chunk": "1_20",
+   "side": "south",
+   "surface": "p",
+   "metres": 1.3
+  },
+  {
+   "chunk": "15_4",
+   "side": "south",
+   "surface": "p",
+   "metres": 1.25
+  },
+  {
+   "chunk": "0_16",
+   "side": "south",
+   "surface": "p",
+   "metres": 1.2
+  },
+  {
+   "chunk": "0_16",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.2
+  },
+  {
+   "chunk": "16_4",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.2
+  },
+  {
+   "chunk": "1_16",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.15
+  },
+  {
+   "chunk": "19_8",
+   "side": "east",
+   "surface": "k",
+   "metres": 1.15
+  },
+  {
+   "chunk": "22_16",
+   "side": "east",
+   "surface": "p",
+   "metres": 1.15
+  },
+  {
+   "chunk": "25_24",
+   "side": "south",
+   "surface": "a",
+   "metres": 1.15
+  },
+  {
+   "chunk": "2_25",
+   "side": "east",
+   "surface": "k",
+   "metres": 1.1
+  },
+  {
+   "chunk": "14_7",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.1
+  },
+  {
+   "chunk": "15_4",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.1
+  },
+  {
+   "chunk": "12_22",
+   "side": "east",
+   "surface": "a",
+   "metres": 1.05
+  },
+  {
+   "chunk": "4_22",
+   "side": "east",
+   "surface": "k",
+   "metres": 1.0
+  },
+  {
+   "chunk": "15_14",
+   "side": "east",
+   "surface": "p",
+   "metres": 1.0
+  },
+  {
+   "chunk": "16_5",
+   "side": "south",
+   "surface": "a",
+   "metres": 1.0
+  },
+  {
+   "chunk": "17_16",
+   "side": "south",
+   "surface": "k",
+   "metres": 1.0
+  },
+  {
+   "chunk": "5_16",
+   "side": "south",
+   "surface": "a",
+   "metres": 0.95
+  },
+  {
+   "chunk": "6_22",
+   "side": "south",
+   "surface": "p",
+   "metres": 0.95
+  },
+  {
+   "chunk": "13_6",
+   "side": "south",
+   "surface": "k",
+   "metres": 0.95
+  },
+  {
+   "chunk": "13_17",
+   "side": "east",
+   "surface": "k",
+   "metres": 0.95
+  }
+ ]
+}

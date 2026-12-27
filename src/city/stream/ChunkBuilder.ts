@@ -1,10 +1,10 @@
 import { generateBuildings, type DetailLevel } from '../buildings/ProceduralBuildingGenerator';
-import { NeighbourIndex } from '../buildings/neighbours';
+import { insideFootprint, NeighbourIndex } from '../buildings/neighbours';
 import { Heightfield } from '../Heightfield';
 import { CompactBuffer, type PackedGeometry } from '../render/CompactBuffer';
-import type { BuildingRecord, ProfileId, StreetFile, WaterRecord, WayRecord } from '../types';
+import type { BuildingRecord, DeckFile, ProfileId, StreetFile, WaterRecord, WayRecord } from '../types';
 import { buildBridges } from './bridges';
-import { buildQuays } from './quays';
+import { buildQuays, Gates } from './quays';
 import { SURFACES, SURFACE_CODES, drapePolygon, skirt } from './drape';
 import { chunkKey, type StreamLevel, type TriangleSoup } from './protocol';
 
@@ -14,8 +14,11 @@ export interface ChunkSource {
   readonly streets: StreetFile;
   readonly ways: readonly WayRecord[];
   readonly water: readonly WaterRecord[];
+  readonly decks: DeckFile;
   /** Buildings replaced by bespoke landmark models. */
   readonly hidden: ReadonlySet<string>;
+  /** Railing openings of the landmark bridges. */
+  readonly gates?: readonly (readonly number[])[];
   readonly profileOverride?: ProfileId;
 }
 
@@ -51,7 +54,7 @@ export class ChunkBuilder {
   buildings(key: string, level: DetailLevel): { geometry: PackedGeometry | null; count: number } {
     const records = this.byChunk.get(key) ?? [];
     const g = generateBuildings(records, level, {
-      groundAt: (x, z) => this.src.field.sample(x, z) + 0.12, neighbours: this.neighbours,
+      groundAt: (x, z) => this.src.field.sample(x, z) + 0.12, neighbours: this.neighbours, ...(this.src.decks.passages ? { passages: this.src.decks.passages } : {}),
       ...(this.src.profileOverride ? { profileOverride: this.src.profileOverride } : {}),
     });
     return { geometry: g.buffer.pack(), count: records.length };
@@ -76,8 +79,10 @@ export class ChunkBuilder {
   bridges(): PackedGeometry | null {
     const buf = new CompactBuffer();
     buf.source = -1;
-    buildBridges(buf, this.src.ways.filter((w) => !this.src.hidden.has(w.id)), this.src.field, this.src.water, /Tyne Bridge|Millen+ium|Swing Bridge/i);
-    buildQuays(buf, this.src.water, this.src.field, this.src.ways);
+    buildBridges(buf, this.src.decks, this.src.ways.filter((w) => !this.src.hidden.has(w.id)), this.src.ways.filter((w) => this.src.hidden.has(w.id)), this.src.field, this.src.water, /Tyne Bridge|Millen+ium|Swing Bridge/i);
+    const gates = this.src.gates ?? [];
+    // A bridge model with its own gates replaces the openings of the mapped ways it stands on.
+    buildQuays(buf, this.src.water, this.src.field, new Gates(this.src.ways.filter((w) => !this.src.hidden.has(w.id) || !gates.some((g) => insideFootprint([g], w.p[0]!, w.p[1]!) || insideFootprint([g], w.p[w.p.length - 2]!, w.p[w.p.length - 1]!))), gates));
     return buf.pack();
   }
 
@@ -85,9 +90,9 @@ export class ChunkBuilder {
   collider(key: string): TriangleSoup | null {
     const soup = { position: [] as number[], index: [] as number[] };
     const walls = this.buildings(key, 'far').geometry;
-    if (walls) { soup.position.push(...walls.position); soup.index.push(...walls.index); }
-    const layers = this.src.streets.chunks[key], [ox, oz] = this.origin(key), scratch = new CompactBuffer();
-    for (const code of ['a', 'p', 's', 'k', 'f', 'i', 'l'] as const) for (const rings of layers?.[code] ?? []) drapePolygon(scratch, this.src.field, rings, ox, oz, SURFACES[code], soup);
-    return soup.index.length ? { position: new Float32Array(soup.position), index: new Uint32Array(soup.index) } : null;
+    if (walls) { for (const v of walls.position) soup.position.push(v); for (const v of walls.index) soup.index.push(v); }
+    const wallIndices = soup.index.length, layers = this.src.streets.chunks[key], [ox, oz] = this.origin(key), scratch = new CompactBuffer();
+    for (const code of ['a', 'p', 's', 'k', 'f', 'i', 'l', 'c'] as const) for (const rings of layers?.[code] ?? []) drapePolygon(scratch, this.src.field, rings, ox, oz, SURFACES[code], soup);
+    return soup.index.length ? { position: new Float32Array(soup.position), index: new Uint32Array(soup.index), wallIndices } : null;
   }
 }

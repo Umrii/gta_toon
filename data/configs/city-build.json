@@ -1,7 +1,7 @@
 {
   "description": "Tuning for scripts/map-pipeline/build_runtime_map.py. Values marked as estimates are planning assumptions, not survey facts.",
   "output_dir": "public/maps/newcastle-core",
-  "terrain_grid_spacing_m": 8,
+  "terrain_grid_spacing_m": 4,
   "ground_texture_m_per_px": 1.0,
   "coordinate_decimals": 1,
   "footprint_simplify_tolerance_m": 0.15,
@@ -98,6 +98,7 @@
     "steps": 2.2,
     "corridor": 0
   },
+  "pontoon_freeboard_m": 0.7,
   "lane_width_m": 3.25,
   "skip_highways": [
     "construction",
@@ -190,6 +191,7 @@
     "junction_radius_m": 3.5,
     "junction_clear_m": 9,
     "kerb_width_m": 0.15,
+    "link_gap_m": 2.5,
     "fill_gap_m": 4.0,
     "pavement_width_m": {
       "trunk": 2.5,

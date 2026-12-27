@@ -259,11 +259,11 @@ class VertexKit(Shapes):
 
     def __init__(self) -> None:
         super().__init__({})
-        self.cards: list[tuple[str, list[tuple[float, float, float]]]] = []
+        self.cards: list[tuple[str, list[tuple[float, float, float]], tuple[float, float, float] | None]] = []
 
-    def card(self, colour: str, corners) -> None:
-        """Textured quad (UV 0..1) for foliage; the game supplies the leaf texture and rounds the normals."""
-        self.cards.append((colour, [tuple(c) for c in corners]))
+    def card(self, colour: str, corners, normal=None) -> None:
+        """Textured quad (UV 0..1) for foliage; the game supplies the leaf texture. `normal` sets how it is lit."""
+        self.cards.append((colour, [tuple(c) for c in corners], normal))
 
     def object(self, name: str, collection: bpy.types.Collection, material: bpy.types.Material, smooth_merge: bool = True) -> bpy.types.Object:
         me = bpy.data.meshes.new(name)
@@ -281,7 +281,7 @@ class VertexKit(Shapes):
             bm.free()
         self.bms.clear()
         card0 = len(faces)
-        for colour, quad in self.cards:
+        for colour, quad, _ in self.cards:
             faces.append(list(range(len(verts), len(verts) + 4)))
             verts += quad
             smooth.append(True)
@@ -290,14 +290,25 @@ class VertexKit(Shapes):
         me.polygons.foreach_set('use_smooth', smooth)
         if self.cards:
             uv = me.uv_layers.new(name='UVMap')
+            for p in me.polygons[:card0]:  # bark samples the solid middle of the leaf texture
+                for li in p.loop_indices:
+                    uv.data[li].uv = (0.5, 0.5)
             for p in me.polygons[card0:]:
                 for li, c in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
                     uv.data[li].uv = c
+            lit = [n for _, _, n in self.cards]
             self.cards.clear()
         attr = me.color_attributes.new('Color', 'FLOAT_COLOR', 'CORNER')
         attr.data.foreach_set('color', [v for c in colours for v in c])
         me.color_attributes.active_color = attr
         me.materials.append(material)
+        if card0 < len(faces) and any(lit):
+            me.update()
+            normals = [tuple(q.vector) for q in me.corner_normals]
+            for p, n in zip(me.polygons[card0:], lit):
+                for li in p.loop_indices if n else ():
+                    normals[li] = n
+            me.normals_split_custom_set(normals)
         ob = bpy.data.objects.new(name, me)
         collection.objects.link(ob)
         return ob
