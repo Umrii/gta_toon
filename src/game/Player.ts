@@ -149,4 +149,6 @@ export class Player {
   }
 
   get direction(): number { return this.heading; }
+  /** Where the player is trying to go, m/s, whether or not something is in the way. */
+  get wish(): readonly [number, number] { return this.velocity; }
 }

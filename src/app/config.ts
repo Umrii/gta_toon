@@ -92,6 +92,34 @@ export interface MapScreenConfig {
   readonly panStep: number;
 }
 
+export type LifeLevel = 'off' | 'low' | 'medium' | 'high';
+
+/** Ambient life at one density setting (N key or `?life=`). Counts are upper limits. */
+export interface LifeLimits {
+  readonly people: number;
+  readonly dogs: number;
+  readonly pigeons: number;
+  readonly gulls: number;
+  /** Metres around the viewer that are populated. */
+  readonly radius: number;
+  /** Multiplier on the street-by-street density in pedestrian.json. */
+  readonly density: number;
+  /** Full-detail figures: how many, and how near. */
+  readonly nearCount: number;
+  readonly near: number;
+  /** Beyond `mid` metres, figures are plain silhouettes. */
+  readonly mid: number;
+  readonly shadow: number;
+}
+
+export interface LifeConfig {
+  /** Simulation step, seconds. Frames are interpolated between steps. */
+  readonly tick: number;
+  /** Nothing is simulated when the camera is further than this from what it looks at. */
+  readonly maxViewDistance: number;
+  readonly levels: Readonly<Record<LifeLevel, LifeLimits>>;
+}
+
 export interface GameConfig {
   readonly loop: LoopConfig;
   readonly render: RenderConfig;
@@ -99,6 +127,7 @@ export interface GameConfig {
   readonly map: MapConfig;
   readonly player: PlayerConfig;
   readonly mapScreen: MapScreenConfig;
+  readonly life: LifeConfig;
   readonly quality: Readonly<Record<QualityName, QualityConfig>>;
 }
 
@@ -113,6 +142,15 @@ export const config: GameConfig = {
   // Beside Grey's Monument, looking down Grey Street.
   player: { spawn: { x: 6, z: 28, yaw: Math.PI * 1.08 }, walkSpeed: 1.7, runSpeed: 5.2, mouseSensitivity: 0.0022, runFov: 5, cameraDistance: 3.7, cameraMin: 1.6, cameraMax: 8, collisionReach: 45 },
   mapScreen: { margin: 14, maxScale: 6, findMeScale: 1.6, footpathScale: 0.7, placeScales: [0, 0.2, 0.6, 1.1], streetScales: [0.2, 0.55, 1.4], labelGap: 520, buttonZoom: 1.6, wheelZoom: 0.0018, panStep: 90 },
+  life: {
+    tick: 1 / 20, maxViewDistance: 420,
+    levels: {
+      off: { people: 0, dogs: 0, pigeons: 0, gulls: 0, radius: 60, density: 0, nearCount: 0, near: 0, mid: 0, shadow: 0 },
+      low: { people: 30, dogs: 3, pigeons: 14, gulls: 6, radius: 100, density: 0.5, nearCount: 5, near: 11, mid: 38, shadow: 28 },
+      medium: { people: 84, dogs: 8, pigeons: 36, gulls: 18, radius: 125, density: 1.1, nearCount: 9, near: 16, mid: 55, shadow: 45 },
+      high: { people: 130, dogs: 12, pigeons: 60, gulls: 24, radius: 160, density: 1.6, nearCount: 16, near: 24, mid: 80, shadow: 70 },
+    },
+  },
   quality: {
     low: { lod: { near: 30, mid: 170 }, chunkCache: 16, workers: 1, textureSize: 256, anisotropy: 2, shadow: { mapSize: 1024, extent: 90 }, propRange: 0.55, maxPixelRatio: 1, river: { reflection: 0, every: 1 } },
     medium: { lod: { near: 60, mid: 280 }, chunkCache: 28, workers: 2, textureSize: 512, anisotropy: 4, shadow: { mapSize: 3072, extent: 150 }, propRange: 0.8, maxPixelRatio: 1, river: { reflection: 0.4, every: 2 } },

@@ -63,16 +63,17 @@ export class Props {
   private readonly material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 });
   private readonly leaves = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, alphaTest: LEAF_ALPHA_TEST, side: THREE.DoubleSide, map: createLeafTexture() });
 
-  constructor(records: readonly PropRecord[], library: THREE.Object3D, field: Heightfield, private readonly range: number) {
+  /** `lifts` gives the measured height of the surface under some records, by index. */
+  constructor(records: readonly PropRecord[], library: THREE.Object3D, field: Heightfield, private readonly range: number, lifts: ReadonlyMap<number, number> = new Map()) {
     this.group.name = 'props';
     // Leaf cards carry the crown's normals: seen from behind they must not turn dark.
     this.leaves.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
-    for (const r of records) {
+    for (const [i, r] of records.entries()) {
       const shape = r.k === 'tree' ? treeShape(r) : undefined, model = shape?.model ?? r.k;
       let m = this.byModel.get(model);
       if (!m) this.byModel.set(model, m = { kind: r.k, list: [] });
       const h = hash01(`${r.z}:${r.x}`);
-      m.list.push({ ...(shape ? { shape, tint: new THREE.Color().setRGB(0.9 + h * 0.22, 0.92 + hash01(`${r.x}|${r.z}`) * 0.14, 0.88 + (1 - h) * 0.16) } : {}), r, y: field.sample(r.x, r.z) + (RULES[r.k].road ? 0.03 : 0.03 + (r.s === 'inferred' && (r.k === 'tree' || r.k === 'shrub') ? 0 : KERB_M)) });
+      m.list.push({ ...(shape ? { shape, tint: new THREE.Color().setRGB(0.9 + h * 0.22, 0.92 + hash01(`${r.x}|${r.z}`) * 0.14, 0.88 + (1 - h) * 0.16) } : {}), r, y: field.sample(r.x, r.z) + (lifts.get(i) ?? (RULES[r.k].road ? 0.03 : 0.03 + (r.s === 'inferred' && (r.k === 'tree' || r.k === 'shrub') ? 0 : KERB_M))) });
     }
     const model = (name: string): THREE.BufferGeometry | null => {
       const src = library.getObjectByName(name) as THREE.Mesh | undefined;

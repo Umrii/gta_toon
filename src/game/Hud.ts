@@ -16,7 +16,7 @@ const MAP_PX = 168, METRES = 260;
 
 /** Minimal game HUD: frame rate, street, status, compass, minimap, pause and controls. */
 export class Hud {
-  private readonly el: Record<'fps' | 'street' | 'status' | 'debug' | 'map' | 'pause' | 'keys', HTMLElement>;
+  private readonly el: Record<'fps' | 'street' | 'status' | 'debug' | 'map' | 'pause' | 'keys' | 'notice', HTMLElement>;
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly chart: HTMLCanvasElement;
   private last = '';
@@ -24,10 +24,10 @@ export class Hud {
   constructor(parent: HTMLElement, ground: { url: string; x0: number; z0: number; width: number; depth: number }, ways: readonly WayRecord[], controls: string) {
     const root = document.createElement('div');
     root.id = 'hud';
-    root.innerHTML = '<div class="fps"></div><div class="debug"></div><div class="keys"></div><canvas class="map"></canvas><div class="where"><span class="street"></span><span class="status"></span></div><div class="pause" hidden><b>Paused</b><p></p></div>';
+    root.innerHTML = '<div class="fps"></div><div class="debug"></div><div class="keys"></div><canvas class="map"></canvas><div class="where"><span class="street"></span><span class="status"></span></div><div class="notice"></div><div class="pause" hidden><b>Paused</b><p></p></div>';
     parent.appendChild(root);
     const q = (c: string): HTMLElement => root.querySelector(`.${c}`)!;
-    this.el = { fps: q('fps'), street: q('street'), status: q('status'), debug: q('debug'), map: q('map'), pause: q('pause'), keys: q('keys') };
+    this.el = { fps: q('fps'), street: q('street'), status: q('status'), debug: q('debug'), map: q('map'), pause: q('pause'), keys: q('keys'), notice: q('notice') };
     this.el.keys.innerHTML = controls;
     this.el.pause.querySelector('p')!.innerHTML = `${controls}<br>Press <kbd>P</kbd> to resume`;
     const canvas = this.el.map as HTMLCanvasElement;
@@ -83,6 +83,15 @@ export class Hud {
     c.fillStyle = '#ffffff'; c.strokeStyle = '#1b2733'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(h, h * 1.25 - 9); c.lineTo(h + 6, h * 1.25 + 7); c.lineTo(h, h * 1.25 + 3); c.lineTo(h - 6, h * 1.25 + 7); c.closePath(); c.fill(); c.stroke();
   }
+
+  /** A short message that fades by itself. */
+  notice(text: string): void {
+    this.el.notice.textContent = text;
+    this.el.notice.classList.add('shown');
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = window.setTimeout(() => this.el.notice.classList.remove('shown'), 1800);
+  }
+  private noticeTimer = 0;
 
   setPaused(on: boolean): void { this.el.pause.hidden = !on; }
   setWalking(on: boolean): void { this.el.map.hidden = !on; this.el.keys.hidden = !on; this.el.street.parentElement!.hidden = !on; }

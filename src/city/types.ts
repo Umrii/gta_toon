@@ -1,3 +1,4 @@
+import type { PedestrianFile } from './ambient/AmbientTypes';
 /** Runtime map data produced by scripts/map-pipeline/build_runtime_map.py. */
 
 export type HeightSource = 'osm_height' | 'osm_levels_estimate' | 'lidar_estimate' | 'fallback_estimate' | 'manual_override';
@@ -140,7 +141,7 @@ export interface MapManifest {
   readonly name: string;
   readonly version: number;
   readonly terrain: TerrainMeta;
-  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks' | 'streets' | 'props' | 'shore' | 'decks', string>;
+  readonly files: Record<'terrain' | 'ground' | 'buildings' | 'roads' | 'water' | 'landmarks' | 'streets' | 'props' | 'shore' | 'decks', string> & { readonly pedestrian?: string };
   readonly counts: Record<string, number>;
   readonly height_sources: Record<string, number>;
   readonly attribution: readonly string[];
@@ -219,4 +220,6 @@ export interface CityData {
   readonly shore: ShoreFile;
   readonly landmarks: LandmarkFile;
   readonly props: readonly PropRecord[];
+  /** Walking network and anchors for ambient life; absent from maps built before it existed. */
+  readonly pedestrian: PedestrianFile | null;
 }

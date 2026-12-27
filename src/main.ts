@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { config, type QualityName } from './app/config';
+import { config, type LifeLevel, type QualityName } from './app/config';
 import { AssetGallery } from './city/assets/AssetGallery';
 import { PROFILE_IDS, type ProfileId } from './city/buildings/profiles';
+import { PedestrianManager } from './city/ambient/PedestrianManager';
 import { loadCity } from './city/CityLoader';
 import { NewcastleScene } from './city/NewcastleScene';
 import { GameLoop } from './core/GameLoop';
@@ -13,7 +14,7 @@ import { CityMap } from './game/CityMap';
 import { Hud } from './game/Hud';
 import { Input } from './game/Input';
 import { compass } from './game/movement';
-import { Physics } from './game/Physics';
+import { BODY, Physics } from './game/Physics';
 import { Player } from './game/Player';
 import { Renderer } from './rendering/Renderer';
 import { TestScene } from './world/TestScene';
@@ -57,6 +58,15 @@ function chosenQuality(param: string | null): QualityName {
   return q in config.quality ? (q as QualityName) : 'medium';
 }
 
+const LIFE_KEY = 'tyne.life';
+/** How busy the city is. Follows the quality setting until the player picks a level. */
+function chosenLife(param: string | null, quality: QualityName): LifeLevel {
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(LIFE_KEY); } catch { /* storage blocked */ }
+  const v = param ?? stored ?? quality;
+  return v in config.life.levels ? (v as LifeLevel) : quality;
+}
+
 async function bootstrap(): Promise<() => void> {
   const removeErrorHandlers = installGlobalErrorHandlers(showError);
   const container = requireElement('app'), debugEl = requireElement('debug'), helpEl = requireElement('help'), attributionEl = requireElement('attribution'), loadingEl = requireElement('loading');
@@ -84,12 +94,13 @@ async function bootstrap(): Promise<() => void> {
     useCamera(0.1, 3000, 50);
     const list = (await (await fetch(`${config.map.assetUrl}landmarks.json`)).json()) as { models: { file: string }[] };
     await g.load(['props.glb', 'character.glb', ...list.models.map((m) => m.file), 'grainger_town_building.glb'], config.map.assetUrl);
+    await g.loadLife(config.map.assetUrl).catch((err: unknown) => Logger.error('Ambient life models failed to load', err));
     const go = (i: number): void => { const p = g.presets[i]; if (p) { controls.target.copy(p.target); camera.position.copy(p.position); controls.update(); } };
     g.presets.forEach((p, i) => keys.set(p.key, () => go(i)));
     go(0);
     helpEl.innerHTML = `<b>Asset gallery</b> · ${g.presets.map((p) => `${p.key} ${p.label}`).join(' · ')}`;
     dev = { gallery: g };
-    active = { scene: g.scene, fixedUpdate: () => undefined, before: () => { controls.update(); g.environment.follow(controls.target); }, after: (fps) => { debugEl.textContent = `${fps} fps`; }, dispose: () => g.environment.dispose() };
+    active = { scene: g.scene, fixedUpdate: () => undefined, before: () => { controls.update(); g.animate(performance.now() / 1000); g.environment.follow(controls.target); }, after: (fps) => { debugEl.textContent = `${fps} fps`; }, dispose: () => g.environment.dispose() };
   } else {
     loadingEl.textContent = 'Loading Newcastle…';
     const progress = (label: string): void => { loadingEl.textContent = `Loading ${label}…`; };
@@ -111,7 +122,7 @@ async function bootstrap(): Promise<() => void> {
     city.scene.add(character.root);
     const t = data.manifest.terrain;
     const hud = new Hud(document.body, { url: data.groundUrl, x0: t.x0, z0: t.z0, width: (t.nx - 1) * t.spacing, depth: (t.nz - 1) * t.spacing }, data.ways,
-      '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · click, then move the mouse to look · wheel zoom<br><kbd>M</kbd> map · <kbd>P</kbd> pause · <kbd>R</kbd> reset · <kbd>1</kbd>–<kbd>9</kbd> city views · <kbd>F</kbd> back to walking');
+      '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · click, then move the mouse to look · wheel zoom<br><kbd>M</kbd> map · <kbd>P</kbd> pause · <kbd>N</kbd> people · <kbd>R</kbd> reset · <kbd>1</kbd>–<kbd>9</kbd> city views · <kbd>F</kbd> back to walking');
     attributionEl.innerHTML = data.manifest.attribution.map((a) => `<div>${a}</div>`).join('');
     let walking = true, paused = false, debug = import.meta.env.DEV;
 
@@ -160,6 +171,14 @@ async function bootstrap(): Promise<() => void> {
     });
     keys.set('p', () => { if (walking) setPaused(!paused); });
     keys.set('r', () => { if (walking) player.spawn(config.player.spawn.x, config.player.spawn.z, config.player.spawn.yaw); });
+    city.life?.setLevel(chosenLife(params.get('life'), qualityName));
+    keys.set('n', () => {
+      if (!city.life) return;
+      const names = Object.keys(config.life.levels) as LifeLevel[], next = names[(names.indexOf(city.life.level) + 1) % names.length]!;
+      city.life.setLevel(next);
+      hud.notice(`People and animals: ${next}`);
+      try { localStorage.setItem(LIFE_KEY, next); } catch { /* storage blocked */ }
+    });
     keys.set('h', () => city.setHeightSourceMode(!city.isHeightSourceMode));
     keys.set('l', () => city.toggleLabels());
     keys.set('b', () => city.toggleBuildings());
@@ -172,7 +191,7 @@ async function bootstrap(): Promise<() => void> {
       url.searchParams.set('quality', next);
       location.href = url.href;
     });
-    helpEl.innerHTML = `<b>City views</b> · drag orbit · right-drag pan · wheel zoom · <b>F</b> walk from here · <b>M</b> map<br>${city.presets.map((p) => `${p.key} ${p.label}`).join(' · ')}<br>H height sources · L labels · B buildings · T top-down · Q quality (${qualityName}) · I debug`;
+    helpEl.innerHTML = `<b>City views</b> · drag orbit · right-drag pan · wheel zoom · <b>F</b> walk from here · <b>M</b> map<br>${city.presets.map((p) => `${p.key} ${p.label}`).join(' · ')}<br>H height sources · L labels · B buildings · N people · T top-down · Q quality (${qualityName}) · I debug`;
     city.toggleLabels(); // off while walking; L brings them back
     setWalking(true);
     // Load the streets around the start before showing them.
@@ -182,10 +201,22 @@ async function bootstrap(): Promise<() => void> {
     player.spawn(config.player.spawn.x, config.player.spawn.z, config.player.spawn.yaw);
     Logger.info(`City ready in ${Math.round(performance.now() - started)} ms at ${qualityName} quality: ${city.streamer.chunks.size} chunks, ${city.landmarks.children.length} landmarks`);
 
+    const fits = (x: number, y: number, z: number): boolean => physics.fits(x, y, z);
+    const gaze = new THREE.Vector3(), stepLife = (dt: number): void => {
+      camera.getWorldDirection(gaze);
+      const f = walking ? player.position : controls.target, l = Math.hypot(gaze.x, gaze.z) || 1;
+      city.life?.fixedUpdate(dt, { x: f.x, z: f.z, dirX: gaze.x / l, dirZ: gaze.z / l }, walking ? 0 : camera.position.distanceTo(f), walking ? PedestrianManager.player(f.x, f.z, player.speed, { y: player.position.y, vx: player.wish[0], vz: player.wish[1] }) : null, fits);
+      // Before the player moves, so their collision query meets everyone where they are now.
+      physics.syncAmbientColliders(walking && city.life ? city.life.solids({ x: player.position.x, y: player.position.y, z: player.position.z, radius: BODY.radius }, dt) : []);
+    };
+    // A moment of life before the first frame, so nobody is seen fading in.
+    for (let i = 0; i < 90; i++) stepLife(1 / 60);
+
     const worldStats = (): Record<string, unknown> => ({
-      ...city.streamer.stats, quality: qualityName, glbAssets: city.landmarks.children.filter((c) => c.name.startsWith('landmark:')).length + (city.props ? 1 : 0), collisionChunks: physics.chunkCount,
+      ...city.streamer.stats, quality: qualityName, glbAssets: city.landmarks.children.filter((c) => c.name.startsWith('landmark:')).length + (city.props ? 1 : 0), collisionChunks: physics.chunkCount, solidPeople: physics.ambientCount, life: city.life?.stats,
     });
     if (import.meta.env.DEV) {
+      keys.set('v', () => { const f = walking ? player.position : controls.target; city.life?.toggleOverlay(f.x, f.z); });
       // C shows the collision the player really meets. Built on first use, so it costs nothing until then.
       keys.set('c', () => {
         if (!player.view) {
@@ -198,10 +229,18 @@ async function bootstrap(): Promise<() => void> {
         player.view.group.visible = !player.view.group.visible;
       });
     }
+    const lifeLine = (): string => {
+      const v = city.life, k = v?.drawn;
+      return v && k ? `life ${v.level}: ${v.people.people} people ${v.people.dogs} dogs ${v.birds.pigeons} pigeons ${v.birds.gulls.size} gulls\n  drawn ${k.near}/${k.mid}/${k.far}, step ${v.cost.step.toFixed(2)} frame ${v.cost.frame.toFixed(2)} ms\n` : '';
+    };
     dev = { city, player, physics, hud, cityMap };
     active = {
       scene: city.scene,
-      fixedUpdate: (dt) => { if (walking && !paused && !cityMap.isOpen) player.fixedUpdate(dt); },
+      fixedUpdate: (dt) => {
+        if (paused || cityMap.isOpen) return;
+        stepLife(dt);
+        if (walking) player.fixedUpdate(dt);
+      },
       before: (dt, alpha) => {
         if (walking) { if (!paused) player.frame(camera, dt, alpha); focus.copy(player.position); } else {
           controls.update();
@@ -209,6 +248,8 @@ async function bootstrap(): Promise<() => void> {
           focus.copy(controls.target);
         }
         city.update(camera.position, focus);
+        city.life?.render(camera, paused ? 0 : alpha, config.loop.fixedStep);
+        if (player.view?.group.visible) player.view.showSolids(physics.shapes());
         city.drawRiver(renderer.webgl, camera, dt);
       },
       after: (fps) => {
@@ -217,7 +258,7 @@ async function bootstrap(): Promise<() => void> {
         hud.update({
           fps, street: city.streets.nearest(p.x, p.y, p.z), heading: compass(player.yaw), x: p.x, z: p.z, yaw: player.yaw,
           status: paused ? 'Paused' : !player.ready ? 'Loading' : player.speed > 3 ? 'Running' : player.speed > 0.2 ? 'Walking' : 'Standing',
-          debug: debug ? `x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  ${p.y.toFixed(1)} m ODN\n${info.calls} calls  ${(info.triangles / 1e6).toFixed(2)}M tris\nchunks ${s.near} near / ${s.mid} mid / ${s.far} far${s.pending ? `, ${s.pending} loading` : ''}\n${qualityName}${city.isHeightSourceMode ? '\nheights: green OSM, blue storeys, amber LiDAR, red default' : ''}` : null,
+          debug: debug ? `x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  ${p.y.toFixed(1)} m ODN\n${info.calls} calls  ${(info.triangles / 1e6).toFixed(2)}M tris\nchunks ${s.near} near / ${s.mid} mid / ${s.far} far${s.pending ? `, ${s.pending} loading` : ''}\n${lifeLine()}${qualityName}${city.isHeightSourceMode ? '\nheights: green OSM, blue storeys, amber LiDAR, red default' : ''}` : null,
         });
       },
       key: (e) => { if (!cityMap.isOpen) return false; cityMap.key(e); return true; },

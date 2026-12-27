@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { QualityConfig } from '../app/config';
+import { AmbientLife } from './ambient/AmbientLife';
 import { Environment } from './Environment';
 import { Heightfield } from './Heightfield';
 import { loadLandmark } from './landmarkModel';
@@ -45,6 +46,7 @@ export class NewcastleScene {
   /** Placement of the Blender landmarks. */
   models: readonly LandmarkModel[] = [];
   props: Props | null = null;
+  life: AmbientLife | null = null;
   private river: River | null = null;
   /** Collision for the landmark models, which stand in for generic buildings. */
   readonly landmarkSoups: TriangleSoup[] = [];
@@ -91,7 +93,7 @@ export class NewcastleScene {
     s.disposables.push(layers, city.material, streets.material, groundMaterial);
     s.addWater(cover, q.river);
     onProgress('landmarks and street furniture');
-    await Promise.all([s.addLandmarks(models, o.assetUrl, city.material), s.addProps(o.assetUrl, q.propRange)]);
+    await Promise.all([s.addLandmarks(models, o.assetUrl, city.material), s.addProps(o.assetUrl, q.propRange), s.addLife(o.assetUrl)]);
     s.addLabels(data.landmarks.landmarks);
     s.buildPresets();
     return s;
@@ -146,7 +148,7 @@ export class NewcastleScene {
 
   /** Moving water and its mirror image; call after `update`, just before drawing. Small street furniture is left out of the mirror. */
   drawRiver(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, dt: number): void {
-    this.river?.update(renderer, this.scene, camera, dt, this.props ? [this.labels, ...this.props.small] : [this.labels]);
+    this.river?.update(renderer, this.scene, camera, dt, [this.labels, ...(this.props?.small ?? []), ...(this.life ? [this.life.group] : [])]);
   }
 
   /** Bespoke Blender models where they exist, else the simple stand-ins from Phase 1. */
@@ -170,11 +172,23 @@ export class NewcastleScene {
   private async addProps(assetUrl: string, range: number): Promise<void> {
     try {
       const lib = await new GLTFLoader().loadAsync(`${assetUrl}props.glb`);
-      this.props = new Props(this.data.props, lib.scene, this.terrain, range);
+      this.props = new Props(this.data.props, lib.scene, this.terrain, range, new Map(this.data.pedestrian?.benches.map((b) => [b[0], b[1]]) ?? []));
       this.scene.add(this.props.group);
       this.disposables.push(this.props);
     } catch (err) {
       console.warn('[TYNE CITY] street furniture unavailable; run npm run assets:blender', err);
+    }
+  }
+
+  /** People, dogs and birds. The city works without them. */
+  private async addLife(assetUrl: string): Promise<void> {
+    if (!this.data.pedestrian) { console.warn('[TYNE CITY] no walking network; run scripts/map-pipeline/pedestrian.py for ambient life'); return; }
+    try {
+      this.life = await AmbientLife.create(this.data.pedestrian, this.data.props, this.terrain, assetUrl);
+      this.scene.add(this.life.group);
+      this.disposables.push(this.life);
+    } catch (err) {
+      console.warn('[TYNE CITY] ambient life unavailable; run npm run assets:blender -- --library people dogs birds', err);
     }
   }
 

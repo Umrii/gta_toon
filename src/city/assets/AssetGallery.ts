@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { BakedRig } from '../ambient/BakedRig';
+import { Crowd } from '../ambient/Crowd';
+import { DOG_LOOKS, GULL_LOOKS, peopleLooks, PIGEON_LOOKS } from '../ambient/looks';
 import { Environment } from '../Environment';
 import { loadGltfAsset, type GltfAssetStats } from './GltfAsset';
 
@@ -36,4 +39,32 @@ export class AssetGallery {
       } catch (err) { console.error(`[TYNE CITY] ${file} failed to load`, err); }
     }
   }
+
+  /** People, dogs and birds in rows in front of the other models: every look, then every clip. */
+  async loadLife(base: string): Promise<void> {
+    const [people, dogs, birds] = await Promise.all(['people', 'dogs', 'birds'].map((n) => BakedRig.load(`${base}${n}.glb`)));
+    const looks = peopleLooks(), z0 = 40;
+    const rows: { crowd: Crowd; items: { model: string; clip: string; look: number; scale: number; x: number; z: number; y: number }[] }[] = [
+      { crowd: new Crowd(people!, looks.map((l) => l.palette), 80, ['far_man', 'far_woman']), items: [
+        ...looks.map((l, i) => ({ model: l.model, clip: ['idle', 'walk', 'look', 'talk', 'walk'][i % 5]!, look: i, scale: l.scale, x: Math.floor(i / 5) * 1.1, z: z0 + (i % 5) * 1.6, y: 0 })),
+        ...looks.filter((_, i) => i % 5 === 0).flatMap((l, i) => [{ ...l, model: `${l.model}_mid` }, ...(i < 2 ? [{ ...l, model: ['far_man', 'far_woman'][i]! }] : [])].map((q, k) => ({ model: q.model, clip: 'walk', look: i * 5, scale: l.scale, x: i * 1.1, z: z0 - 1.6 - k * 1.6, y: 0 }))),
+        ...[...people!.clips.keys()].map((clip, i) => ({ model: looks[(i * 7) % 50]!.model, clip, look: (i * 7) % 50, scale: 1, x: 13 + (i % 9) * 1.3, z: z0 + Math.floor(i / 9) * 2, y: 0 })),
+      ] },
+      { crowd: new Crowd(dogs!, DOG_LOOKS.map((l) => l.palette), 40, []), items: DOG_LOOKS.flatMap((l, i) => [...dogs!.clips.keys()].map((clip, k) => ({ model: l.model, clip, look: i, scale: l.scale, x: 27 + k * 1.3, z: z0 + i * 1.3, y: 0 }))) },
+      { crowd: new Crowd(birds!, [...PIGEON_LOOKS, ...GULL_LOOKS], 40, []), items: [...PIGEON_LOOKS, ...GULL_LOOKS].flatMap((_, i) => [...birds!.clips.keys()].map((clip, k) => ({ model: i < 4 ? 'pigeon' : 'gull', clip, look: i, scale: i < 4 ? 0.58 : 1, x: 36 + k * 1.3, z: z0 + i * 0.9, y: /flap|glide/.test(clip) ? 0.8 : 0 }))) },
+    ];
+    for (const r of rows) this.scene.add(r.crowd.group);
+    const position = new THREE.Vector3(), quaternion = new THREE.Quaternion();
+    this.animate = (t) => {
+      for (const { crowd, items } of rows) {
+        for (const q of items) crowd.add(q.model, { position: position.set(q.x, q.y, q.z), quaternion: quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI - 0.35), scale: q.scale, a: crowd.rig.frame(q.clip, t + q.x * 0.37), b: 0, blend: 0, look: q.look, fade: 1 });
+        crowd.flush();
+      }
+    };
+    this.animate(0);
+    this.presets.push({ key: 'l', label: 'ambient life', target: new THREE.Vector3(5, 1, z0), position: new THREE.Vector3(5, 3, z0 + 14) });
+  }
+
+  /** Moves the ambient life models; set once they are loaded. */
+  animate: (seconds: number) => void = () => undefined;
 }
