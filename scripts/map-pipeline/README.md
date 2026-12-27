@@ -98,8 +98,9 @@ Tuning lives in `data/configs/city-build.json`. `--reuse-buildings` and `--reuse
 rebuild the rest.
 
 - **Local frame:** origin at the configured point (see decision 0006), X east, Z south, Y metres above ODN, scale 1.0.
-- **Terrain:** DTM averaged onto an 8 m grid. Bank heights are carried across water, which the game cuts out;
-  narrow piers and ground beneath bridge decks are then lowered (`settle_banks`).
+- **Terrain:** DTM averaged onto a 4 m grid. Bank heights are carried across water, which the game cuts out along the exact
+  shoreline (`shore.json`). Narrow piers are lowered (`settle_banks`), and ground is kept under the roofs of buildings cut
+  into slopes (`clear_roofs`). Quays are never lowered to suit a bridge.
 - **Ground texture:** 1 m/px, with alpha 0 marking water.
 - **Buildings** (`buildings.py`, `massing.py`): overlapping outlines are resolved and logged in
   `data/processed/overlap_audit.json`. Large footprints are split where LiDAR shows different heights.
@@ -109,6 +110,11 @@ rebuild the rest.
 - **Overrides:** `data/configs/building-overrides.json`; each needs a reason and a source.
 - **Streets** (`streets.py`): surfaces, kerbs, markings, crossings and props in 128 m chunks. Props record `osm` or
   `inferred`.
+- **Bridges** (`approaches.py`, `decks.py`): deck ends meet measured ground, raised approaches are followed along the
+  LiDAR surface, and joined decks share one surface (`decks.json`).
+- **Tunnels and archways** (`portals.py`): from OSM `tunnel` tags; sizes are inferred.
+- **Checks:** `road_topology.py --label NAME` audits roads and paths; `sweep.py` checks buildings and street furniture
+  against ground, water and roads. Both take `--maps DIR`.
 - **Provenance:** `data/processed/building_provenance.json` holds the evidence for every volume.
 
 ## Attribution and licensing

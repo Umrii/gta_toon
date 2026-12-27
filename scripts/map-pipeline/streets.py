@@ -63,13 +63,14 @@ def unit(text: str) -> float:
     return (zlib.crc32(text.encode()) % 10000) / 10000
 
 
-MARGIN = 26.0  # metres around a chunk; larger than any road half-width + pavement + gap closing
+COPING = 0.55  # width of the quay edge stones, metres; the wall below them is built in src/city/stream/quays.ts
+MARGIN = 64.0  # metres around a chunk; larger than any traffic island, so both sides of a seam see the same rings
 _G: dict[str, Any] = {}
 
 
 def _init(shared: dict[str, Any]) -> None:
     _G.update(shared)
-    for name in ("drive_l", "ped_l", "foot_l", "rail_l", "buildings", "water", "green", "ped_a"):
+    for name in ("drive_l", "ped_l", "foot_l", "rail_l", "buildings", "water", "green", "ped_a", "landing", "apron", "deck_low"):
         _G[f"{name}_tree"] = shapely.STRtree(_G[name])
 
 
@@ -106,8 +107,11 @@ def chunk_surfaces(cell: tuple[float, float, float, float]) -> dict[str, list[Po
     width, cls = _G["drive_w"], _G["drive_c"]
     buildings, wet, green, ped_areas = pick("buildings"), pick("water"), pick("green"), pick("ped_a")
     r, pave_w, gap = sc["junction_radius_m"], sc["pavement_width_m"], sc["fill_gap_m"]
+    # Coping stones along every bank, open where a deck or approach comes ashore. Everything else stops at them.
+    coping = keep(cut(wet.buffer(COPING, quad_segs=3), wet, buildings, pick("landing")), area)
+    wet = union(wet, coping)
     raw = ribbons("drive_l", lambda i: width[i] / 2)
-    carriage = cut(union(raw, raw.buffer(r, quad_segs=4).buffer(-r, quad_segs=4)), buildings)  # rounded kerb corners at junctions
+    carriage = cut(union(raw, raw.buffer(r, quad_segs=4).buffer(-r, quad_segs=4)), buildings, wet)  # rounded kerb corners at junctions
     beside = ribbons("drive_l", lambda i: width[i] / 2 + pave_w[cls[i]] if pave_w.get(cls[i], 0) > 0 else 0)
     streets_ped = union(ribbons("ped_l", lambda i: _G["ped_w"][i] / 2), ped_areas)
     pavement = union(beside, streets_ped)
@@ -116,24 +120,78 @@ def chunk_surfaces(cell: tuple[float, float, float, float]) -> dict[str, list[Po
         # In the dense centre the space between kerb and facade is paved, so close small gaps there.
         body = keep(union(pavement, buildings), dense)
         pavement = union(pavement, body.buffer(gap, join_style="mitre", mitre_limit=2).buffer(-gap, join_style="mitre", mitre_limit=2))
-    pavement = cut(pavement, carriage, buildings, wet, cut(green.buffer(-0.5), beside)).buffer(-0.12).buffer(0.12)
+    pavement = union(pavement, pick("apron"))
+    pavement = cut(pavement, carriage, buildings, wet, cut(green.buffer(-0.5), beside, streets_ped, pick("apron"))).buffer(-0.12).buffer(0.12)
     paths = cut(ribbons("foot_l", lambda i: max(_G["foot_w"][i], 1.8) / 2, 3), carriage, pavement, buildings, wet).buffer(-0.1).buffer(0.1)
     ped = keep(pavement, streets_ped.buffer(0.5))
     kerb = keep(cut(carriage.buffer(sc["kerb_width_m"], quad_segs=3), carriage), pavement)
     flags = cut(pavement, ped, kerb)
     ped = cut(ped, kerb)
     islands = cut(union(*[Polygon(h) for q in polys(carriage) for h in q.interiors if 3 < Polygon(h).area < 900]), pavement, buildings)
-    rail = cut(union(*[_G["rail_l"][i].buffer(2.2, cap_style="flat") for i in _near("rail_l", area)]), buildings, carriage)
+    rail = cut(union(*[_G["rail_l"][i].buffer(2.2, cap_style="flat") for i in _near("rail_l", area)]), buildings, carriage, wet)
     restricted = ribbons("drive_l", lambda i: width[i] / 2 + 0.5 if _G["drive_yellow"][i] else 0)
     crossings = union(*[c for c in _G["crossings"] if c.intersects(area)])
     yellow = union(*[cut(carriage.buffer(-a, quad_segs=2), carriage.buffer(-b, quad_segs=2)) for a, b in ((0.22, 0.3), (0.42, 0.5))])
     yellow = cut(keep(yellow, restricted), crossings)
-    layers = {"a": carriage, "p": flags, "s": ped, "k": kerb, "f": paths, "i": islands, "l": rail, "y": yellow}
-    return {k: [q for q in polys(keep(v, own)) if q.area > 0.05] for k, v in layers.items()}
+    low = pick("deck_low")  # decks at street level lay their own surface
+    layers = {"a": carriage, "p": flags, "s": ped, "k": kerb, "f": paths, "i": islands, "l": rail, "y": yellow, "c": coping}
+    return {k: [q for q in polys(cut(keep(v, own), low) if k != "c" else keep(v, own)) if q.area > 0.05] for k, v in layers.items()}
+
+
+def simplify_ring(coords: Any, cell: tuple[float, float, float, float], tolerance: float) -> list[tuple[float, float]]:
+    """Thin out a ring but keep every vertex on the chunk edge, where the neighbouring chunk has the same one."""
+    c = [(x, z) for x, z, *_ in coords][:-1]
+    fixed = [i for i, (x, z) in enumerate(c) if min(abs(x - cell[0]), abs(x - cell[2]), abs(z - cell[1]), abs(z - cell[3])) < 0.004]
+    if len(fixed) < 2:
+        return list(Polygon(c).simplify(tolerance).exterior.coords)
+    c = c[fixed[0]:] + c[:fixed[0]]
+    stops = [i - fixed[0] for i in fixed] + [len(c)]
+    c.append(c[0])
+    out: list[tuple[float, float]] = []
+    for a, b in zip(stops, stops[1:]):
+        part = c[a:b + 1]
+        out += list(LineString(part).simplify(tolerance).coords)[:-1] if len(part) > 2 else part[:-1]
+    return [*out, out[0]]
+
+
+def ring_cm(coords: Any, ox: float, oz: float) -> list[int] | None:
+    """A ring as centimetre integers from the chunk corner, or None when it collapses."""
+    pts = np.rint((np.asarray(coords)[:-1] - (ox, oz)) * 100).astype(int)
+    pts = pts[np.any(pts != np.roll(pts, 1, axis=0), axis=1)]
+    return pts.ravel().tolist() if len(pts) >= 3 else None
+
+
+def shoreline(terrain: dict[str, Any], size: float, water: list[dict[str, Any]]) -> dict[str, Any]:
+    """Where the terrain grid meets water. Per chunk: grid cells to leave out (`skip`, row * cells + column) and the
+    exact land polygons that take their place. The game draws and collides with the same polygons."""
+    s, x0, z0 = float(terrain["spacing"]), terrain["x0"], terrain["z0"]
+    cells = round(size / s)
+    wet = shapely.union_all([shapely.make_valid(Polygon(rings[0], rings[1:])) for w in water for rings in [[list(zip(q[0::2], q[1::2])) for q in w["p"]]]])
+    shapely.prepare(wet)
+    out: dict[str, dict[str, Any]] = {}
+    for cx in range(math.ceil((terrain["nx"] - 1) / cells)):
+        for cz in range(math.ceil((terrain["nz"] - 1) / cells)):
+            ox, oz = x0 + cx * size, z0 + cz * size
+            if not wet.intersects(box(ox, oz, ox + size, oz + size)):
+                continue
+            skip, partial = [], []
+            for j in range(min(cells, terrain["nz"] - 1 - cz * cells)):
+                for i in range(min(cells, terrain["nx"] - 1 - cx * cells)):
+                    c = box(ox + i * s, oz + j * s, ox + (i + 1) * s, oz + (j + 1) * s)
+                    if not wet.intersects(c) or wet.touches(c):
+                        continue
+                    skip.append(j * cells + i)
+                    if not wet.contains(c):
+                        partial.append(c)
+            land = [[r for r in (ring_cm(q.coords, ox, oz) for q in [p.exterior, *p.interiors]) if r]
+                    for p in polys(shapely.difference(shapely.union_all(partial), wet, grid_size=0.01)) if p.area > 0.005] if partial else []
+            if skip:
+                out[f"{cx}_{cz}"] = {"skip": skip, "land": [p for p in land if p]}
+    return {"cells": cells, "chunks": out}
 
 
 def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, Any], ways: list[dict[str, Any]], building_polys: list[Polygon],
-          water: list[Polygon], green: Any, ped_areas: Any, woods: Any) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+          water: list[Polygon], green: Any, ped_areas: Any, woods: Any, ground_at: Any, deck_low: list[Polygon]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     """`ways` are runtime way records (local metres, z south). Everything here works in that local frame."""
     sc = cfg["streets"]
     size = float(sc["chunk_m"])
@@ -146,6 +204,28 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
     btree = shapely.STRtree(building_polys)
     wtree = shapely.STRtree(water or [Polygon()])
     foot = [(w, l) for w, l in ground if w["kind"] == "road" and w["c"] in FOOT]
+
+    # Paths and drives that OSM ends a step or two short of the way they serve: pave the last metres (inferred). Ends
+    # with a wall between, a level difference or a larger gap stay as mapped.
+    every = [(w, l) for w, l in geo if w["kind"] == "road"]
+    used = Counter((round(x, 1), round(z, 1)) for w, _ in every for x, z in set(zip(w["p"][0::2], w["p"][1::2])))
+    etree, links = shapely.STRtree([l for _, l in every]), []
+    for w, l in ground:
+        if w["kind"] != "road" or not (w["c"] in FOOT or w["c"] == "service"):
+            continue
+        for c in (l.coords[0], l.coords[-1]):
+            pt = Point(c)
+            if used[(round(c[0], 1), round(c[1], 1))] > 1:
+                continue
+            near = [(every[int(i)][1].distance(pt) - every[int(i)][0]["w"] / 2 - w["w"] / 2, int(i)) for i in etree.query(pt, predicate="dwithin", distance=16) if every[int(i)][0]["id"] != w["id"] and not every[int(i)][0].get("b")]
+            if not near or not 0 < min(near)[0] < sc["link_gap_m"]:
+                continue
+            to = every[min(near)[1]][1]
+            q = to.interpolate(to.project(pt))
+            link = LineString([pt, q])
+            if len(btree.query(link, predicate="intersects")) or len(wtree.query(link, predicate="intersects")) or abs(ground_at(pt.x, pt.y) - ground_at(q.x, q.y)) > 0.8:
+                continue
+            links.append(({"id": w["id"], "c": "footway", "w": min(max(w["w"], 1.8), 4.0), "kind": "road"}, link))
 
     # --- junctions and markings -------------------------------------------------------------------
     ends: Counter[tuple[float, float]] = Counter()
@@ -272,6 +352,20 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
                 for k in range(1, lanes):
                     if k * 2 != lanes:
                         dashes(l, -w["w"] / 2 + k * w["w"] / lanes, 2, 4, 0.1)
+    # Ground openings in the coping: the first metres of every deck or approach that arrives at bank level.
+    landings, on_foot = [], []
+    for w, l in geo:
+        if w.get("b") and w.get("y"):
+            half = w["w"] / 2 + w.get("pw", 0) + 1.2
+            for end, y in ((0.0, w["y"][0]), (l.length, w["y"][-1])):
+                q = l.interpolate(end)
+                if abs(y - ground_at(q.x, q.y)) < 1.0:
+                    landings.append(substring(l, max(0, end - 6), min(l.length, end + 6)).buffer(half, cap_style="square"))
+                    on_foot.append(w["c"] in FOOT)
+    landings = landings or [Polygon()]
+    # Footbridges land on a plain paved apron instead of a tangle of path ends.
+    aprons = [g.minimum_rotated_rectangle for g in polys(shapely.union_all([a for a, f in zip(landings, on_foot) if f]).buffer(0.6).buffer(-0.6))] or [Polygon()]
+    landing_tree = shapely.STRtree(landings)
     # --- furniture --------------------------------------------------------------------------------
     drive_half = np.array([w["w"] / 2 for w, _ in drive])
     foot_tree = shapely.STRtree([l for _, l in foot])
@@ -289,6 +383,39 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
     def in_building(pt: Point, reach: float = 0.0) -> bool:
         return bool(len(btree.query(pt, predicate="dwithin", distance=reach)))
 
+    def aside(x: float, z: float) -> tuple[float, float]:
+        """Mapped street furniture that lands on a carriageway (whose width is estimated) steps back to the nearest kerb."""
+        pt = Point(x, z)
+        for i in sorted(dtree.query(pt, predicate="dwithin", distance=12), key=lambda q: dlines[int(q)].distance(pt)):
+            l, half = dlines[int(i)], drive_half[int(i)]
+            if l.distance(pt) >= half + 0.25:
+                continue
+            q, t = direction(l, l.project(pt))
+            side = 1 if (x - q.x) * -t[1] + (z - q.y) * t[0] >= 0 else -1
+            for s in (side, -side):
+                a, b = q.x - t[1] * s * (half + 0.5), q.y + t[0] * s * (half + 0.5)
+                if not blocked(a, b):
+                    counts["moved_to_kerb"] += 1
+                    return a, b
+            break
+        return x, z
+
+    for q in props:  # at a junction, one road's kerb can lie in the middle of another road
+        if q["k"] == "signal":
+            q["x"], q["z"] = (round(v, 2) for v in aside(q["x"], q["z"]))
+
+    rooted: dict[tuple[int, int], list[tuple[float, float]]] = defaultdict(list)
+
+    def tree(x: float, z: float, heading: float, src: str, scale: float, apart: float) -> bool:
+        """Plant a tree unless another stands there already; `c` is the room to the nearest wall (metres)."""
+        gx, gz = int(x // 8), int(z // 8)
+        if any((a - x) ** 2 + (b - z) ** 2 < apart ** 2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in rooted[(gx + i, gz + j)]):
+            return False
+        rooted[(gx, gz)].append((x, z))
+        near = btree.query_nearest(Point(x, z), max_distance=8, return_distance=True, all_matches=False)[1]
+        prop("tree", x, z, heading, src, v=scale, **({"c": round(float(near[0]), 1)} if len(near) else {}))
+        return True
+
     placed: list[Point] = []
 
     def facing_road(x: float, z: float, reach: float = 14) -> float:
@@ -302,14 +429,17 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
     for p in points:
         k, x, z = p["k"], p["x"], p["z"]
         if k in {"bench", "waste_basket", "bollard", "street_lamp"} and extent.contains(Point(x, z)):
+            if k != "bollard":  # bollards do stand in the roads they close
+                x, z = aside(x, z)
             pt = Point(x, z)
-            if in_building(pt):
+            if in_building(pt) or len(landing_tree.query(pt, predicate="intersects")):
                 continue
             prop({"waste_basket": "bin", "street_lamp": "lamp"}.get(k, k), x, z, facing_road(x, z), "osm")
             if k == "street_lamp":
                 placed.append(pt)
         elif k == "tree" and not in_building(Point(x, z)):
-            prop("tree", x, z, unit(p["id"]) * math.tau, "osm", v=round(0.75 + 0.5 * unit(p["id"] + "s"), 2))
+            x, z = aside(x, z)
+            tree(x, z, unit(p["id"]) * math.tau, "osm", round(0.75 + 0.4 * unit(p["id"] + "s"), 2), 1.0)
         elif k == "bus_stop":
             pt = Point(x, z)
             hit = road_at(pt, 12)
@@ -356,7 +486,7 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
                 q, t = direction(l, d)
                 n = np.array([-t[1], t[0]]) * side
                 x, z = q.x + n[0] * (w["w"] / 2 - 1.05), q.y + n[1] * (w["w"] / 2 - 1.05)
-                if unit(key) < sc["parked_car_chance"] and not len(clear_tree.query(Point(x, z), predicate="dwithin", distance=3)):
+                if unit(key) < sc["parked_car_chance"] and not len(clear_tree.query(Point(x, z), predicate="dwithin", distance=3)) and not in_building(Point(x, z), 1.2):
                     # Cars park facing the traffic flow on their side (UK: left).
                     prop("car", x, z, math.atan2(t[1] * -side, t[0] * -side), "inferred", v=int(unit(key + "c") * 100))
                 d += 6.2
@@ -368,8 +498,7 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
         rng = np.random.default_rng(1836 + i)
         for x, z in zip(rng.uniform(a, c, count * 2), rng.uniform(b, d, count * 2)):
             if trees < sc["max_scattered_trees"] and p.contains(Point(x, z)) and not blocked(x, z) and not len(foot_tree.query(Point(x, z), predicate="dwithin", distance=1.8)):
-                prop("tree", x, z, rng.uniform(0, math.tau), "inferred", v=round(rng.uniform(0.7, 1.3), 2))
-                trees += 1
+                trees += tree(x, z, rng.uniform(0, math.tau), "inferred", round(rng.uniform(0.6, 1.15), 2), 3.4)
 
     # Shrubs along mapped scrub and wood edges; mooring bollards along the dense centre's river wall.
     shrubs = 0
@@ -417,20 +546,19 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
               # Double yellow lines where stopping is normally banned: classified roads and the dense centre.
               "drive_yellow": [w["c"] != "service" and (w["c"] not in quiet or dense.intersects(l)) for w, l in drive],
               "ped_l": [l for w, l in ground if w["kind"] == "road" and w["c"] == "pedestrian"], "ped_w": [w["w"] for w, l in ground if w["kind"] == "road" and w["c"] == "pedestrian"],
-              "foot_l": [l for _, l in foot], "foot_w": [w["w"] for w, _ in foot], "rail_l": [l for w, l in ground if w["kind"] == "rail"],
-              "buildings": building_polys, "water": water, "green": polys(green), "ped_a": polys(ped_areas), "crossings": crossing_zones}
+              "foot_l": [l for _, l in foot + links], "foot_w": [w["w"] for w, _ in foot + links], "rail_l": [l for w, l in ground if w["kind"] == "rail"],
+              "buildings": building_polys, "water": water, "green": polys(green), "ped_a": polys(ped_areas), "landing": landings, "apron": aprons, "deck_low": deck_low or [Polygon()], "crossings": crossing_zones}
     chunks: dict[str, dict[str, list[list[list[int]]]]] = {}
     areas: Counter[str] = Counter()
     flat = {"w": [g for g in white if g.area > 0.005], "t": tactile}
     trees2 = {k: shapely.STRtree(v or [Polygon()]) for k, v in flat.items()}
 
-    def encode(q: Polygon, ox: float, oz: float) -> list[list[int]]:
+    def encode(q: Polygon, cell: tuple[float, float, float, float]) -> list[list[int]]:
         rings = []
         for ring in [q.exterior, *[h for h in q.interiors if Polygon(h).area > 0.02]]:
-            pts = np.rint((np.asarray(ring.coords)[:-1] - (ox, oz)) * 100).astype(int)
-            pts = pts[np.any(pts != np.roll(pts, 1, axis=0), axis=1)]
-            if len(pts) >= 3:
-                rings.append(pts.ravel().tolist())
+            flat = ring_cm(simplify_ring(ring.coords, cell, 0.04), cell[0], cell[1])
+            if flat:
+                rings.append(flat)
         return rings
 
     with ProcessPoolExecutor(max_workers=max(1, min(6, (os.cpu_count() or 2) - 2)), initializer=_init, initargs=(shared,)) as pool:
@@ -443,12 +571,12 @@ def build(cfg: dict[str, Any], origin: tuple[float, float], terrain: dict[str, A
             out = {}
             for code, items in layers.items():
                 areas[code] += sum(q.area for q in items)
-                encoded = [e for q in items for e in [encode(q.simplify(0.04), bounds[0], bounds[1])] if e]
+                encoded = [e for q in items for e in [encode(q, bounds)] if e]
                 if encoded:
                     out[code] = encoded
             if out:
                 chunks[f"{cx}_{cz}"] = out
-    qa = {"chunks": len(chunks), "area_m2": {k: round(v) for k, v in areas.items()}, "props": dict(sorted(counts.items())), "junctions": len(junction_pts),
+    qa = {"path_links_inferred": len(links), "chunks": len(chunks), "area_m2": {k: round(v) for k, v in areas.items()}, "props": dict(sorted(counts.items())), "junctions": len(junction_pts),
           "drive_length_km": round(sum(l.length for _, l in drive) / 1000, 1),
           "pavement_note": "Pavement widths are class estimates except where OSM maps pedestrian areas."}
     return {"size": size, "chunks": chunks}, props, qa
